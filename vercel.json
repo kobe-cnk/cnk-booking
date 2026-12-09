@@ -17,6 +17,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/cnk-prospects-x7k2m9",
+      "destination": "/prospects.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
