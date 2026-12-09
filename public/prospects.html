@@ -166,6 +166,7 @@ textarea.inp{resize:vertical;min-height:38px;line-height:1.4}
 })();
 
 var STATUSES=["Not called","Interested","Call back","Follow up later","Has photobooth","CNK customer","Booked","Not interested","Do not call"];
+var CALLERS=["","Kobe","Cole","Noah","Caleb"];
 var LS='cnk_prospects_cache';
 var state={list:[],offline:false};
 
@@ -263,6 +264,7 @@ function card(p){
   var web=p.website?'<a class="v-web" href="'+esc(p.website)+'" target="_blank" rel="noopener">website ↗</a>':'';
   var sl=STATUSES.slice(); if(p.status&&sl.indexOf(p.status)<0)sl.unshift(p.status);
   var opts=sl.map(function(s){return'<option '+((p.status||'Not called')===s?'selected':'')+'>'+esc(s)+'</option>'}).join('');
+  var copts=CALLERS.map(function(s){return'<option value="'+esc(s)+'" '+((p.caller||'')===s?'selected':'')+'>'+(s?esc(s):'—')+'</option>'}).join('');
   return'<div class="card '+cls(p.status)+'" data-id="'+esc(p.id)+'">'+
     '<div class="c-main"><div class="v-name"><span class="pill"></span>'+esc(p.name)+'</div><div class="v-meta">'+meta+'</div>'+web+'</div>'+
     '<div class="c-call">'+phoneHtml+'</div>'+
@@ -270,7 +272,9 @@ function card(p){
     '<div class="c-contact"><label class="fld">Contact</label><input class="inp" value="'+esc(p.contact)+'" placeholder="name / role" onchange="edit(this,\''+esc(p.id)+'\',\'contact\')"></div>'+
     '<div class="c-notes"><label class="fld">Notes</label><textarea class="inp" placeholder="call notes…" onchange="edit(this,\''+esc(p.id)+'\',\'notes\')">'+esc(p.notes)+'</textarea></div>'+
     '<div class="rowact">'+
-      '<label class="fld">Last contacted</label>'+
+      '<label class="fld">Who called</label>'+
+      '<select class="inp lcdate caller" onchange="edit(this,\''+esc(p.id)+'\',\'caller\')">'+copts+'</select>'+
+      '<label class="fld" style="margin-top:4px">Last contacted</label>'+
       '<input type="date" class="inp lcdate" value="'+tsISO(lcTs(p))+'" onchange="editDate(this,\''+esc(p.id)+'\')">'+
       '<div class="savestate" id="ss-'+esc(p.id)+'"></div>'+
       '<button class="del" onclick="delRow(\''+esc(p.id)+'\')">remove</button>'+
