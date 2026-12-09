@@ -40,7 +40,14 @@ a{color:inherit}
 /* Rows */
 .list{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1.6fr 1.1fr 1fr 1.1fr 1.4fr auto;gap:12px;align-items:start}
-.v-name{font-weight:600;font-size:14px}
+.v-name{display:flex;align-items:center;gap:5px;font-weight:600;font-size:14px}
+.nameinp{flex:1;min-width:0;background:transparent;border:1px solid transparent;color:var(--cream);font-weight:600;font-size:14px;font-family:inherit;border-radius:6px;padding:3px 5px}
+.nameinp:hover{border-color:var(--line)} .nameinp:focus{border-color:var(--gold-dim);background:var(--panel2);outline:none}
+.metarow{display:flex;gap:6px;margin-top:6px}
+.metainp{font-size:11.5px;padding:5px 7px}
+.webrow{display:flex;gap:6px;align-items:center;margin-top:6px}
+.webinp{font-size:11px;padding:5px 7px;color:var(--gold-dim)}
+.phoneinp{margin-top:7px;font-size:12px;padding:6px 8px;width:100%}
 .v-meta{color:var(--dim2);font-size:11.5px;margin-top:3px;line-height:1.5}
 .v-web{color:var(--gold-dim);font-size:11px;text-decoration:none}
 .call{display:inline-flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 12px;text-decoration:none;color:var(--cream);font-weight:600;font-size:14px;white-space:nowrap}
@@ -255,29 +262,38 @@ function render(){
   L.innerHTML=rows.map(card).join('');
 }
 
+var CALLSVG='<svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .7-.2 1l-2.3 2.2z"/></svg>';
 function card(p){
   var th=telHref(p.phone);
-  var phoneHtml=th
-    ?'<a class="call" href="'+th+'"><svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .7-.2 1l-2.3 2.2z"/></svg>'+esc(p.phone)+'</a>'
-    :'<span class="call none">no number</span>';
-  var meta=[p.city,p.area&&p.area!==p.city?p.area:'',p.venueType].filter(Boolean).map(esc).join(' · ');
-  var web=p.website?'<a class="v-web" href="'+esc(p.website)+'" target="_blank" rel="noopener">website ↗</a>':'';
+  var callEl=th
+    ?'<a class="call" href="'+th+'" data-call>'+CALLSVG+esc(p.phone||'')+'</a>'
+    :'<span class="call none" data-call>no number</span>';
+  var web=p.website||'';
+  var webOpen=web?'<a class="v-web" href="'+esc(/^https?:\/\//i.test(web)?web:'https://'+web)+'" target="_blank" rel="noopener" title="open">↗</a>':'';
   var sl=STATUSES.slice(); if(p.status&&sl.indexOf(p.status)<0)sl.unshift(p.status);
   var opts=sl.map(function(s){return'<option '+((p.status||'Not called')===s?'selected':'')+'>'+esc(s)+'</option>'}).join('');
   var copts=CALLERS.map(function(s){return'<option value="'+esc(s)+'" '+((p.caller||'')===s?'selected':'')+'>'+(s?esc(s):'—')+'</option>'}).join('');
-  return'<div class="card '+cls(p.status)+'" data-id="'+esc(p.id)+'">'+
-    '<div class="c-main"><div class="v-name"><span class="pill"></span>'+esc(p.name)+'</div><div class="v-meta">'+meta+'</div>'+web+'</div>'+
-    '<div class="c-call">'+phoneHtml+'</div>'+
-    '<div class="c-status"><label class="fld">Status</label><select class="status" onchange="edit(this,\''+esc(p.id)+'\',\'status\')">'+opts+'</select></div>'+
-    '<div class="c-contact"><label class="fld">Contact</label><input class="inp" value="'+esc(p.contact)+'" placeholder="name / role" onchange="edit(this,\''+esc(p.id)+'\',\'contact\')"></div>'+
-    '<div class="c-notes"><label class="fld">Notes</label><textarea class="inp" placeholder="call notes…" onchange="edit(this,\''+esc(p.id)+'\',\'notes\')">'+esc(p.notes)+'</textarea></div>'+
+  var id=esc(p.id);
+  return'<div class="card '+cls(p.status)+'" data-id="'+id+'">'+
+    '<div class="c-main">'+
+      '<div class="v-name"><span class="pill"></span><input class="nameinp" value="'+esc(p.name)+'" placeholder="Venue name" onchange="edit(this,\''+id+'\',\'name\')"></div>'+
+      '<div class="metarow">'+
+        '<input class="inp metainp" value="'+esc(p.city)+'" placeholder="City" onchange="edit(this,\''+id+'\',\'city\')">'+
+        '<input class="inp metainp" value="'+esc(p.venueType)+'" placeholder="Type" onchange="edit(this,\''+id+'\',\'venueType\')">'+
+      '</div>'+
+      '<div class="webrow"><input class="inp webinp" value="'+esc(web)+'" placeholder="website" onchange="edit(this,\''+id+'\',\'website\')">'+webOpen+'</div>'+
+    '</div>'+
+    '<div class="c-call">'+callEl+'<input class="inp phoneinp" value="'+esc(p.phone||'')+'" placeholder="phone #" onchange="editPhone(this,\''+id+'\')"></div>'+
+    '<div class="c-status"><label class="fld">Status</label><select class="status" onchange="edit(this,\''+id+'\',\'status\')">'+opts+'</select></div>'+
+    '<div class="c-contact"><label class="fld">Contact</label><input class="inp" value="'+esc(p.contact)+'" placeholder="name / role" onchange="edit(this,\''+id+'\',\'contact\')"></div>'+
+    '<div class="c-notes"><label class="fld">Notes</label><textarea class="inp" placeholder="call notes…" onchange="edit(this,\''+id+'\',\'notes\')">'+esc(p.notes)+'</textarea></div>'+
     '<div class="rowact">'+
       '<label class="fld">Who called</label>'+
-      '<select class="inp lcdate caller" onchange="edit(this,\''+esc(p.id)+'\',\'caller\')">'+copts+'</select>'+
+      '<select class="inp lcdate caller" onchange="edit(this,\''+id+'\',\'caller\')">'+copts+'</select>'+
       '<label class="fld" style="margin-top:4px">Last contacted</label>'+
-      '<input type="date" class="inp lcdate" value="'+tsISO(lcTs(p))+'" onchange="editDate(this,\''+esc(p.id)+'\')">'+
-      '<div class="savestate" id="ss-'+esc(p.id)+'"></div>'+
-      '<button class="del" onclick="delRow(\''+esc(p.id)+'\')">remove</button>'+
+      '<input type="date" class="inp lcdate" value="'+tsISO(lcTs(p))+'" onchange="editDate(this,\''+id+'\')">'+
+      '<div class="savestate" id="ss-'+id+'"></div>'+
+      '<button class="del" onclick="delRow(\''+id+'\')">remove</button>'+
     '</div>'+
   '</div>';
 }
@@ -305,19 +321,34 @@ async function persist(id){
   }
 }
 
-// Every edit (status, contact, notes) auto-saves — no Save button to forget.
+// Stamp Last Contacted to today and queue a save. Used by every edit.
+function stampAndSave(id){
+  var p=find(id); if(!p)return;
+  p.lastContactedTs=Date.now(); p.lastContacted=dispDate(p.lastContactedTs);
+  var card=document.querySelector('.card[data-id="'+id+'"]');
+  if(card){ var dd=card.querySelector('input[type=date]'); if(dd)dd.value=tsISO(p.lastContactedTs); }
+  autosave(id);
+}
+
+// Every edit (name, city, type, website, status, contact, notes, who-called)
+// auto-saves AND stamps the Last Contacted date with the day it was edited.
 window.edit=function(el,id,field){
   var p=find(id);if(!p)return;
   p[field]=el.value;
-  // A status change (to anything but "Not called") or a note edit counts as a contact,
-  // so stamp the Last Contacted date to today — every time, reflecting the latest touch.
-  var touch=(field==='status'&&el.value&&el.value!=='Not called')||(field==='notes'&&String(el.value||'').trim()!=='');
-  if(touch){
-    p.lastContactedTs=Date.now(); p.lastContacted=dispDate(p.lastContactedTs);
-    var di=el.closest('.card').querySelector('.lcdate'); if(di)di.value=tsISO(p.lastContactedTs);
-  }
   if(field==='status'){var c=el.closest('.card');if(c)c.className='card '+cls(el.value);}
-  autosave(id);
+  stampAndSave(id);
+};
+
+// Phone is editable too; updating it refreshes the tap-to-call button in place.
+window.editPhone=function(el,id){
+  var p=find(id);if(!p)return;
+  p.phone=el.value;
+  var card=el.closest('.card'); var a=card&&card.querySelector('[data-call]');
+  if(a){ var th=telHref(p.phone);
+    a.outerHTML = th ? '<a class="call" href="'+th+'" data-call>'+CALLSVG+esc(p.phone||'')+'</a>'
+                     : '<span class="call none" data-call>no number</span>';
+  }
+  stampAndSave(id);
 };
 
 // Editable "last contacted" date — change it by hand anytime; it auto-saves.
