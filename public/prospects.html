@@ -52,6 +52,7 @@ select.status,input.inp,textarea.inp{width:100%;background:var(--panel2);border:
 textarea.inp{resize:vertical;min-height:38px;line-height:1.4}
 .pill{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;background:var(--dim2)}
 .s-interested .pill{background:var(--green)} .s-callback .pill{background:var(--amber)}
+.s-photobooth .pill{background:#3fa7a0}
 .s-voicemail .pill{background:var(--blue)} .s-follow .pill{background:var(--amber)}
 .s-notinterested .pill,.s-donotcall .pill{background:var(--red)} .s-booked .pill{background:var(--gold)}
 .rowact{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
@@ -78,7 +79,9 @@ textarea.inp{resize:vertical;min-height:38px;line-height:1.4}
 .gatebox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:34px 28px;max-width:360px;width:100%}
 .gatebox h2{font-size:26px;margin-bottom:4px} .gatebox h2 span{color:var(--gold)}
 .gatebox p{color:var(--dim2);font-size:12px;margin-bottom:18px}
-.gatebox input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--cream);border-radius:9px;padding:11px;font-size:14px;margin-bottom:10px;font-family:inherit}
+.gatebox input,.gatebox textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--cream);border-radius:9px;padding:11px;font-size:14px;margin-bottom:10px;font-family:inherit}
+.gatebox textarea{resize:vertical;min-height:52px;line-height:1.4}
+.gatebox.wide .gatebox,.addbox{max-width:420px}
 .gatebox .btn{width:100%;padding:11px}
 .gate-err{color:#e0a0a0;font-size:12px;min-height:16px;margin-top:6px}
 </style>
@@ -93,6 +96,25 @@ textarea.inp{resize:vertical;min-height:38px;line-height:1.4}
     <input type="password" id="g-pass" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')gateLogin()">
     <button class="btn" onclick="gateLogin()">Sign In</button>
     <div class="gate-err" id="g-err"></div>
+  </div>
+</div>
+
+<div class="gate" id="addgate">
+  <div class="gatebox addbox">
+    <h2>Add <span>venue</span></h2>
+    <p>Add a new company to the call list.</p>
+    <input id="a-name" placeholder="Venue name *" autocomplete="off">
+    <input id="a-phone" placeholder="Phone" autocomplete="off">
+    <input id="a-city" placeholder="City" autocomplete="off">
+    <input id="a-type" placeholder="Venue type (e.g. Sports bar)" autocomplete="off">
+    <input id="a-web" placeholder="Website (optional)" autocomplete="off">
+    <input id="a-contact" placeholder="Contact name / role (optional)" autocomplete="off">
+    <textarea id="a-notes" placeholder="Notes (optional)"></textarea>
+    <div style="display:flex;gap:8px;margin-top:2px">
+      <button class="btn ghost" style="flex:0 0 92px" onclick="closeAdd()">Cancel</button>
+      <button class="btn" style="flex:1;white-space:nowrap" onclick="submitVenue()">Add venue</button>
+    </div>
+    <div class="gate-err" id="a-err"></div>
   </div>
 </div>
 
@@ -143,7 +165,7 @@ textarea.inp{resize:vertical;min-height:38px;line-height:1.4}
   if(document.readyState!=='loading')boot(); else document.addEventListener('DOMContentLoaded',boot);
 })();
 
-var STATUSES=["Not called","Interested","Interested (maybe)","Callback","Callback - morning","Callback Monday","Voicemail left","Follow up later","Booked","Not interested","Do not call"];
+var STATUSES=["Not called","Interested","Call back","Follow up later","Has photobooth","CNK customer","Booked","Not interested","Do not call"];
 var LS='cnk_prospects_cache';
 var state={list:[],offline:false};
 
@@ -182,11 +204,12 @@ async function seedInitial(){
 }
 
 function cls(s){s=(s||'').toLowerCase();
+  if(s.indexOf('cnk customer')>-1||s.indexOf('booked')>-1)return's-booked';
+  if(s.indexOf('photobooth')>-1||s.indexOf('photo booth')>-1)return's-photobooth';
   if(s.indexOf('interested')>-1&&s.indexOf('not')===-1)return's-interested';
-  if(s.indexOf('callback')>-1)return's-callback';
+  if(s.indexOf('call back')>-1||s.indexOf('callback')>-1)return's-callback';
   if(s.indexOf('voicemail')>-1)return's-voicemail';
   if(s.indexOf('follow')>-1)return's-follow';
-  if(s.indexOf('booked')>-1)return's-booked';
   if(s.indexOf('not interested')>-1)return's-notinterested';
   if(s.indexOf('do not')>-1)return's-donotcall';
   return'';
@@ -238,7 +261,8 @@ function card(p){
     :'<span class="call none">no number</span>';
   var meta=[p.city,p.area&&p.area!==p.city?p.area:'',p.venueType].filter(Boolean).map(esc).join(' · ');
   var web=p.website?'<a class="v-web" href="'+esc(p.website)+'" target="_blank" rel="noopener">website ↗</a>':'';
-  var opts=STATUSES.map(function(s){return'<option '+((p.status||'Not called')===s?'selected':'')+'>'+s+'</option>'}).join('');
+  var sl=STATUSES.slice(); if(p.status&&sl.indexOf(p.status)<0)sl.unshift(p.status);
+  var opts=sl.map(function(s){return'<option '+((p.status||'Not called')===s?'selected':'')+'>'+esc(s)+'</option>'}).join('');
   return'<div class="card '+cls(p.status)+'" data-id="'+esc(p.id)+'">'+
     '<div class="c-main"><div class="v-name"><span class="pill"></span>'+esc(p.name)+'</div><div class="v-meta">'+meta+'</div>'+web+'</div>'+
     '<div class="c-call">'+phoneHtml+'</div>'+
@@ -301,10 +325,30 @@ window.editDate=function(el,id){
 };
 
 window.addVenue=function(){
-  var name=prompt('Venue name?');if(!name)return;
-  var p={id:'v-'+Date.now(),name:name,status:'Not called',created:Date.now()};
-  state.list.unshift(p);cacheSave();paint();
-  fetch('/api/save-prospect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}).catch(function(){});
+  ['a-name','a-phone','a-city','a-type','a-web','a-contact','a-notes'].forEach(function(i){var e=document.getElementById(i);if(e)e.value='';});
+  document.getElementById('a-err').textContent='';
+  document.getElementById('addgate').classList.add('show');
+  var n=document.getElementById('a-name'); if(n)n.focus();
+};
+window.closeAdd=function(){ document.getElementById('addgate').classList.remove('show'); };
+window.submitVenue=function(){
+  function v(id){return (document.getElementById(id).value||'').trim();}
+  var name=v('a-name');
+  if(!name){document.getElementById('a-err').textContent='Venue name is required.';return;}
+  var web=v('a-web'); if(web && !/^https?:\/\//i.test(web)) web='https://'+web;
+  var p={ id:'v-'+Date.now(), name:name, phone:v('a-phone'), city:v('a-city'),
+          venueType:v('a-type'), website:web, contact:v('a-contact'), notes:v('a-notes'),
+          status:'Not called', created:Date.now() };
+  state.list.unshift(p); cacheSave(); closeAdd(); paint();
+  // scroll the new venue into view and flash it, wherever the current sort places it
+  setTimeout(function(){
+    var el=document.querySelector('.card[data-id="'+p.id+'"]');
+    if(el){ el.scrollIntoView({behavior:'smooth',block:'center'});
+      el.style.transition='box-shadow .3s'; el.style.boxShadow='0 0 0 2px var(--gold)';
+      setTimeout(function(){el.style.boxShadow='';},1800); }
+  },80);
+  fetch('/api/save-prospect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)})
+    .catch(function(){ state.offline=true; var o=document.getElementById('offline'); if(o)o.style.display='block'; });
 };
 
 window.delRow=async function(id){
