@@ -281,14 +281,14 @@ async function persist(id){
 window.edit=function(el,id,field){
   var p=find(id);if(!p)return;
   p[field]=el.value;
-  if(field==='status'){
-    // first time a venue is marked contacted, stamp today's date
-    if(el.value&&el.value!=='Not called'&&!lcTs(p)){
-      p.lastContactedTs=Date.now(); p.lastContacted=dispDate(p.lastContactedTs);
-      var di=el.closest('.card').querySelector('.lcdate'); if(di)di.value=tsISO(p.lastContactedTs);
-    }
-    var c=el.closest('.card');if(c)c.className='card '+cls(el.value);
+  // A status change (to anything but "Not called") or a note edit counts as a contact,
+  // so stamp the Last Contacted date to today — every time, reflecting the latest touch.
+  var touch=(field==='status'&&el.value&&el.value!=='Not called')||(field==='notes'&&String(el.value||'').trim()!=='');
+  if(touch){
+    p.lastContactedTs=Date.now(); p.lastContacted=dispDate(p.lastContactedTs);
+    var di=el.closest('.card').querySelector('.lcdate'); if(di)di.value=tsISO(p.lastContactedTs);
   }
+  if(field==='status'){var c=el.closest('.card');if(c)c.className='card '+cls(el.value);}
   autosave(id);
 };
 
