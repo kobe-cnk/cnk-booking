@@ -54,7 +54,10 @@ textarea.inp{resize:vertical;min-height:38px;line-height:1.4}
 .s-interested .pill{background:var(--green)} .s-callback .pill{background:var(--amber)}
 .s-voicemail .pill{background:var(--blue)} .s-follow .pill{background:var(--amber)}
 .s-notinterested .pill,.s-donotcall .pill{background:var(--red)} .s-booked .pill{background:var(--gold)}
-.rowact{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.rowact{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.lcdate{width:142px;color-scheme:dark}
+.savestate{font-size:10.5px;color:var(--dim2);min-height:12px;text-align:right}
+.savestate.ok{color:var(--green)}
 .save{background:var(--gold);color:#1a1407;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer}
 .save.saved{background:var(--green);color:#eafff2}
 .del{background:transparent;border:none;color:var(--dim2);font-size:11px;cursor:pointer}
@@ -65,7 +68,8 @@ textarea.inp{resize:vertical;min-height:38px;line-height:1.4}
   .card{grid-template-columns:1fr 1fr;gap:10px}
   .c-call{grid-column:1/2} .c-status{grid-column:2/3}
   .c-contact{grid-column:1/2} .c-notes{grid-column:1/3}
-  .rowact{grid-column:1/3;flex-direction:row;justify-content:space-between;align-items:center}
+  .rowact{grid-column:1/3;flex-direction:row;flex-wrap:wrap;gap:8px;justify-content:flex-start;align-items:center}
+  .lcdate{width:160px}
 }
 
 /* Login gate */
@@ -101,6 +105,15 @@ textarea.inp{resize:vertical;min-height:38px;line-height:1.4}
       <input type="search" id="q" placeholder="Search venue, city, contact…" oninput="render()">
       <select id="f-status" onchange="render()"><option value="">All statuses</option></select>
       <select id="f-city" onchange="render()"><option value="">All cities</option></select>
+      <select id="f-sort" onchange="render()">
+        <option value="foot">Sort: Foot traffic</option>
+        <option value="recent">Sort: Last contacted (newest)</option>
+        <option value="oldest">Sort: Last contacted (oldest)</option>
+        <option value="uncontacted">Sort: Not contacted first</option>
+        <option value="status">Sort: Status</option>
+        <option value="name">Sort: Name A–Z</option>
+        <option value="city">Sort: City</option>
+      </select>
       <button class="btn ghost" onclick="addVenue()">+ Add venue</button>
       <button class="btn ghost" onclick="reload()">↻ Refresh</button>
     </div>
@@ -203,6 +216,16 @@ function render(){
     if(q){var hay=((p.name||'')+' '+(p.city||'')+' '+(p.area||'')+' '+(p.contact||'')+' '+(p.venueType||'')).toLowerCase();if(hay.indexOf(q)<0)return false;}
     return true;
   });
+  var sort=(document.getElementById('f-sort')||{}).value||'foot';
+  rows.sort(function(a,b){
+    if(sort==='name') return (a.name||'').localeCompare(b.name||'');
+    if(sort==='city') return (a.city||'').localeCompare(b.city||'')||(a.name||'').localeCompare(b.name||'');
+    if(sort==='status') return (a.status||'Not called').localeCompare(b.status||'Not called')||(a.name||'').localeCompare(b.name||'');
+    if(sort==='recent') return lcTs(b)-lcTs(a);
+    if(sort==='oldest'){var ta=lcTs(a),tb=lcTs(b);if(!ta&&!tb)return (a.name||'').localeCompare(b.name||'');if(!ta)return 1;if(!tb)return -1;return ta-tb;}
+    if(sort==='uncontacted'){var xa=lcTs(a)?1:0,xb=lcTs(b)?1:0;return xa-xb||(parseFloat(b.footTraffic||0)||0)-(parseFloat(a.footTraffic||0)||0);}
+    return (parseFloat(b.footTraffic||0)||0)-(parseFloat(a.footTraffic||0)||0);
+  });
   var L=document.getElementById('list');
   if(rows.length===0){L.innerHTML='<div class="empty">No venues match.</div>';return;}
   L.innerHTML=rows.map(card).join('');
@@ -222,38 +245,59 @@ function card(p){
     '<div class="c-status"><label class="fld">Status</label><select class="status" onchange="edit(this,\''+esc(p.id)+'\',\'status\')">'+opts+'</select></div>'+
     '<div class="c-contact"><label class="fld">Contact</label><input class="inp" value="'+esc(p.contact)+'" placeholder="name / role" onchange="edit(this,\''+esc(p.id)+'\',\'contact\')"></div>'+
     '<div class="c-notes"><label class="fld">Notes</label><textarea class="inp" placeholder="call notes…" onchange="edit(this,\''+esc(p.id)+'\',\'notes\')">'+esc(p.notes)+'</textarea></div>'+
-    '<div class="rowact"><button class="save" onclick="saveRow(\''+esc(p.id)+'\',this)">Save</button>'+
-    '<div class="lc">'+(p.lastContacted?('last: '+esc(p.lastContacted)):'')+'</div>'+
-    '<button class="del" onclick="delRow(\''+esc(p.id)+'\')">remove</button></div>'+
+    '<div class="rowact">'+
+      '<label class="fld">Last contacted</label>'+
+      '<input type="date" class="inp lcdate" value="'+tsISO(lcTs(p))+'" onchange="editDate(this,\''+esc(p.id)+'\')">'+
+      '<div class="savestate" id="ss-'+esc(p.id)+'"></div>'+
+      '<button class="del" onclick="delRow(\''+esc(p.id)+'\')">remove</button>'+
+    '</div>'+
   '</div>';
 }
 
 function find(id){return state.list.filter(function(p){return p.id===id})[0];}
 function today(){var d=new Date();return (d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear();}
-
-window.edit=function(el,id,field){
-  var p=find(id);if(!p)return;
-  p[field]=el.value;
-  if(field==='status'&&el.value&&el.value!=='Not called'&&!p.lastContacted)p.lastContacted=today();
-  // reflect status color immediately
-  if(field==='status'){var c=el.closest('.card');if(c)c.className='card '+cls(el.value)+'';}
-};
-
-window.saveRow=async function(id,btn){
-  var p=find(id);if(!p)return;
-  if((p.status&&p.status!=='Not called'))p.lastContacted=p.lastContacted||today();
-  cacheSave();
-  btn.textContent='Saving…';
+function pad(n){return (n<10?'0':'')+n;}
+function tsISO(ts){ if(!ts)return''; var d=new Date(ts); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function isoTs(iso){ if(!iso)return 0; var t=Date.parse(iso+'T12:00:00'); return isNaN(t)?0:t; }
+function dispDate(ts){ if(!ts)return''; var d=new Date(ts); return (d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear(); }
+function lcTs(p){ if(p.lastContactedTs)return p.lastContactedTs; if(p.lastContacted){var t=Date.parse(p.lastContacted);return isNaN(t)?0:t;} return 0; }
+var _saveTimers={};
+function setSaveState(id,txt,ok){var e=document.getElementById('ss-'+id);if(!e)return;e.textContent=txt;e.className='savestate'+(ok?' ok':'');}
+function autosave(id){ cacheSave(); setSaveState(id,'Saving…',false); clearTimeout(_saveTimers[id]); _saveTimers[id]=setTimeout(function(){persist(id);},500); }
+async function persist(id){
+  var p=find(id); if(!p)return;
   try{
     var r=await fetch('/api/save-prospect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
     if(!r.ok)throw new Error();
-    btn.textContent='Saved ✓';btn.classList.add('saved');
-    var lc=btn.parentElement.querySelector('.lc');if(lc&&p.lastContacted)lc.textContent='last: '+p.lastContacted;
-    setTimeout(function(){btn.textContent='Save';btn.classList.remove('saved');},1400);
+    setSaveState(id,'Saved ✓',true);
+    setTimeout(function(){var e=document.getElementById('ss-'+id);if(e&&e.textContent==='Saved ✓')e.textContent='';},1600);
   }catch(e){
-    state.offline=true;document.getElementById('offline').style.display='block';
-    btn.textContent='Saved locally';setTimeout(function(){btn.textContent='Save';},1600);
+    state.offline=true; var o=document.getElementById('offline'); if(o)o.style.display='block';
+    setSaveState(id,'Saved on this device',false);
   }
+}
+
+// Every edit (status, contact, notes) auto-saves — no Save button to forget.
+window.edit=function(el,id,field){
+  var p=find(id);if(!p)return;
+  p[field]=el.value;
+  if(field==='status'){
+    // first time a venue is marked contacted, stamp today's date
+    if(el.value&&el.value!=='Not called'&&!lcTs(p)){
+      p.lastContactedTs=Date.now(); p.lastContacted=dispDate(p.lastContactedTs);
+      var di=el.closest('.card').querySelector('.lcdate'); if(di)di.value=tsISO(p.lastContactedTs);
+    }
+    var c=el.closest('.card');if(c)c.className='card '+cls(el.value);
+  }
+  autosave(id);
+};
+
+// Editable "last contacted" date — change it by hand anytime; it auto-saves.
+window.editDate=function(el,id){
+  var p=find(id);if(!p)return;
+  p.lastContactedTs=isoTs(el.value);
+  p.lastContacted=p.lastContactedTs?dispDate(p.lastContactedTs):'';
+  autosave(id);
 };
 
 window.addVenue=function(){
