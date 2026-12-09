@@ -1,5 +1,24 @@
 const { sql } = require('@vercel/postgres');
 
+// Strip heavy base64 signature images from list payloads.
+// The image stays in the database (full record still has it); it is simply
+// not shipped in bulk list responses, where it is never displayed — only its
+// presence matters. This keeps the admin fast instead of moving tens of KB of
+// base64 per booking on every refresh. A truthy marker is preserved so the
+// "Signed" indicator still works.
+function slim(d) {
+  if (!d || typeof d !== 'object') return d;
+  var hasTop = !!d.signatureImg;
+  var pw = d.paperwork;
+  var hasPw = pw && typeof pw === 'object' && !!pw.signatureImg;
+  if (!hasTop && !hasPw) return d;
+  var o;
+  try { o = JSON.parse(JSON.stringify(d)); } catch (e) { return d; }
+  if (hasTop) { o._hadSignatureImg = true; o.signatureImg = ''; }
+  if (hasPw) { o.paperwork.signatureImg = '1'; } // keep truthy, drop the weight
+  return o;
+}
+
 module.exports = async function handler(req, res) {
   try {
     // --- Partnerships: completely separate list, never mixed with bookings ---
@@ -11,7 +30,7 @@ module.exports = async function handler(req, res) {
         )
       `;
       const { rows } = await sql`SELECT data FROM partnerships ORDER BY created DESC`;
-      res.status(200).json({ ok: true, partnerships: rows.map(function(r){ return r.data; }) });
+      res.status(200).json({ ok: true, partnerships: rows.map(function(r){ return slim(r.data); }) });
       return;
     }
     // Ensure table exists so a fresh DB doesn't error on first read
@@ -23,7 +42,7 @@ module.exports = async function handler(req, res) {
       )
     `;
     const { rows } = await sql`SELECT data FROM bookings ORDER BY created DESC`;
-    const bookings = rows.map(function(r){ return r.data; });
+    const bookings = rows.map(function(r){ return slim(r.data); });
     res.status(200).json({ ok: true, bookings: bookings });
   } catch (e) {
     res.status(500).json({ error: 'List failed', detail: String(e && e.message || e) });
