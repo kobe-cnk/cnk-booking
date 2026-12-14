@@ -28,6 +28,9 @@ a{color:inherit}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:84px}
 .stat b{display:block;font-size:20px;font-weight:600;font-family:'Cormorant Garamond',serif}
 .stat-gold{border-color:var(--gold-dim)} .stat-gold b{color:var(--gold)}
+.stat.clickable{cursor:pointer;transition:border-color .15s,background .15s;-webkit-tap-highlight-color:transparent}
+.stat.clickable:hover{border-color:var(--gold-dim)}
+.stat.active{border-color:var(--gold);background:var(--panel2);box-shadow:0 0 0 1px var(--gold) inset}
 .stat span{font-size:10.5px;color:var(--dim2);text-transform:uppercase;letter-spacing:.8px}
 
 /* Controls */
@@ -135,6 +138,14 @@ textarea.inp{resize:vertical;min-height:38px;line-height:1.4}
       <input type="search" id="q" placeholder="Search venue, city, contact…" oninput="render()">
       <select id="f-status" onchange="render()"><option value="">All statuses</option></select>
       <select id="f-city" onchange="render()"><option value="">All cities</option></select>
+      <select id="f-caller" onchange="render()">
+        <option value="">All callers</option>
+        <option value="Kobe">Kobe</option>
+        <option value="Cole">Cole</option>
+        <option value="Noah">Noah</option>
+        <option value="Caleb">Caleb</option>
+        <option value="__none__">Unassigned</option>
+      </select>
       <select id="f-sort" onchange="render()">
         <option value="foot">Sort: Foot traffic</option>
         <option value="recent">Sort: Last contacted (newest)</option>
@@ -176,7 +187,7 @@ textarea.inp{resize:vertical;min-height:38px;line-height:1.4}
 var STATUSES=["Not called","Interested","Call back","Follow up later","Has photobooth","CNK customer","Booked","Not interested","Do not call"];
 var CALLERS=["","Kobe","Cole","Noah","Caleb"];
 var LS='cnk_prospects_cache';
-var state={list:[],offline:false};
+var state={list:[],offline:false,view:''};
 
 function start(){
   document.getElementById('gate').classList.remove('show');
@@ -234,22 +245,38 @@ function paint(){
   cityf.innerHTML='<option value="">All cities</option>'+cities.map(function(c){return'<option '+(c===cur?'selected':'')+'>'+esc(c)+'</option>'}).join('');
   render();
 }
-function stat(n,l,accent){return'<div class="stat'+(accent?' stat-'+accent:'')+'"><b>'+n+'</b><span>'+l+'</span></div>';}
+// Clickable stat tile — clicking filters the list to that segment (toggle off to show all).
+function stat(n,l,view,accent){
+  var sv=state.view||'';
+  var active = (view==='all') ? (sv==='') : (sv===view);
+  return'<div class="stat clickable'+(accent?' stat-'+accent:'')+(active?' active':'')+'" onclick="setView(\''+view+'\')"><b>'+n+'</b><span>'+l+'</span></div>';
+}
+window.setView=function(v){
+  state.view = (v==='all') ? '' : (state.view===v ? '' : v);
+  updateStats(); render();
+};
 function isToday(ts){ if(!ts)return false; var d=new Date(ts),n=new Date(); return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate(); }
 function updateStats(){
   var el=document.getElementById('stats'); if(!el)return;
   var called=state.list.filter(function(p){return p.status&&p.status!=='Not called'}).length;
   var interested=state.list.filter(function(p){return cls(p.status)==='s-interested'||cls(p.status)==='s-booked'}).length;
   var callsToday=state.list.filter(function(p){return isToday(lcTs(p))}).length;
-  el.innerHTML=stat(state.list.length,'Venues')+stat(callsToday,'Calls today','gold')+stat(called,'Contacted')+stat(interested,'Interested')+stat(state.list.length-called,'Remaining');
+  el.innerHTML=stat(state.list.length,'Venues','all')+stat(callsToday,'Calls today','today','gold')+stat(called,'Contacted','contacted')+stat(interested,'Interested','interested')+stat(state.list.length-called,'Remaining','remaining');
 }
 
 function render(){
   var q=(document.getElementById('q').value||'').toLowerCase();
   var fs=document.getElementById('f-status').value, fc=document.getElementById('f-city').value;
+  var fcaller=(document.getElementById('f-caller')||{}).value||'';
+  var view=state.view||'';
   var rows=state.list.filter(function(p){
     if(fs&&(p.status||'Not called')!==fs)return false;
     if(fc&&p.city!==fc)return false;
+    if(fcaller){ if(fcaller==='__none__'){ if(p.caller)return false; } else if((p.caller||'')!==fcaller)return false; }
+    if(view==='today'&&!isToday(lcTs(p)))return false;
+    if(view==='contacted'&&!(p.status&&p.status!=='Not called'))return false;
+    if(view==='interested'&&!(cls(p.status)==='s-interested'||cls(p.status)==='s-booked'))return false;
+    if(view==='remaining'&&!(!p.status||p.status==='Not called'))return false;
     if(q){var hay=((p.name||'')+' '+(p.city||'')+' '+(p.area||'')+' '+(p.contact||'')+' '+(p.venueType||'')).toLowerCase();if(hay.indexOf(q)<0)return false;}
     return true;
   });
