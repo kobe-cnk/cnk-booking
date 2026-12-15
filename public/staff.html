@@ -25,6 +25,9 @@
   .time.tbd{color:var(--mut);font-style:italic}
   .venue{font-size:17px;font-weight:650;margin:8px 0 2px}
   .addr{font-size:13px;color:var(--mut)}
+  .contact{font-size:14px;margin-top:6px}
+  .contact a{color:var(--accent);text-decoration:none;font-weight:650}
+  .ctag{color:var(--mut);font-size:11px;margin-left:4px;text-transform:uppercase;letter-spacing:.3px}
   .meta{margin-top:6px}
   .chip{display:inline-block;background:var(--card2);border:1px solid var(--line);color:var(--mut);font-size:12px;border-radius:999px;padding:2px 9px;margin-right:6px}
   .slots{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px}
@@ -90,6 +93,24 @@
     return dt.toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric'});
   }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function digits(p){ return String(p||'').replace(/[^0-9]/g,''); }
+  function fmtPhone(p){
+    var d = digits(p);
+    if(d.length===10) return '('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6);
+    if(d.length===11 && d[0]==='1') return '('+d.slice(1,4)+') '+d.slice(4,7)+'-'+d.slice(7);
+    return p||'';
+  }
+  function telLine(phone, tag){
+    if(!phone) return '';
+    return '<div class="contact">☎ <a href="tel:'+esc(digits(phone))+'">'+esc(fmtPhone(phone))+'</a>'
+      + (tag ? ' <span class="ctag">'+esc(tag)+'</span>' : '') + '</div>';
+  }
+  function contactHtml(ev){
+    var out = '';
+    if(ev.phone) out += telLine(ev.phone, 'customer');
+    if(ev.contactPhone && digits(ev.contactPhone) !== digits(ev.phone)) out += telLine(ev.contactPhone, ev.contactName || 'day-of contact');
+    return out;
+  }
 
   function slotRow(ev, n){
     var who = ev.slots && ev.slots[n] ? ev.slots[n] : '';
@@ -136,6 +157,7 @@
         + '<div class="'+timeCls+'">'+esc(timeTxt)+'</div>'
         + '<div class="venue">'+esc(ev.venue || 'Venue TBD')+'</div>'
         + (ev.address ? '<div class="addr">'+esc(ev.address)+'</div>' : '')
+        + contactHtml(ev)
         + (chips ? '<div class="meta">'+chips+'</div>' : '')
         + '<div class="slots">' + slotRow(ev,1) + slotRow(ev,2) + '</div>'
         + '</div>';
