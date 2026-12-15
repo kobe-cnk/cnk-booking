@@ -18,6 +18,11 @@
   .sub{color:var(--mut);font-size:14px;margin:0}
   .me{margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .me label{color:var(--mut);font-size:13px}
+  .resources{margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .resources .rtitle{color:var(--accent);font-size:13px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+  .resources a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;font-weight:600}
+  .resources a .ico{font-size:18px}
+  .resources a .arw{margin-left:auto;color:var(--mut)}
   .me input{flex:1;min-width:140px;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 11px;font-size:15px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;overflow:hidden}
   .date{font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.3px;text-transform:uppercase}
@@ -59,6 +64,16 @@
     </div>
     <button class="refresh" id="refresh">↻ Refresh</button>
   </header>
+
+  <div class="resources">
+    <div class="rtitle">Setup resources</div>
+    <a href="/CNK-Booth-Setup-Checklist.docx" target="_blank" rel="noopener">
+      <span class="ico">📋</span><span>Booth Setup Checklist</span><span class="arw">›</span>
+    </a>
+    <a href="/booth-setup-video.mp4" target="_blank" rel="noopener">
+      <span class="ico">🎬</span><span>Booth Setup Video</span><span class="arw">›</span>
+    </a>
+  </div>
 
   <div class="me">
     <label for="myname">Your name</label>
