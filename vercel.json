@@ -21,6 +21,10 @@
       "destination": "/prospects.html"
     },
     {
+      "source": "/cnk-staff",
+      "destination": "/staff.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
