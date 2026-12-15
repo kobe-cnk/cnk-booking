@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>CNK Staff Roster</title>
+<style>
+  :root{--bg:#0e0f13;--card:#181a21;--card2:#1f222b;--line:#2a2e3a;--ink:#f4f5f7;--mut:#9aa0ab;--accent:#e8b23a;--accent2:#3fbf6f;--danger:#e05c70}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:720px;margin:0 auto;padding:18px 14px 60px}
+  h1{font-size:20px;margin:0 0 2px}
+  .sub{color:var(--mut);font-size:13px;margin:0 0 16px}
+  .row{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;flex-wrap:wrap}
+  .nm{font-weight:650;flex:1;min-width:120px}
+  input{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit}
+  .vm{min-width:150px}
+  .meta{color:var(--mut);font-size:12px;min-width:150px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:8px;padding:8px 12px;font-weight:650}
+  .save{background:var(--accent);color:#1a1200}
+  .rm{background:transparent;color:var(--danger);border:1px solid var(--line)}
+  .add{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:12px;margin:16px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .add input{flex:1;min-width:120px}
+  .addbtn{background:var(--accent2);color:#06240f}
+  .state{color:var(--mut);text-align:center;padding:30px}
+  .hd{color:var(--accent);font-size:13px;text-transform:uppercase;letter-spacing:.4px;margin:10px 2px 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>CNK Staff Roster</h1>
+  <p class="sub">Employees who've worked events, with their Venmo for payouts. New employees are added automatically when they claim an event.</p>
+
+  <div class="add">
+    <input id="add-name" placeholder="Name">
+    <input id="add-venmo" placeholder="@venmo">
+    <button class="addbtn" id="add-btn">Add employee</button>
+  </div>
+
+  <div class="hd">Roster</div>
+  <div id="list"><div class="state">Loading…</div></div>
+</div>
+<script>
+(function(){
+  var listEl = document.getElementById('list');
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function when(ts){ if(!ts) return ''; try{ return new Date(Number(ts)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }catch(e){ return ''; } }
+
+  function render(people){
+    if(!people || !people.length){ listEl.innerHTML = '<div class="state">No employees yet. They’ll appear here once they claim an event.</div>'; return; }
+    listEl.innerHTML = people.map(function(p){
+      return '<div class="row" data-name="'+esc(p.name)+'">'
+        + '<div class="nm">'+esc(p.name)+'</div>'
+        + '<input class="vm" value="'+esc(p.venmo||'')+'" placeholder="@venmo">'
+        + '<div class="meta">'+(p.uses||0)+' event'+((p.uses===1)?'':'s')+(p.last_used?(' · last '+when(p.last_used)):'')+'</div>'
+        + '<button class="save" data-act="save">Save</button>'
+        + '<button class="rm" data-act="remove">Remove</button>'
+        + '</div>';
+    }).join('');
+  }
+
+  function load(){
+    fetch('/api/list-staff-people',{cache:'no-store'}).then(function(r){return r.json();})
+      .then(function(d){ render(d.people||[]); })
+      .catch(function(){ listEl.innerHTML='<div class="state">Couldn’t load roster.</div>'; });
+  }
+
+  function post(body){
+    return fetch('/api/save-staff-person',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json();});
+  }
+
+  listEl.addEventListener('click', function(e){
+    var btn = e.target.closest('button'); if(!btn) return;
+    var row = e.target.closest('.row'); if(!row) return;
+    var name = row.getAttribute('data-name');
+    var act = btn.getAttribute('data-act');
+    if(act==='save'){
+      var vm = row.querySelector('.vm').value.trim();
+      btn.disabled=true; btn.textContent='Saving…';
+      post({name:name, venmo:vm}).then(function(){ btn.disabled=false; btn.textContent='Saved'; setTimeout(function(){btn.textContent='Save';},1200); });
+    } else if(act==='remove'){
+      if(!confirm('Remove '+name+' from the roster?')) return;
+      post({name:name, remove:true}).then(load);
+    }
+  });
+
+  document.getElementById('add-btn').addEventListener('click', function(){
+    var n = document.getElementById('add-name').value.trim();
+    var v = document.getElementById('add-venmo').value.trim();
+    if(!n) { document.getElementById('add-name').focus(); return; }
+    post({name:n, venmo:v}).then(function(){ document.getElementById('add-name').value=''; document.getElementById('add-venmo').value=''; load(); });
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

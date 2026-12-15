@@ -28,7 +28,9 @@
   .meta{margin-top:6px}
   .chip{display:inline-block;background:var(--card2);border:1px solid var(--line);color:var(--mut);font-size:12px;border-radius:999px;padding:2px 9px;margin-right:6px}
   .slots{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px}
-  .slot{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .slot{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;flex-wrap:wrap}
+  .actionholder{margin-left:auto}
+  .hint{width:100%;color:var(--mut);font-size:12px;margin-top:6px}
   .slot .lbl{flex:1;font-size:14px}
   .slot .who{font-weight:650;color:var(--accent2)}
   .slot .open{color:var(--mut)}
@@ -57,7 +59,8 @@
 
   <div class="me">
     <label for="myname">Your name</label>
-    <input id="myname" placeholder="Type your name once" autocomplete="name">
+    <input id="myname" placeholder="Type your name once" autocomplete="off" list="people">
+    <datalist id="people"></datalist>
   </div>
 
   <div id="list"><div class="state">Loading events…</div></div>
@@ -94,14 +97,30 @@
     if(who){
       return '<div class="slot" data-id="'+esc(ev.id)+'" data-slot="'+n+'">'
         + '<div class="lbl">'+lbl+'<br><span class="who">'+esc(who)+'</span></div>'
-        + '<button class="release" data-act="release">Release</button></div>';
+        + '<div class="actionholder"><button class="release" data-act="release">Release</button></div></div>';
     }
     return '<div class="slot" data-id="'+esc(ev.id)+'" data-slot="'+n+'">'
       + '<div class="lbl">'+lbl+' <span class="open">— open</span></div>'
-      + '<button class="claim" data-act="claim">Claim</button></div>';
+      + '<div class="actionholder"><button class="claim" data-act="claim">Claim</button></div></div>';
   }
 
+  var knownNames = {}; // lowercased name -> true, for returning-employee detection
+  function setPeople(people){
+    people = people || [];
+    knownNames = {};
+    var dl = document.getElementById('people');
+    var html = '';
+    people.forEach(function(n){
+      if(!n) return;
+      knownNames[String(n).toLowerCase()] = true;
+      html += '<option value="'+esc(n)+'"></option>';
+    });
+    if(dl) dl.innerHTML = html;
+  }
+  function isKnown(name){ return !!knownNames[String(name||'').toLowerCase().trim()]; }
+
   function render(data){
+    setPeople(data && data.people);
     var events = (data && data.events) || [];
     if(!events.length){ listEl.innerHTML = '<div class="state">No upcoming events to staff right now.</div>'; return; }
     var html = '';
@@ -131,6 +150,30 @@
       .catch(function(){ listEl.innerHTML = '<div class="state">Couldn’t load events. Pull to refresh or try again.</div>'; });
   }
 
+  function postClaim(id, slot, nm, venmo){
+    fetch('/api/save-staff-signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bookingId:id, slot:slot, name:nm, venmo:venmo||''})})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(res){
+        if(!res.ok && res.j && res.j.error==='already_claimed'){
+          alert('That spot was just taken by ' + (res.j.takenBy||'someone else') + '. Refreshing.');
+        }
+        load();
+      })
+      .catch(function(){ load(); });
+  }
+
+  function showVenmoPrompt(slotEl){
+    var holder = slotEl.querySelector('.actionholder'); if(!holder) return;
+    holder.innerHTML =
+      '<div class="namerow">'
+      + '<input class="venmo-in" placeholder="@your-venmo" autocomplete="off">'
+      + '<button class="claim" data-act="venmo-save">Save &amp; Claim</button>'
+      + '<button class="cancel" data-act="venmo-cancel">Cancel</button>'
+      + '</div>'
+      + '<div class="hint">Looks like you’re new to CNK — add your Venmo so Kobe can pay you.</div>';
+    var inp = holder.querySelector('.venmo-in'); if(inp) inp.focus();
+  }
+
   // Claim / release handling (event-delegated)
   listEl.addEventListener('click', function(e){
     var btn = e.target.closest('button'); if(!btn) return;
@@ -146,20 +189,29 @@
       return;
     }
 
+    if(act === 'venmo-cancel'){ load(); return; }
+
+    if(act === 'venmo-save'){
+      var nm2 = (nameEl.value||'').trim();
+      var vin = slotEl.querySelector('.venmo-in');
+      var vv = vin ? (vin.value||'').trim() : '';
+      if(!vv){ if(vin){ vin.style.borderColor = '#e05c70'; vin.focus(); } return; }
+      btn.disabled = true; btn.textContent = 'Saving…';
+      postClaim(id, slot, nm2, vv);
+      return;
+    }
+
     if(act === 'claim'){
       var nm = (nameEl.value||'').trim();
       if(!nm){ nameEl.focus(); nameEl.style.borderColor = '#e05c70'; return; }
       nameEl.style.borderColor='';
-      btn.disabled = true; btn.textContent = 'Claiming…';
-      fetch('/api/save-staff-signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bookingId:id, slot:slot, name:nm})})
-        .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-        .then(function(res){
-          if(!res.ok && res.j && res.j.error==='already_claimed'){
-            alert('That spot was just taken by ' + (res.j.takenBy||'someone else') + '. Refreshing.');
-          }
-          load();
-        })
-        .catch(function(){ btn.disabled=false; btn.textContent='Claim'; });
+      // Returning employee -> claim straight away. New name -> ask for Venmo first.
+      if(isKnown(nm)){
+        btn.disabled = true; btn.textContent = 'Claiming…';
+        postClaim(id, slot, nm, '');
+      } else {
+        showVenmoPrompt(slotEl);
+      }
       return;
     }
   });
