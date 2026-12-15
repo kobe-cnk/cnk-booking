@@ -58,7 +58,12 @@ function toStaffEvent(d) {
     startTime: start,
     endTime: end,
     pkgLabel: d.pkgLabel || '',
-    eventType: d.eventType || ''
+    eventType: d.eventType || '',
+    // Contact numbers so the crew can coordinate drop-off/pickup. Deliberately
+    // the only personal detail exposed — no email, price, or payment info.
+    phone: d.phone || '',
+    contactName: pw.dayContactName || '',
+    contactPhone: pw.dayContactPhone || ''
   };
 }
 
