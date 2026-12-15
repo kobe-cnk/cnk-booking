@@ -16,6 +16,30 @@ async function ensureTable() {
       PRIMARY KEY (booking_id, slot)
     )
   `;
+  // Roster of employees we've used, so names are reusable and consistent,
+  // and so each person's Venmo is kept on file for payouts.
+  await sql`
+    CREATE TABLE IF NOT EXISTS staff_people (
+      name TEXT PRIMARY KEY,
+      venmo TEXT,
+      uses INT DEFAULT 0,
+      last_used BIGINT
+    )
+  `;
+  await sql`ALTER TABLE staff_people ADD COLUMN IF NOT EXISTS venmo TEXT`;
+}
+
+async function rememberPerson(name, venmo) {
+  // COALESCE/NULLIF: only overwrite the stored Venmo when a non-empty one is
+  // supplied, so a returning claim without Venmo never wipes an existing handle.
+  await sql`
+    INSERT INTO staff_people (name, venmo, uses, last_used)
+    VALUES (${name}, ${venmo || null}, 1, ${Date.now()})
+    ON CONFLICT (name) DO UPDATE SET
+      uses = staff_people.uses + 1,
+      last_used = ${Date.now()},
+      venmo = COALESCE(NULLIF(${venmo || ''}, ''), staff_people.venmo)
+  `;
 }
 
 module.exports = async function handler(req, res) {
@@ -39,6 +63,7 @@ module.exports = async function handler(req, res) {
     }
 
     const name = String(body.name || '').trim();
+    const venmo = String(body.venmo || '').trim();
     if (!name) { res.status(400).json({ error: 'name is required to claim a slot' }); return; }
 
     // Claim only if open. ON CONFLICT DO NOTHING means an already-claimed slot
@@ -54,6 +79,7 @@ module.exports = async function handler(req, res) {
       res.status(409).json({ error: 'already_claimed', takenBy: takenBy });
       return;
     }
+    try { await rememberPerson(name, venmo); } catch (e) { /* roster is best-effort */ }
     res.status(200).json({ ok: true, claimed: true, name: name });
   } catch (e) {
     res.status(500).json({ error: 'Save failed', detail: String((e && e.message) || e) });

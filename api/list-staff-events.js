@@ -32,6 +32,14 @@ async function ensureTables() {
       PRIMARY KEY (booking_id, slot)
     )
   `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS staff_people (
+      name TEXT PRIMARY KEY,
+      venmo TEXT,
+      uses INT DEFAULT 0,
+      last_used BIGINT
+    )
+  `;
 }
 
 // Reduce a full booking record to the minimal, safe staffing shape.
@@ -84,8 +92,16 @@ module.exports = async function handler(req, res) {
       e.slots = { 1: c[1] || '', 2: c[2] || '' };
     });
 
+    // Known employee names (NOT their Venmo) so the page can autocomplete and
+    // tell a returning employee from a new one. Venmo stays server-side.
+    var people = [];
+    try {
+      const pres = await sql`SELECT name FROM staff_people ORDER BY last_used DESC NULLS LAST`;
+      people = pres.rows.map(function (r) { return r.name; });
+    } catch (e) { people = []; }
+
     res.setHeader('Cache-Control', 'no-store');
-    res.status(200).json({ ok: true, today: today, events: events });
+    res.status(200).json({ ok: true, today: today, events: events, people: people });
   } catch (e) {
     res.status(500).json({ error: 'List failed', detail: String((e && e.message) || e) });
   }
