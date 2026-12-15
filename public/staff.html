@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>CNK Photo Booths — Event Staffing</title>
+<style>
+  :root{
+    --bg:#0e0f13; --card:#181a21; --card2:#1f222b; --line:#2a2e3a;
+    --ink:#f4f5f7; --mut:#9aa0ab; --accent:#e8b23a; --accent2:#3fbf6f; --danger:#e05c70;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:640px;margin:0 auto;padding:18px 14px 60px}
+  header{padding:8px 2px 14px}
+  h1{font-size:20px;margin:0 0 4px;letter-spacing:.2px}
+  .sub{color:var(--mut);font-size:14px;margin:0}
+  .me{margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .me label{color:var(--mut);font-size:13px}
+  .me input{flex:1;min-width:140px;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 11px;font-size:15px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;overflow:hidden}
+  .date{font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.3px;text-transform:uppercase}
+  .time{font-size:14px;color:var(--ink);margin-top:2px}
+  .time.tbd{color:var(--mut);font-style:italic}
+  .venue{font-size:17px;font-weight:650;margin:8px 0 2px}
+  .addr{font-size:13px;color:var(--mut)}
+  .meta{margin-top:6px}
+  .chip{display:inline-block;background:var(--card2);border:1px solid var(--line);color:var(--mut);font-size:12px;border-radius:999px;padding:2px 9px;margin-right:6px}
+  .slots{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px}
+  .slot{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .slot .lbl{flex:1;font-size:14px}
+  .slot .who{font-weight:650;color:var(--accent2)}
+  .slot .open{color:var(--mut)}
+  button{font:inherit;cursor:pointer;border:none;border-radius:9px;padding:8px 14px;font-weight:650}
+  .claim{background:var(--accent);color:#1a1200}
+  .release{background:transparent;color:var(--danger);border:1px solid var(--line);padding:6px 10px;font-size:13px}
+  .namerow{display:flex;gap:8px;width:100%;margin-top:8px}
+  .namerow input{flex:1;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 11px;font-size:15px}
+  .namerow .cancel{background:transparent;color:var(--mut);border:1px solid var(--line)}
+  .state{color:var(--mut);text-align:center;padding:40px 10px}
+  .err{color:var(--danger);font-size:13px;margin-top:6px}
+  .foot{color:var(--mut);font-size:12px;text-align:center;margin-top:26px}
+  .refresh{background:var(--card2);border:1px solid var(--line);color:var(--mut);font-size:13px;padding:7px 12px}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>CNK Photo Booths — Event Staffing</h1>
+      <p class="sub">Pick the events you want to work. Each event needs 2 people for drop-off &amp; pick-up.</p>
+    </div>
+    <button class="refresh" id="refresh">↻ Refresh</button>
+  </header>
+
+  <div class="me">
+    <label for="myname">Your name</label>
+    <input id="myname" placeholder="Type your name once" autocomplete="name">
+  </div>
+
+  <div id="list"><div class="state">Loading events…</div></div>
+
+  <p class="foot">This board updates automatically as new events get booked. Questions? Text Kobe at (385) 222-7200.</p>
+</div>
+
+<script>
+(function(){
+  var listEl = document.getElementById('list');
+  var nameEl = document.getElementById('myname');
+  var NKEY = 'cnk_staff_name';
+  try { nameEl.value = localStorage.getItem(NKEY) || ''; } catch(e){}
+  nameEl.addEventListener('input', function(){ try{ localStorage.setItem(NKEY, nameEl.value.trim()); }catch(e){} });
+
+  function to12(t){
+    if(!t) return '';
+    var m = /^(\d{1,2}):(\d{2})/.exec(t); if(!m) return t;
+    var h = parseInt(m[1],10), mm = m[2];
+    var ap = h >= 12 ? 'PM' : 'AM';
+    var h12 = h % 12; if(h12===0) h12 = 12;
+    return h12 + ':' + mm + ' ' + ap;
+  }
+  function fmtDate(d){
+    var p = /^(\d{4})-(\d{2})-(\d{2})/.exec(d); if(!p) return d;
+    var dt = new Date(parseInt(p[1],10), parseInt(p[2],10)-1, parseInt(p[3],10));
+    return dt.toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric'});
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  function slotRow(ev, n){
+    var who = ev.slots && ev.slots[n] ? ev.slots[n] : '';
+    var lbl = 'Person #' + n + ' — Drop off &amp; Pick up';
+    if(who){
+      return '<div class="slot" data-id="'+esc(ev.id)+'" data-slot="'+n+'">'
+        + '<div class="lbl">'+lbl+'<br><span class="who">'+esc(who)+'</span></div>'
+        + '<button class="release" data-act="release">Release</button></div>';
+    }
+    return '<div class="slot" data-id="'+esc(ev.id)+'" data-slot="'+n+'">'
+      + '<div class="lbl">'+lbl+' <span class="open">— open</span></div>'
+      + '<button class="claim" data-act="claim">Claim</button></div>';
+  }
+
+  function render(data){
+    var events = (data && data.events) || [];
+    if(!events.length){ listEl.innerHTML = '<div class="state">No upcoming events to staff right now.</div>'; return; }
+    var html = '';
+    events.forEach(function(ev){
+      var timeTxt, timeCls='time';
+      if(ev.startTime){ timeTxt = to12(ev.startTime) + (ev.endTime ? ' – ' + to12(ev.endTime) : ''); }
+      else { timeTxt = 'Time TBD'; timeCls='time tbd'; }
+      var chips = '';
+      if(ev.pkgLabel) chips += '<span class="chip">'+esc(ev.pkgLabel)+'</span>';
+      if(ev.eventType) chips += '<span class="chip">'+esc(ev.eventType)+'</span>';
+      html += '<div class="card">'
+        + '<div class="date">'+esc(fmtDate(ev.date))+'</div>'
+        + '<div class="'+timeCls+'">'+esc(timeTxt)+'</div>'
+        + '<div class="venue">'+esc(ev.venue || 'Venue TBD')+'</div>'
+        + (ev.address ? '<div class="addr">'+esc(ev.address)+'</div>' : '')
+        + (chips ? '<div class="meta">'+chips+'</div>' : '')
+        + '<div class="slots">' + slotRow(ev,1) + slotRow(ev,2) + '</div>'
+        + '</div>';
+    });
+    listEl.innerHTML = html;
+  }
+
+  function load(){
+    fetch('/api/list-staff-events',{cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(render)
+      .catch(function(){ listEl.innerHTML = '<div class="state">Couldn’t load events. Pull to refresh or try again.</div>'; });
+  }
+
+  // Claim / release handling (event-delegated)
+  listEl.addEventListener('click', function(e){
+    var btn = e.target.closest('button'); if(!btn) return;
+    var slotEl = e.target.closest('.slot'); if(!slotEl) return;
+    var id = slotEl.getAttribute('data-id');
+    var slot = slotEl.getAttribute('data-slot');
+    var act = btn.getAttribute('data-act');
+
+    if(act === 'release'){
+      btn.disabled = true;
+      fetch('/api/save-staff-signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bookingId:id, slot:slot, release:true})})
+        .then(function(r){return r.json();}).then(load).catch(function(){ btn.disabled=false; });
+      return;
+    }
+
+    if(act === 'claim'){
+      var nm = (nameEl.value||'').trim();
+      if(!nm){ nameEl.focus(); nameEl.style.borderColor = '#e05c70'; return; }
+      nameEl.style.borderColor='';
+      btn.disabled = true; btn.textContent = 'Claiming…';
+      fetch('/api/save-staff-signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bookingId:id, slot:slot, name:nm})})
+        .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+        .then(function(res){
+          if(!res.ok && res.j && res.j.error==='already_claimed'){
+            alert('That spot was just taken by ' + (res.j.takenBy||'someone else') + '. Refreshing.');
+          }
+          load();
+        })
+        .catch(function(){ btn.disabled=false; btn.textContent='Claim'; });
+      return;
+    }
+  });
+
+  document.getElementById('refresh').addEventListener('click', load);
+  load();
+  // Light auto-refresh so the board stays current while open
+  setInterval(load, 45000);
+})();
+</script>
+</body>
+</html>
