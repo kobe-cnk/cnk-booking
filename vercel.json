@@ -25,6 +25,10 @@
       "destination": "/staff.html"
     },
     {
+      "source": "/cnk-staff-roster-x7k2m9",
+      "destination": "/staff-roster.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
