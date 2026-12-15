@@ -20,9 +20,25 @@
   .me label{color:var(--mut);font-size:13px}
   .resources{margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
   .resources .rtitle{color:var(--accent);font-size:13px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
-  .resources a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;font-weight:600}
-  .resources a .ico{font-size:18px}
-  .resources a .arw{margin-left:auto;color:var(--mut)}
+  .resources a, .resources .resbtn{display:flex;width:100%;align-items:center;gap:10px;color:var(--ink);text-decoration:none;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;font-weight:600;font-size:16px;text-align:left;cursor:pointer}
+  .resources .ico{font-size:18px}
+  .resources .arw{margin-left:auto;color:var(--mut)}
+  .overlay{position:fixed;inset:0;background:rgba(10,11,15,.97);z-index:50;display:none;overflow:auto}
+  .overlay.show{display:block}
+  .ov-inner{max-width:680px;margin:0 auto;padding:16px 16px 70px}
+  .ov-top{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:rgba(10,11,15,.97);padding:8px 0 12px;z-index:2}
+  .ov-top h2{font-size:18px;margin:0}
+  .ov-close{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 14px;font-weight:650;cursor:pointer}
+  .ck-intro{color:var(--mut);font-size:14px;margin:2px 0 14px}
+  .ck-sec{margin:16px 0}
+  .ck-h{color:var(--accent);font-size:13px;text-transform:uppercase;letter-spacing:.4px;margin:0 0 8px}
+  .ck-item{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;background:var(--card);border:1px solid var(--line);border-radius:9px;margin:6px 0;cursor:pointer}
+  .ck-item input{margin-top:3px;width:18px;height:18px;flex:none}
+  .ck-item.done .ck-txt{color:var(--mut);text-decoration:line-through}
+  .ck-note{font-size:13px;color:var(--mut);background:var(--card2);border-left:3px solid var(--accent);border-radius:6px;padding:8px 11px;margin:6px 0}
+  .ck-reset{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:8px 12px;font-size:13px;margin-top:10px;cursor:pointer}
+  .ov-video{width:100%;max-height:78vh;border-radius:12px;background:#000;margin-top:8px}
+  .ov-note{color:var(--mut);font-size:13px;margin-top:12px}
   .me input{flex:1;min-width:140px;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 11px;font-size:15px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;overflow:hidden}
   .date{font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.3px;text-transform:uppercase}
@@ -67,12 +83,12 @@
 
   <div class="resources">
     <div class="rtitle">Setup resources</div>
-    <a href="/CNK-Booth-Setup-Checklist.docx" target="_blank" rel="noopener">
+    <button type="button" class="resbtn" onclick="openOverlay('checklist')">
       <span class="ico">📋</span><span>Booth Setup Checklist</span><span class="arw">›</span>
-    </a>
-    <a href="/booth-setup-video.mp4" target="_blank" rel="noopener">
+    </button>
+    <button type="button" class="resbtn" onclick="openOverlay('video')">
       <span class="ico">🎬</span><span>Booth Setup Video</span><span class="arw">›</span>
-    </a>
+    </button>
   </div>
 
   <div class="me">
@@ -257,6 +273,138 @@
   load();
   // Light auto-refresh so the board stays current while open
   setInterval(load, 45000);
+})();
+</script>
+
+<!-- In-page viewers: checklist + video (no downloads) -->
+<div class="overlay" id="ov-checklist">
+  <div class="ov-inner">
+    <div class="ov-top"><h2>Booth Setup Checklist</h2><button class="ov-close" onclick="closeOverlay()">✕ Close</button></div>
+    <div class="ck-intro">Follow each step from warehouse pickup through drop-off. Tap an item to check it off. For help, call or text Kobe, Cole, or Noah.</div>
+    <div id="ck-body"></div>
+    <button class="ck-reset" onclick="resetChecklist()">Reset check marks</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-video">
+  <div class="ov-inner">
+    <div class="ov-top"><h2>Booth Setup Video</h2><button class="ov-close" onclick="closeOverlay()">✕ Close</button></div>
+    <video class="ov-video" id="setup-video" controls playsinline preload="metadata">
+      <source src="/booth-setup-video.mp4" type="video/mp4">
+      Your browser can't play this video.
+    </video>
+    <div class="ov-note">Full walkthrough of booth pickup, setup, and drop-off.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var CK = [
+    {h:'1 — Warehouse pickup', items:[
+      {c:'Grab the printer from the office shelf. Check that it has paper and ink.'},
+      {c:'Keep the printer in the truck during all transport. Never put it in the trailer.'},
+      {c:'Grab one key set; any set works.'},
+      {c:'Unplug the black booth power cable and keep it with the booth. Leave the gray Starlink cable at the warehouse.'},
+      {c:'Confirm the black power cable and an extra roll of paper are in the trailer before leaving.'},
+      {note:'Key guide: Oval = trailer side door • Black = booth doors • Round = round lock on the trailer’s back door'}
+    ]},
+    {h:'2 — Load and secure', items:[
+      {c:'Load the booth with the photos side facing the trailer wall.'},
+      {c:'Secure the tie-down strap before driving. Keep it snug, not overly tight.'},
+      {c:'Put all 3 casters DOWN while in the trailer. Use the red lever to raise or lower them.'}
+    ]},
+    {h:'3 — Event setup', items:[
+      {c:'Arrive 45 minutes early. Exchange names and phone numbers with the event point of contact.'},
+      {c:'Unload the booth from the trailer, then use the dolly on the side without doors.'},
+      {c:'Set up in shade. Use the tent if shade is unavailable.'},
+      {c:'Use the black key to open the top compartment’s double doors.'},
+      {c:'Focus the camera to frame the whole photo area. Call if unsure.'},
+      {c:'Place the printer in the lower compartment with prints coming out the side. Connect both printer cables: power and Bluetooth.'}
+    ]},
+    {h:'4 — Software and test print', items:[
+      {c:'Double-click DSLR Remote Pro on the desktop. Open settings; enter password 052026.'},
+      {c:'Select Print Layout → Presets → aspect ratio → OK.'},
+      {c:'Select Import Logo → choose the file with the event date → OK.'},
+      {c:'Exit the software, then restart it.'},
+      {c:'Take 4 test photos. Confirm the camera works and the overlay appears in the preview.'},
+      {c:'Always tap ✓ for a test print before guests use the booth.'},
+      {note:'Red X: Returns to the home screen without printing.'}
+    ]},
+    {h:'5 — During the event', items:[
+      {c:'Stay within 5–10 minutes of the event location.'},
+      {c:'Use the CNK truck for CNK events only. No driving around.'},
+      {c:'If an issue occurs, you are required to fix it. Call Kobe, Cole, or Noah for help.'},
+      {c:'Stay for the full booked rental time, even if the event ends early. Example: booked 6–8 means stay until 8.'},
+      {c:'If the customer wants extra time, notify Kobe, Cole, or Noah first so we can charge them. Extra time is $150 per hour.'}
+    ]},
+    {h:'6 — Before packing up', items:[
+      {c:'Clean the booth using the cleaner and rags in the trailer.'},
+      {c:'If it rains, cover the booth with the tarp. The booth is not waterproof.'},
+      {note:'Light box: Use its button to turn the lights on or off.'}
+    ]},
+    {h:'7 — Pack up and secure the trailer', items:[
+      {c:'Load the booth with the photos side facing the trailer wall.'},
+      {c:'Attach the tie-down strap and put all 3 casters DOWN.'},
+      {c:'Put the printer in the truck, never in the trailer.'},
+      {c:'Fold both ramps up, close the trailer, and put the lock on.'},
+      {c:'Double-check that both the door and the lock are locked.'}
+    ]},
+    {h:'8 — Warehouse drop-off and follow-up', items:[
+      {c:'Return the printer to the office shelf.'},
+      {c:'No need to plug the booth in at the warehouse; that is only for uploading overlays.'},
+      {c:'Text Kobe, Cole, or Noah when the event is done and let them know how it went.'}
+    ]},
+    {h:'Trailer supply checklist', items:[
+      {c:'Extra extension cord'},{c:'Extra paper and ink'},{c:'Tent'},
+      {c:'Cleaning supplies and rags'},{c:'Trailer lock and wheel blocks'},{c:'Tarp'}
+    ]}
+  ];
+
+  var CKEY = 'cnk_checklist_done';
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function getDone(){ try{ return JSON.parse(localStorage.getItem(CKEY)||'{}'); }catch(e){ return {}; } }
+  function setDone(d){ try{ localStorage.setItem(CKEY, JSON.stringify(d)); }catch(e){} }
+
+  function renderChecklist(){
+    var done = getDone();
+    var html = '';
+    CK.forEach(function(sec, si){
+      html += '<div class="ck-sec"><div class="ck-h">'+esc(sec.h)+'</div>';
+      sec.items.forEach(function(it, ii){
+        if(it.note){ html += '<div class="ck-note">'+esc(it.note)+'</div>'; return; }
+        var id = 's'+si+'-'+ii;
+        var isDone = !!done[id];
+        html += '<label class="ck-item'+(isDone?' done':'')+'" data-id="'+id+'">'
+          + '<input type="checkbox" '+(isDone?'checked':'')+'>'
+          + '<span class="ck-txt">'+esc(it.c)+'</span></label>';
+      });
+      html += '</div>';
+    });
+    document.getElementById('ck-body').innerHTML = html;
+  }
+
+  document.getElementById('ck-body') && document.getElementById('ck-body').addEventListener('change', function(e){
+    var lbl = e.target.closest('.ck-item'); if(!lbl) return;
+    var id = lbl.getAttribute('data-id');
+    var done = getDone();
+    if(e.target.checked){ done[id] = 1; lbl.classList.add('done'); } else { delete done[id]; lbl.classList.remove('done'); }
+    setDone(done);
+  });
+
+  window.resetChecklist = function(){ setDone({}); renderChecklist(); };
+
+  window.openOverlay = function(which){
+    var el = document.getElementById(which==='video' ? 'ov-video' : 'ov-checklist');
+    if(which==='checklist') renderChecklist();
+    el.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  };
+  window.closeOverlay = function(){
+    ['ov-video','ov-checklist'].forEach(function(id){ document.getElementById(id).classList.remove('show'); });
+    var v = document.getElementById('setup-video'); if(v){ try{ v.pause(); }catch(e){} }
+    document.body.style.overflow = '';
+  };
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') window.closeOverlay(); });
 })();
 </script>
 </body>
