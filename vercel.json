@@ -29,6 +29,10 @@
       "destination": "/staff-roster.html"
     },
     {
+      "source": "/cnk-booth-checklist",
+      "destination": "/booth-checklist.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
