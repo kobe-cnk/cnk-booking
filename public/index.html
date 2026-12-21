@@ -768,7 +768,6 @@
           <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" id="cnk-email" type="email" placeholder="jane@example.com"></div>
           <div class="form-group"><label class="form-label">Phone Number</label><input class="form-input" id="cnk-phone" type="tel" placeholder="(801) 555-0100"></div>
           <div class="form-group"><label class="form-label">Event Date</label><input class="form-input" id="cnk-date" type="date"></div>
-          <div class="form-group"><label class="form-label">Event Start Time</label><input class="form-input" id="cnk-time" type="time"></div>
           <div class="form-group"><label class="form-label">Event Type</label>
             <select class="form-select" id="cnk-type">
               <option value="">Select event type…</option>
@@ -1040,7 +1039,7 @@
         var _pkg='';try{_pkg=(typeof state!=='undefined'&&state)?state.pkg:'';}catch(e){}
         var _lbl='';try{_lbl=(typeof PKG!=='undefined'&&PKG&&PKG[_pkg])?PKG[_pkg].label:'';}catch(e){}
         var _c={};try{_c=(typeof c!=='undefined'&&c)?c:{};}catch(e){}
-        var _b={id:bookingId,name:(typeof name!=='undefined'&&name)?name:(_v('cnk-first')+' '+_v('cnk-last')).trim(),email:_v('cnk-email'),phone:_v('cnk-phone'),date:_v('cnk-date'),time:_v('cnk-time'),eventType:_v('cnk-type'),venue:(_v('cnk-venue-name')||_v('cnk-venue')),address:[_v('cnk-addr-street'),_v('cnk-addr-city'),_v('cnk-addr-state'),_v('cnk-addr-zip')].filter(Boolean).join(', '),guests:_v('cnk-guests'),notes:_v('cnk-notes'),source:(_v('cnk-source')||'online'),package:_pkg,pkgLabel:_lbl,hours:(_c.hours||''),sub:_c.sub,tax:_c.tax,cc:_c.cc,total:_c.total,deposit:_c.deposit,balance:_c.balance,amountPaid:_c.deposit,status:'confirmed',paid:true,autoSavedAtPayment:true,paidAt:new Date().toISOString(),created:Date.now()};
+        var _b={id:bookingId,name:(typeof name!=='undefined'&&name)?name:(_v('cnk-first')+' '+_v('cnk-last')).trim(),email:_v('cnk-email'),phone:_v('cnk-phone'),date:_v('cnk-date'),eventType:_v('cnk-type'),venue:(_v('cnk-venue-name')||_v('cnk-venue')),address:[_v('cnk-addr-street'),_v('cnk-addr-city'),_v('cnk-addr-state'),_v('cnk-addr-zip')].filter(Boolean).join(', '),guests:_v('cnk-guests'),notes:_v('cnk-notes'),source:(_v('cnk-source')||'online'),package:_pkg,pkgLabel:_lbl,hours:(_c.hours||''),sub:_c.sub,tax:_c.tax,cc:_c.cc,total:_c.total,deposit:_c.deposit,balance:_c.balance,amountPaid:_c.deposit,status:'confirmed',paid:true,autoSavedAtPayment:true,paidAt:new Date().toISOString(),created:Date.now()};
         try{if(typeof cnkDbSave==='function'){cnkDbSave(_b);}else if(window.cnkDbSave){window.cnkDbSave(_b);}else{fetch('/api/save-booking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(_b)}).catch(function(){});}}catch(e){}
         try{if(typeof notify==='function'){notify(_b);}else if(window.notify){window.notify(_b);}else{window._cnkNotified=window._cnkNotified||{};if(!window._cnkNotified[_b.id]){window._cnkNotified[_b.id]=true;fetch('/api/notify-booking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({booking:_b})}).catch(function(){});if(_b.email&&_b.email.indexOf('@')!==-1){fetch('/api/confirm-booking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({booking:_b})}).catch(function(){});}}}}catch(e){}
       })();}catch(e){}
@@ -1069,7 +1068,7 @@
     };
     var booking={
       id:id, name:(val('cnk-first')+' '+val('cnk-last')).trim(), email:val('cnk-email'), phone:val('cnk-phone'),
-      date:val('cnk-date'), time:val('cnk-time'), package:state.pkg, basePrice:c.base, tax:c.tax, ccFee:c.cc, price:c.total,
+      date:val('cnk-date'), package:state.pkg, basePrice:c.base, tax:c.tax, ccFee:c.cc, price:c.total,
       deposit:c.deposit, balance:c.balance, status:((Number(c.balance)>0.005)?'balance_due':'confirmed'), eventType:val('cnk-type'),
       location:val('cnk-venue'), venueName:val('cnk-venue-name'), guests:val('cnk-guests'), notes:val('cnk-notes'),
       source:val('cnk-source')||'Online Booking', created:Date.now(), paperwork:paperwork
