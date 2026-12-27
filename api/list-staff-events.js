@@ -68,6 +68,7 @@ function toStaffEvent(d) {
 }
 
 module.exports = async function handler(req, res) {
+  if (!require('./_lib/auth').requireStaff(req, res)) return;
   try {
     await ensureTables();
     const today = todayDenver();
