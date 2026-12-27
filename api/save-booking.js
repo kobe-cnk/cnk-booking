@@ -57,6 +57,34 @@ async function ensureTable() {
   `;
 }
 
+
+// --- Public (non-admin) writes may create a booking, but may not overwrite one ---
+// Customers' pages only ever add details to their own fresh booking (card saved, etc.).
+// So for non-admin callers: existing bookings older than the checkout window are locked,
+// blank values never wipe stored ones, and payment/price/status fields can only be filled in, never changed.
+const CHECKOUT_WINDOW_MS = 6 * 60 * 60 * 1000;
+const PROTECTED = ['price','basePrice','tax','ccFee','deposit','balance','amountPaid','status','paid','paidAt','paymentId','squarePaymentId','balancePaymentId','balancePaidAt','refunded','refundId','signToken','signed','signedAt','confirmEmailSent','squareCardId','squareCustomerId','cardAuthorized','created','source'];
+function blank(v) { return v === undefined || v === null || v === ''; }
+function mergePublic(existing, incoming) {
+  const out = Object.assign({}, existing);
+  Object.keys(incoming || {}).forEach(function (k) {
+    const v = incoming[k];
+    if (blank(v)) return;
+    if (PROTECTED.indexOf(k) !== -1 && !blank(existing[k])) return;
+    out[k] = v;
+  });
+  out.id = existing.id;
+  return out;
+}
+async function findExisting(table, id) {
+  const { rows } = table === 'partnerships'
+    ? await sql`SELECT data, created FROM partnerships WHERE id = ${id} LIMIT 1`
+    : await sql`SELECT data, created FROM bookings WHERE id = ${id} LIMIT 1`;
+  if (!rows.length) return null;
+  const d = rows[0].data || {};
+  return { data: d, created: Number(d.created || rows[0].created || 0) };
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
@@ -69,11 +97,30 @@ module.exports = async function handler(req, res) {
     if (String(b.id).indexOf('__') === 0 && String(b.id).indexOf('__PARTNER__') !== 0 && b.recordType !== 'partnership') {
       if (!require('./_lib/auth').requireAdmin(req, res)) return;
     }
+    const __auth = require('./_lib/auth');
+    const __trusted = __auth.isAdmin(req) || __auth.isInternal(req);
     // --- Partnership agreements go to a completely separate table (never touch bookings) ---
     if (b.recordType === 'partnership' || String(b.id || '').indexOf('__PARTNER__') === 0) {
+      if (!__trusted) {
+        await ensurePartnerTable();
+        const ex = await findExisting('partnerships', b.id);
+        if (ex) {
+          if (Date.now() - ex.created > CHECKOUT_WINDOW_MS) { res.status(403).json({ ok: false, error: 'record_locked' }); return; }
+          return await savePartnership(req, res, mergePublic(ex.data, b));
+        }
+      }
       return await savePartnership(req, res, b);
     }
     await ensureTable();
+    if (!__trusted && String(b.id).indexOf('__') !== 0) {
+      const ex = await findExisting('bookings', b.id);
+      if (ex) {
+        if (Date.now() - ex.created > CHECKOUT_WINDOW_MS) { res.status(403).json({ ok: false, error: 'booking_locked', message: 'This booking can only be changed by Lucky Booths. Please call or text 385-203-9665.' }); return; }
+        const merged = mergePublic(ex.data, Object.assign({}, b));
+        Object.keys(b).forEach(function (k) { delete b[k]; });
+        Object.assign(b, merged);
+      }
+    }
     // --- Availability guard ---
     const isSpecial = String(b.id || '').indexOf('__') === 0 || b.status === 'blocked';
     const TOTAL_BOOTHS = parseInt(process.env.TOTAL_BOOTHS || '1', 10);
