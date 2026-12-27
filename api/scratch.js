@@ -19,6 +19,7 @@ const RESEND_KEY = process.env.RESEND_API_KEY;
 const FROM = require('./_lib/from')();
 const TO = 'photos@cnkbooths.com';
 const DAY = 24 * 60 * 60 * 1000;
+const COOLDOWN = 6 * 60 * 60 * 1000; // one scratch per person every 6 hours
 
 const hash = s => crypto.createHash('sha256').update('lucky-scratch:' + s).digest('hex').slice(0, 32);
 const newCode = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; const r = crypto.randomBytes(6); for (let i = 0; i < 6; i++) c += a[r[i] % a.length]; return 'LUCKY-' + c; };
@@ -50,12 +51,12 @@ module.exports = async function handler(req, res) {
     let body = req.body; if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } } body = body || {};
     const ip = String(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || '').split(',')[0].trim() || 'unknown';
     const ipHash = hash(ip), device = String(body.device || '').replace(/[^a-z0-9-]/gi, '').slice(0, 64) || 'none';
-    const since = Date.now() - DAY;
+    const since = Date.now() - COOLDOWN;
     await ensure();
     const prev = await sql`SELECT win, code, created, amount FROM scratch_plays WHERE created > ${since} AND (ip_hash = ${ipHash} OR device = ${device}) ORDER BY created DESC LIMIT 1`;
     if (prev.rows.length) {
       const p = prev.rows[0];
-      res.status(200).json({ ok: true, already: true, win: !!p.win, code: p.code || null, prize: p.win ? label(p.amount || SMALL.min) : null, every: EVERY, next: Number(p.created) + DAY });
+      res.status(200).json({ ok: true, already: true, win: !!p.win, code: p.code || null, prize: p.win ? label(p.amount || SMALL.min) : null, every: EVERY, next: Number(p.created) + COOLDOWN });
       return;
     }
     const ins = await sql`INSERT INTO scratch_plays (ip_hash, device, created, win, code) VALUES (${ipHash}, ${device}, ${Date.now()}, false, null) RETURNING id`;
