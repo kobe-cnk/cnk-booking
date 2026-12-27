@@ -5,7 +5,7 @@
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
 const TO = 'photos@cnkbooths.com';
-const FROM = process.env.RESEND_FROM || 'Lucky Booths <onboarding@resend.dev>';
+const FROM = require('./_lib/from')();
 
 function money(n){ n = Number(n)||0; return '$' + n.toFixed(2); }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
