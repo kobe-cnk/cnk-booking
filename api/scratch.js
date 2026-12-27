@@ -15,6 +15,9 @@ const pickAmount = () => PRIZE.min + crypto.randomInt(PRIZE.max - PRIZE.min + 1)
 // Every other ticket still wins a smaller random discount.
 const SMALL = { min: parseInt(process.env.SCRATCH_SMALL_MIN || '1', 10), max: parseInt(process.env.SCRATCH_SMALL_MAX || '20', 10) };
 const pickSmall = () => SMALL.min + crypto.randomInt(SMALL.max - SMALL.min + 1);
+// Every 100th ticket is the grand prize.
+const GRAND = { every: parseInt(process.env.SCRATCH_GRAND_EVERY || '100', 10), min: parseInt(process.env.SCRATCH_GRAND_MIN || '75', 10), max: parseInt(process.env.SCRATCH_GRAND_MAX || '150', 10) };
+const pickGrand = () => GRAND.min + crypto.randomInt(GRAND.max - GRAND.min + 1);
 const RESEND_KEY = process.env.RESEND_API_KEY;
 const FROM = process.env.RESEND_FROM || 'Lucky Booths <onboarding@resend.dev>';
 const TO = 'photos@cnkbooths.com';
@@ -60,14 +63,14 @@ module.exports = async function handler(req, res) {
     }
     const ins = await sql`INSERT INTO scratch_plays (ip_hash, device, created, win, code) VALUES (${ipHash}, ${device}, ${Date.now()}, false, null) RETURNING id`;
     const n = Number(ins.rows[0].id);
-    const big = n % EVERY === 0;
-    const code = newCode(), amt = big ? pickAmount() : pickSmall();
+    const grand = n % GRAND.every === 0, big = grand || n % EVERY === 0;
+    const code = newCode(), amt = grand ? pickGrand() : big ? pickAmount() : pickSmall();
     const exp = new Date(Date.now() + PRIZE.days * DAY).toISOString().slice(0, 10);
-    const rec = { id: '__PROMO__' + code, code, type: 'flat', value: amt, expires: exp, maxUses: 1, uses: 0, active: true, status: 'promo', source: 'scratch', note: (big ? 'Scratch-off jackpot #' : 'Scratch-off ticket #') + n, created: Date.now() };
+    const rec = { id: '__PROMO__' + code, code, type: 'flat', value: amt, expires: exp, maxUses: 1, uses: 0, active: true, status: 'promo', source: 'scratch', note: (grand ? 'Scratch-off grand prize #' : big ? 'Scratch-off jackpot #' : 'Scratch-off ticket #') + n, created: Date.now() };
     await sql`INSERT INTO bookings (id, name, status, source, created, data) VALUES (${rec.id}, ${''}, ${'promo'}, ${'promo'}, ${rec.created}, ${JSON.stringify(rec)}) ON CONFLICT (id) DO NOTHING`;
     await sql`UPDATE scratch_plays SET win = true, code = ${code}, amount = ${amt} WHERE id = ${n}`;
     if (big) await notify(code, n, amt);
-    res.status(200).json({ ok: true, win: true, code, prize: label(amt), amount: amt, big, expires: exp, every: EVERY });
+    res.status(200).json({ ok: true, win: true, code, prize: label(amt), amount: amt, big, grand, expires: exp, every: EVERY });
   } catch (e) {
     res.status(500).json({ error: 'scratch_failed' });
   }
