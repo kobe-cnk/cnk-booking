@@ -5,7 +5,7 @@
 // POST { booking: {...} } -> emails the customer at booking.email
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
-const FROM = process.env.RESEND_FROM || 'Lucky Booths <onboarding@resend.dev>';
+const FROM = require('./_lib/from')();
 const REPLY_TO = 'photos@cnkbooths.com';
 
 function money(n){ n = Number(n)||0; return '$' + n.toFixed(2); }
@@ -23,7 +23,7 @@ module.exports = async function handler(req, res) {
       const p = (req.body && req.body.partnership) || {};
       const partnerEmail = (p.email || '').trim();
       const intro = '<div style="font-family:Arial,sans-serif;max-width:680px;margin:0 auto;">'
-        + '<p style="color:#444;font-size:14px;">A CNK Booths LLC Venue Partnership Agreement was reviewed and signed electronically by <strong>' + esc(p.signerName || '') + '</strong>'
+        + '<p style="color:#444;font-size:14px;">A CNK Booths LLC dba Lucky Booths Venue Partnership Agreement was reviewed and signed electronically by <strong>' + esc(p.signerName || '') + '</strong>'
         + (p.venueName ? (' on behalf of <strong>' + esc(p.venueName) + '</strong>') : '') + '.'
         + (p.agreedAt ? (' Signed at ' + esc(new Date(p.agreedAt).toLocaleString()) + '.') : '')
         + ' The complete signed agreement is reproduced below for both parties\u2019 records.</p>'
@@ -33,7 +33,7 @@ module.exports = async function handler(req, res) {
         : ('<p style="color:#444;">Venue: ' + esc(p.venueName||'') + ' &middot; Signer: ' + esc(p.signerName||'') + ' &middot; Email: ' + esc(p.email||'') + ' &middot; Phone: ' + esc(p.phone||'') + ' &middot; Date: ' + esc(p.signDate||'') + '</p>');
       const footer = '<hr style="border:none;border-top:1px solid #ddd;margin:18px 0;">'
         + '<p style="font-size:12px;color:#888;">This copy was generated automatically when the agreement was signed at cnkbooths.com. Questions? Contact photos@cnkbooths.com.</p>'
-        + '<p style="margin-top:8px;font-size:12px;color:#aaa;">CNK Booths LLC \u2014 Photo Booth Partnerships, Utah</p></div>';
+        + '<p style="margin-top:8px;font-size:12px;color:#aaa;">CNK Booths LLC dba Lucky Booths \u2014 Photo Booth Partnerships, Utah</p></div>';
       const html = intro + body + footer;
       const recipients = ['photos@cnkbooths.com'];
       if (partnerEmail && partnerEmail.indexOf('@') !== -1) recipients.push(partnerEmail);
