@@ -1354,12 +1354,12 @@ async function mountSquareCard() {
 const SALES_TAX = 0.0745;
 const CC_FEE = 0.03;
 const EXTRA_HOUR_RATE = 150;
-const basePrices = { hourly: 150, threehour: 699, halfday: 799, fullday: 999 };
+const basePrices = { hourly: 499, threehour: 699, halfday: 799, fullday: 999 };
 let addonHours = 0;
-let hourlyQty = 1;
+let hourlyQty = 2;
 
 function calcPricing(pkg, extraHrs) {
-  const base = pkg === 'hourly' ? (hourlyQty * 150) : basePrices[pkg];
+  const base = basePrices[pkg];
   const extra = (extraHrs || 0) * EXTRA_HOUR_RATE;
   const subtotal = base + extra + (window.cnkOverlayCustom ? 25 : 0) + (window.cnkTentAdd ? 15 : 0);
   const tax = subtotal * SALES_TAX;
@@ -1374,7 +1374,7 @@ function updatePriceDisplay(p) {
   const fmt = n => '$' + n.toFixed(2);
   // For hourly, show "X hrs × $150" as the base label
   if (selectedPackage === 'hourly') {
-    document.getElementById('pb-base').textContent = hourlyQty + ' hr' + (hourlyQty > 1 ? 's' : '') + ' × $150 = ' + fmt(p.base);
+    document.getElementById('pb-base').textContent = '2 Hours package = ' + fmt(p.base);
   } else {
     document.getElementById('pb-base').textContent = fmt(p.base);
   }
@@ -1419,9 +1419,9 @@ function selectPackage(pkg) {
 }
 
 function changeHourlyQty(dir) {
-  hourlyQty = Math.min(3, Math.max(1, hourlyQty + dir));
+  hourlyQty = 2; // 2 Hours is a fixed package at basePrices.hourly
   document.getElementById('hourly-count').textContent = hourlyQty;
-  document.getElementById('hourly-cost').textContent = '$' + (hourlyQty * 150).toFixed(2);
+  document.getElementById('hourly-cost').textContent = '$' + basePrices.hourly.toFixed(2);
   // if hourly is selected, update pricing live
   if (selectedPackage === 'hourly') updatePriceDisplay(calcPricing('hourly', 0));
   // also auto-select hourly when they interact with the counter
@@ -1614,9 +1614,9 @@ function resetBooking() {
   document.getElementById('booking-form-container').style.display = 'block';
   document.getElementById('success-screen').classList.remove('show');
   selectedPackage = null; selectedPrice = 0; selectedPricing = null;
-  addonHours = 0; hourlyQty = 1;
-  document.getElementById('hourly-count').textContent = '1';
-  document.getElementById('hourly-cost').textContent = '$150.00';
+  addonHours = 0; hourlyQty = 2;
+  document.getElementById('hourly-count').textContent = '2';
+  document.getElementById('hourly-cost').textContent = '$499.00';
   document.getElementById('addon-count').textContent = '0';
   document.getElementById('addon-cost').textContent = '+$0.00';
   document.getElementById('addon-hours-section').style.display = 'none';
@@ -2034,7 +2034,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
       <div class="form-group">
         <label class="form-label">Package</label>
         <select id="mb-package" class="form-select" onchange="cnkMbRecalc()">
-          <option value="hourly">2 Hours ($299)</option>
+          <option value="hourly">2 Hours ($499)</option>
           <option value="halfday" selected>Half Day ($399)</option>
           <option value="fullday">Full Day ($699)</option>
         </select>
