@@ -75,7 +75,7 @@ module.exports = async function handler(req, res) {
           customerId: customerId,
           idempotencyKey: randomUUID(),
           amountMoney: { amount: BigInt(Math.round(amount)), currency: currency || 'USD' },
-          note: description || 'CNK Booths balance',
+          note: description || 'Lucky Booths balance',
           referenceId: bookingId || undefined
         });
         const p = payRes.result.payment;
