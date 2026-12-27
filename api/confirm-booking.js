@@ -5,6 +5,18 @@
 // POST { booking: {...} } -> emails the customer at booking.email
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
+const { sql } = require('@vercel/postgres');
+const auth = require('./_lib/auth');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Look a record up in the database (retrying briefly, since the page saves it a moment before asking for the email).
+async function findRecord(kind, id) {
+  for (let i = 0; i < 6; i++) {
+    const q = kind === 'partner' ? await sql`SELECT data FROM partnerships WHERE id = ${id}` : await sql`SELECT data FROM bookings WHERE id = ${id}`;
+    if (q.rows.length) { let d = q.rows[0].data; if (typeof d === 'string') d = JSON.parse(d); return d; }
+    await sleep(700);
+  }
+  return null;
+}
 const FROM = require('./_lib/from')();
 const REPLY_TO = 'photos@cnkbooths.com';
 
@@ -15,8 +27,30 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') { res.status(405).json({ error: 'Method not allowed' }); return; }
   if (!RESEND_KEY) { res.status(200).json({ ok: false, error: 'Email not configured' }); return; }
   try {
-    const b = (req.body && req.body.booking) || {};
+    let b = (req.body && req.body.booking) || {};
     const type = (req.body && req.body.type) || 'confirm';
+    const admin = auth.isAdmin(req);
+    // Public callers can only trigger the one email for a record that really exists, sent to the
+    // address stored on that record, using the stored details. Nothing they send is trusted.
+    if (!admin) {
+      if (type === 'partnership') {
+        const sent = (req.body && req.body.partnership) || {};
+        const rec = sent.id ? await findRecord('partner', String(sent.id)) : null;
+        if (!rec) { res.status(400).json({ ok: false, error: 'not_found' }); return; }
+        if (rec.confirmEmailSent) { res.status(200).json({ ok: true, skipped: 'already_sent' }); return; }
+        req.body.partnership = rec;
+        try { await sql`UPDATE partnerships SET data = data || ${JSON.stringify({ confirmEmailSent: Date.now() })}::jsonb WHERE id = ${rec.id}`; } catch (e) {}
+      } else if (type === 'confirm') {
+        const id = String(b.id || '');
+        const rec = id.indexOf('CNK-') === 0 ? await findRecord('booking', id) : null;
+        if (!rec) { res.status(400).json({ ok: false, error: 'not_found' }); return; }
+        if (rec.confirmEmailSent) { res.status(200).json({ ok: true, skipped: 'already_sent' }); return; }
+        b = rec;
+        try { await sql`UPDATE bookings SET data = data || ${JSON.stringify({ confirmEmailSent: Date.now() })}::jsonb WHERE id = ${id}`; } catch (e) {}
+      } else {
+        if (!auth.requireAdmin(req, res)) return;
+      }
+    }
 
     // ----- PARTNERSHIP agreement signed: email BOTH the partner and CNK -----
     if (type === 'partnership') {
