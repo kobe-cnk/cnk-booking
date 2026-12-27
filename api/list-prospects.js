@@ -22,6 +22,7 @@ async function ensureTable() {
 }
 
 module.exports = async function handler(req, res) {
+  if (!require('./_lib/auth').requireAdmin(req, res)) return;
   try {
     await ensureTable();
     const { rows } = await sql`SELECT data FROM prospects ORDER BY (data->>'footTraffic')::float DESC NULLS LAST, name ASC`;
