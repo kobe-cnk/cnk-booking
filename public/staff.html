@@ -205,15 +205,25 @@ h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif}
     listEl.innerHTML = html;
   }
 
+  function crewCode(){ try{ return localStorage.getItem('lb_crew_code')||''; }catch(e){ return ''; } }
+  function crewHeaders(extra){ var h=extra||{}; var c=crewCode(); if(c) h['X-Staff-Code']=c; return h; }
+  function askCode(bad){
+    listEl.innerHTML='<div class="state"><p style="margin:0 0 10px">'+(bad?'That crew code didn\u2019t work. Try again.':'Enter the crew code to see upcoming events.')+'</p>'
+      +'<input id="crew-code" type="password" autocomplete="off" placeholder="Crew code" style="padding:12px;border-radius:8px;border:1px solid #ccc;font-size:16px;width:220px;max-width:100%"> '
+      +'<button id="crew-go" type="button" style="padding:12px 18px;border-radius:8px;border:0;background:#A51C24;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Open</button></div>';
+    var go=function(){ var v=(document.getElementById('crew-code').value||'').trim(); if(!v) return; try{ localStorage.setItem('lb_crew_code',v); }catch(e){} load(); };
+    document.getElementById('crew-go').onclick=go;
+    document.getElementById('crew-code').onkeydown=function(e){ if(e.key==='Enter') go(); };
+  }
   function load(){
-    fetch('/api/list-staff-events',{cache:'no-store'})
+    fetch('/api/list-staff-events',{cache:'no-store',headers:crewHeaders()})
       .then(function(r){ return r.json(); })
-      .then(render)
+      .then(function(d){ if(d&&d.error==='staff_code_required'){ var had=!!crewCode(); try{ localStorage.removeItem('lb_crew_code'); }catch(e){} askCode(had); return; } render(d); })
       .catch(function(){ listEl.innerHTML = '<div class="state">Couldn’t load events. Pull to refresh or try again.</div>'; });
   }
 
   function postClaim(id, slot, nm, venmo){
-    fetch('/api/save-staff-signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bookingId:id, slot:slot, name:nm, venmo:venmo||''})})
+    fetch('/api/save-staff-signup',{method:'POST',headers:crewHeaders({'Content-Type':'application/json'}),body:JSON.stringify({bookingId:id, slot:slot, name:nm, venmo:venmo||''})})
       .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
       .then(function(res){
         if(!res.ok && res.j && res.j.error==='already_claimed'){
@@ -246,7 +256,7 @@ h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif}
 
     if(act === 'release'){
       btn.disabled = true;
-      fetch('/api/save-staff-signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bookingId:id, slot:slot, release:true})})
+      fetch('/api/save-staff-signup',{method:'POST',headers:crewHeaders({'Content-Type':'application/json'}),body:JSON.stringify({bookingId:id, slot:slot, release:true})})
         .then(function(r){return r.json();}).then(load).catch(function(){ btn.disabled=false; });
       return;
     }
