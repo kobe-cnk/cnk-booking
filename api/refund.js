@@ -10,6 +10,7 @@ const client = new Client({
 });
 
 module.exports = async function handler(req, res) {
+  if (!require('./_lib/auth').requireAdmin(req, res)) return;
   if (req.method !== 'POST') { res.status(405).json({ error: 'Method not allowed' }); return; }
   try {
     const { paymentId, amount, reason } = req.body || {};
