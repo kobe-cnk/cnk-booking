@@ -71,7 +71,7 @@ h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif}
 
   function load(){
     fetch('/api/list-staff-people',{cache:'no-store'}).then(function(r){return r.json();})
-      .then(function(d){ render(d.people||[]); })
+      .then(function(d){ if(d&&d.error==='admin_login_required'){ listEl.innerHTML='<div class="state">Please log in on the admin dashboard first, then reload this page.</div>'; return; } render(d.people||[]); })
       .catch(function(){ listEl.innerHTML='<div class="state">Couldn’t load roster.</div>'; });
   }
 
