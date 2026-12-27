@@ -16,7 +16,7 @@ const pickAmount = () => PRIZE.min + crypto.randomInt(PRIZE.max - PRIZE.min + 1)
 const SMALL = { min: parseInt(process.env.SCRATCH_SMALL_MIN || '1', 10), max: parseInt(process.env.SCRATCH_SMALL_MAX || '20', 10) };
 const pickSmall = () => SMALL.min + crypto.randomInt(SMALL.max - SMALL.min + 1);
 const RESEND_KEY = process.env.RESEND_API_KEY;
-const FROM = process.env.RESEND_FROM || 'Lucky Booths <onboarding@resend.dev>';
+const FROM = require('./_lib/from')();
 const TO = 'photos@cnkbooths.com';
 const DAY = 24 * 60 * 60 * 1000;
 
