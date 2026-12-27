@@ -7,7 +7,7 @@ const EVERY = parseInt(process.env.SCRATCH_EVERY || '25', 10);
 // Each winner gets a random whole-dollar discount between MIN and MAX.
 const PRIZE = {
   min: parseInt(process.env.SCRATCH_PRIZE_MIN || '25', 10),
-  max: parseInt(process.env.SCRATCH_PRIZE_MAX || '100', 10),
+  max: parseInt(process.env.SCRATCH_PRIZE_MAX || '75', 10),
   days: parseInt(process.env.SCRATCH_PRIZE_DAYS || '90', 10)
 };
 const label = amt => '$' + amt + ' off your booking';
