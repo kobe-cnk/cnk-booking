@@ -44,7 +44,7 @@ module.exports = async function handler(req, res) {
           + '<tr><td style="color:#888;padding:2px 12px 2px 0;">Signed at</td><td>' + b.paperwork.agreedAt + '</td></tr>'
           + '</table>'
           + '<p style="font-size:13px;color:#555;">The signature image is attached and is saved on the booking record.</p></div>';
-        const payload = { from: process.env.RESEND_FROM || 'Lucky Booths <onboarding@resend.dev>', to: [adminTo], reply_to: 'photos@cnkbooths.com', subject: 'Signed agreement - ' + (b.name||'') + ' (' + (b.date||'') + ')', html: html };
+        const payload = { from: require('./_lib/from')(), to: [adminTo], reply_to: 'photos@cnkbooths.com', subject: 'Signed agreement - ' + (b.name||'') + ' (' + (b.date||'') + ')', html: html };
         const ci = img.indexOf('base64,');
         if (ci !== -1) { payload.attachments = [{ filename: 'signature-' + (b.id||'') + '.png', content: img.slice(ci + 7) }]; }
         await fetch('https://api.resend.com/emails', { method:'POST', headers:{'Authorization':'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json'}, body: JSON.stringify(payload) });
