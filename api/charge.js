@@ -114,7 +114,7 @@ module.exports = async function handler(req, res) {
         : { id: bookingId, name: name || '', email: email || '', note: description || '', amountPaid: Number(payment.amountMoney.amount) / 100, paymentId: payment.id, paid: true, status: 'paid', source: 'server-backstop', serverBackstop: true, paidAt: new Date().toISOString(), created: Date.now() };
       if (_rec.id) {
         const _host = req.headers.host;
-        const _save = fetch('https://' + _host + '/api/save-booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(_rec) }).then(function(){}).catch(function(){});
+        const _save = fetch('https://' + _host + '/api/save-booking', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Internal-Key': require('./_lib/auth').internalKey() }, body: JSON.stringify(_rec) }).then(function(){}).catch(function(){});
         await Promise.race([ _save, new Promise(function(r){ setTimeout(r, 4000); }) ]);
       }
     } catch (e) { console.error('post-charge backstop save failed', e); }
