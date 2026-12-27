@@ -64,4 +64,8 @@ function requireStaff(req, res) {
   return false;
 }
 
-module.exports = { staffOk, requireStaff, isAdmin, checkLogin, setSession, clearSession, requireAdmin, configured: () => !!adminPassword() };
+// Server-to-server key: lets our own API (e.g. charge.js) update a booking without an admin cookie.
+function internalKey() { return sign('lb-internal-save:v1'); }
+function isInternal(req) { const k = String((req.headers && req.headers['x-internal-key']) || ''); return k.length > 0 && same(k, internalKey()); }
+
+module.exports = { internalKey, isInternal, staffOk, requireStaff, isAdmin, checkLogin, setSession, clearSession, requireAdmin, configured: () => !!adminPassword() };
