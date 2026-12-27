@@ -1,6 +1,7 @@
 const { sql } = require('@vercel/postgres');
 
 module.exports = async function handler(req, res) {
+  if (!require('./_lib/auth').requireAdmin(req, res)) return;
   if (req.method !== 'POST') { res.status(405).json({ error: 'Method not allowed' }); return; }
   try {
     const id = (req.body && req.body.id) || null;
