@@ -1,4 +1,18 @@
 const { sql } = require('@vercel/postgres');
+const auth = require('./_lib/auth');
+
+// What the public booking page may see: dates and status for availability, plus
+// non-secret settings records. No names, contact details, prices, tokens, cards or promo codes.
+function publicView(d) {
+  if (!d || typeof d !== 'object') return null;
+  const id = String(d.id || '');
+  if (id.indexOf('__PROMO__') === 0 || id.indexOf('__PARTNER__') === 0) return null;
+  if (id.indexOf('__') === 0) {
+    if (id.indexOf('__BLOCK__') === 0) return { id: d.id, date: d.date, status: d.status, name: d.name, notes: d.notes };
+    const o = Object.assign({}, d); ['email','phone','signToken','squareCardId','squareCustomerId','paymentId','paperwork'].forEach(k => delete o[k]); return o;
+  }
+  return { id: d.id, date: d.date, status: d.status, package: d.package, created: d.created };
+}
 
 // Strip heavy base64 signature images from list payloads.
 // The image stays in the database (full record still has it); it is simply
@@ -22,7 +36,10 @@ function slim(d) {
 module.exports = async function handler(req, res) {
   try {
     // --- Partnerships: completely separate list, never mixed with bookings ---
+    const admin = auth.isAdmin(req);
+    res.setHeader('Cache-Control', 'no-store');
     if (req.query && req.query.type === 'partnerships') {
+      if (!auth.requireAdmin(req, res)) return;
       await sql`
         CREATE TABLE IF NOT EXISTS partnerships (
           id TEXT PRIMARY KEY, venue_name TEXT, signer_name TEXT, email TEXT, phone TEXT,
@@ -42,8 +59,8 @@ module.exports = async function handler(req, res) {
       )
     `;
     const { rows } = await sql`SELECT data FROM bookings ORDER BY created DESC`;
-    const bookings = rows.map(function(r){ return slim(r.data); });
-    res.status(200).json({ ok: true, bookings: bookings });
+    const bookings = admin ? rows.map(function(r){ return slim(r.data); }) : rows.map(function(r){ return publicView(r.data); }).filter(Boolean);
+    res.status(200).json({ ok: true, admin: admin, bookings: bookings });
   } catch (e) {
     res.status(500).json({ error: 'List failed', detail: String(e && e.message || e) });
   }
