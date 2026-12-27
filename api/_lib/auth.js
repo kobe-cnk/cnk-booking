@@ -48,4 +48,19 @@ function requireAdmin(req, res) {
   return false;
 }
 
-module.exports = { isAdmin, checkLogin, setSession, clearSession, requireAdmin, configured: () => !!adminPassword() };
+// Crew pages: employees enter a shared crew code (Vercel env var STAFF_CODE). Admins always pass.
+// Until STAFF_CODE is set the crew pages stay open, so nobody gets locked out mid-setup.
+function staffOk(req) {
+  if (isAdmin(req)) return true;
+  const code = String(process.env.STAFF_CODE || '');
+  if (!code) return true;
+  const given = String((req.headers && (req.headers['x-staff-code'] || '')) || '');
+  return given.length > 0 && same(crypto.createHash('sha256').update(given.trim().toLowerCase()).digest('hex'), crypto.createHash('sha256').update(code.trim().toLowerCase()).digest('hex'));
+}
+function requireStaff(req, res) {
+  if (staffOk(req)) return true;
+  res.status(401).json({ ok: false, error: 'staff_code_required' });
+  return false;
+}
+
+module.exports = { staffOk, requireStaff, isAdmin, checkLogin, setSession, clearSession, requireAdmin, configured: () => !!adminPassword() };
