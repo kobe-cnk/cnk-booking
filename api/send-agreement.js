@@ -7,7 +7,7 @@ const { sql } = require('@vercel/postgres');
 const crypto = require('crypto');
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
-const FROM = process.env.RESEND_FROM || 'Lucky Booths <onboarding@resend.dev>';
+const FROM = require('./_lib/from')();
 const SITE = process.env.SITE_URL || 'https://cnk-booking-cc9e.vercel.app';
 
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
