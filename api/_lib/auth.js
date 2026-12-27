@@ -49,6 +49,7 @@ function requireAdmin(req, res) {
 }
 
 // Crew pages: employees enter a shared crew code (Vercel env var STAFF_CODE). Admins always pass.
+// The staff page remembers the code on each phone after the first entry.
 // Until STAFF_CODE is set the crew pages stay open, so nobody gets locked out mid-setup.
 function staffOk(req) {
   if (isAdmin(req)) return true;
