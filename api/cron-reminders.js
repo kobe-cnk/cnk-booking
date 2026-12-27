@@ -5,7 +5,7 @@ const { sql } = require('@vercel/postgres');
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
 const TO = 'photos@cnkbooths.com';
-const FROM = process.env.RESEND_FROM || 'CNK Booths <onboarding@resend.dev>';
+const FROM = process.env.RESEND_FROM || 'Lucky Booths <onboarding@resend.dev>';
 
 function money(n){ n = Number(n)||0; return '$' + n.toFixed(2); }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -38,9 +38,9 @@ async function sendChargeAlert(b){
   const brand = b.cardBrand || 'Card';
   const last4 = b.cardLast4 || '';
   const html = '<div style="font-family:Arial,sans-serif;max-width:560px;">'
-    + '<h2 style="color:#b8893a;">Ready to charge &mdash; event in 2 weeks</h2>'
+    + '<h2 style="color:#A51C24;">Ready to charge &mdash; event in 2 weeks</h2>'
     + '<p style="font-size:16px;"><strong>' + esc(nm) + '</strong><br>Event: <strong>' + esc(b.date) + '</strong></p>'
-    + '<p style="font-size:26px;margin:16px 0;color:#b8893a;"><strong>' + esc(bal) + '</strong></p>'
+    + '<p style="font-size:26px;margin:16px 0;color:#A51C24;"><strong>' + esc(bal) + '</strong></p>'
     + '<p style="font-size:14px;">Card on file: <strong>' + esc(brand) + ' &bull;&bull;&bull;&bull; ' + esc(last4) + '</strong></p>'
     + '<p style="margin-top:18px;font-size:14px;border-left:3px solid #C4983A;padding-left:10px;">Admin panel &rarr; <strong>Balances Due</strong> &rarr; click <strong>Charge ' + esc(bal) + '</strong>.</p>'
     + '<p style="margin-top:20px;font-size:12px;color:#999;">Booking ' + esc(b.id) + '. Customer was not emailed &mdash; they authorized this card at booking.</p>'
@@ -62,17 +62,17 @@ async function sendClientEmail(b){
   const first = String(b.first || b.name || 'there').split(' ')[0];
   const bal = money(b.balance);
   const html = '<div style="font-family:Arial,sans-serif;max-width:560px;">'
-    + '<h2 style="color:#b8893a;">Your CNK Booths event is 2 weeks away</h2>'
+    + '<h2 style="color:#A51C24;">Your Lucky Booths event is 2 weeks away</h2>'
     + '<p>Hi ' + esc(first) + ', your photo booth rental on <strong>' + esc(b.date) + '</strong> is coming up.</p>'
     + '<p style="font-size:15px;">Balance due: <strong>' + esc(bal) + '</strong></p>'
     + '<p style="font-size:13px;color:#555;">Please reply to this email and we will send you a payment link.</p>'
-    + '<p style="margin-top:20px;font-size:12px;color:#aaa;">CNK Booths, Photo Booth Rentals, Utah</p>'
+    + '<p style="margin-top:20px;font-size:12px;color:#aaa;">Lucky Booths, Photo Booth Rentals, Utah</p>'
     + '</div>';
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: FROM, to: [to], reply_to: TO, subject: 'Final payment due for your CNK Booths event', html: html })
+      body: JSON.stringify({ from: FROM, to: [to], reply_to: TO, subject: 'Final payment due for your Lucky Booths event', html: html })
     });
     return r.ok;
   } catch (e) { return false; }
@@ -81,7 +81,7 @@ async function sendClientEmail(b){
 async function sendEmail(b){
   const finalDue = b.date; // event is 14 days out; reminder is to collect now
   const html = '<div style="font-family:Arial,sans-serif;max-width:560px;">'
-    + '<h2 style="color:#b8893a;">Final Payment Due — Event in 2 Weeks</h2>'
+    + '<h2 style="color:#A51C24;">Final Payment Due — Event in 2 Weeks</h2>'
     + '<p style="color:#444;">' + esc(b.name||'A client') + '\'s event is on <strong>' + esc(b.date) + '</strong> (14 days away). Time to collect the final payment.</p>'
     + '<table style="border-collapse:collapse;font-size:14px;">'
     + '<tr><td style="padding:4px 12px 4px 0;color:#888;">Reference</td><td style="padding:4px 0;font-weight:600;">' + esc(b.id) + '</td></tr>'
@@ -93,7 +93,7 @@ async function sendEmail(b){
     + '<tr><td style="padding:4px 12px 4px 0;color:#c0392b;">Balance to collect</td><td style="padding:4px 0;font-weight:700;color:#c0392b;">' + money(b.balance) + '</td></tr>'
     + '</table>'
     + '<p style="margin-top:16px;font-size:13px;color:#555;">Open the booking in the admin dashboard to charge the balance or record payment.</p>'
-    + '<p style="margin-top:20px;font-size:12px;color:#aaa;">CNK Booths booking system · automated reminder</p></div>';
+    + '<p style="margin-top:20px;font-size:12px;color:#aaa;">Lucky Booths booking system · automated reminder</p></div>';
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { 'Authorization': 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json' },
