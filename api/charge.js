@@ -64,6 +64,7 @@ module.exports = async function handler(req, res) {
 
     // __cnkCardOnFile: charge a previously saved card (admin-initiated balance charge only).
     if (req.body && req.body.action === 'charge_saved') {
+      if (!require('./_lib/auth').requireAdmin(req, res)) return;
       const cardId = req.body.cardId;
       const customerId = req.body.customerId;
       if (!cardId || !customerId || !amount || amount < 50) {
