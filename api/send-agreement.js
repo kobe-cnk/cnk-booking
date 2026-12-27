@@ -7,7 +7,7 @@ const { sql } = require('@vercel/postgres');
 const crypto = require('crypto');
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
-const FROM = process.env.RESEND_FROM || 'CNK Booths <onboarding@resend.dev>';
+const FROM = process.env.RESEND_FROM || 'Lucky Booths <onboarding@resend.dev>';
 const SITE = process.env.SITE_URL || 'https://cnk-booking-cc9e.vercel.app';
 
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -33,15 +33,15 @@ module.exports = async function handler(req, res) {
       try {
         const first = (b.name||'there').split(' ')[0];
         const html = '<div style="font-family:Arial,sans-serif;max-width:560px;">'
-          + '<h2 style="color:#b8893a;">Please Sign Your CNK Booths Rental Agreement</h2>'
-          + '<p style="color:#444;">Hi ' + esc(first) + ', thanks for booking with CNK Booths! Your photo booth rental on <strong>' + esc(b.date||'') + '</strong> is reserved. Please review and sign your rental agreement at the link below:</p>'
-          + '<p style="margin:20px 0;"><a href="' + link + '" style="background:#b8893a;color:#fff;padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:600;">Review &amp; Sign Agreement</a></p>'
+          + '<h2 style="color:#A51C24;">Please Sign Your Lucky Booths Rental Agreement</h2>'
+          + '<p style="color:#444;">Hi ' + esc(first) + ', thanks for booking with Lucky Booths! Your photo booth rental on <strong>' + esc(b.date||'') + '</strong> is reserved. Please review and sign your rental agreement at the link below:</p>'
+          + '<p style="margin:20px 0;"><a href="' + link + '" style="background:#A51C24;color:#fff;padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:600;">Review &amp; Sign Agreement</a></p>'
           + '<p style="font-size:13px;color:#555;">Or copy this link into your browser:<br>' + link + '</p>'
-          + '<p style="margin-top:20px;font-size:12px;color:#aaa;">CNK Booths — Photo Booth Rentals, Utah · Questions? Reply to this email.</p></div>';
+          + '<p style="margin-top:20px;font-size:12px;color:#aaa;">Lucky Booths — Photo Booth Rentals, Utah · Questions? Reply to this email.</p></div>';
         const r = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { 'Authorization': 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ from: FROM, to: [to], reply_to: 'photos@cnkbooths.com', subject: 'Please sign your CNK Booths rental agreement (' + (b.id||'') + ')', html: html })
+          body: JSON.stringify({ from: FROM, to: [to], reply_to: 'photos@cnkbooths.com', subject: 'Please sign your Lucky Booths rental agreement (' + (b.id||'') + ')', html: html })
         });
         const out = await r.json();
         if (r.ok) emailed = true; else emailError = (out && out.message) || ('HTTP ' + r.status);
