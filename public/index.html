@@ -5164,6 +5164,85 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
   wire();
 })();
 </script>
+<style id="lucky-scratch-css">
+#lsTab{position:fixed;left:16px;bottom:16px;z-index:9000;display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid #A51C24;background:#A51C24;color:#FBF6EC;font:700 15px 'DM Sans',system-ui,sans-serif;cursor:pointer;box-shadow:0 12px 28px -10px rgba(80,10,10,.55);animation:lsWiggle 4s ease-in-out infinite}
+#lsTab b{font:400 24px/1 'Great Vibes',cursive}
+@keyframes lsWiggle{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-6deg)}92%{transform:rotate(5deg)}95%{transform:rotate(-3deg)}}
+#lsModal{position:fixed;inset:0;z-index:9001;display:grid;place-items:center;padding:16px;background:rgba(59,20,20,.55)}
+#lsModal[hidden],#lsModal [hidden]{display:none!important}
+.ls-ticket{position:relative;width:min(520px,100%);background:#FBF6EC;border-radius:18px;padding:22px;box-shadow:0 0 0 2px #A51C24,0 0 0 8px #FBF6EC,0 0 0 10px rgba(165,28,36,.5),0 30px 60px -20px rgba(0,0,0,.5);color:#3B1414;font-family:'DM Sans',system-ui,sans-serif}
+.ls-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:#A51C24;font-size:26px;cursor:pointer}
+.ls-top{text-align:center;font:400 44px/1.1 'Great Vibes',cursive;color:#A51C24;margin:0 0 4px}
+.ls-sub{text-align:center;font-size:14px;color:#6B3A34;margin:0 0 14px}
+.ls-play{position:relative;aspect-ratio:2/1;border-radius:12px;overflow:hidden;border:2px dashed rgba(165,28,36,.5)}
+.ls-res{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;background:radial-gradient(circle,#fff 0,#f7eedd 70%)}
+.ls-res small{font:700 12px 'DM Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#6B3A34}
+.ls-res b{font:700 26px/1.15 'Libre Caslon Text',Georgia,serif;color:#A51C24;margin:6px 0}
+.ls-res span{font-size:14px}
+.ls-res code{font:700 18px ui-monospace,Menlo,monospace;color:#3B1414;background:#F3EAD8;border:1px dashed #A51C24;border-radius:6px;padding:3px 10px;margin-top:6px;display:inline-block}
+#lsFoil{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .6s}
+#lsFoil.gone{opacity:0;pointer-events:none}
+.ls-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;min-height:44px}
+.ls-link{background:none;border:0;padding:10px 0;color:#6B3A34;font:500 14px 'DM Sans',sans-serif;text-decoration:underline;cursor:pointer}
+.ls-btn{min-height:44px;padding:10px 20px;border-radius:999px;border:2px solid #A51C24;background:#A51C24;color:#FBF6EC;font:700 15px 'DM Sans',sans-serif;cursor:pointer}
+.ls-fine{font-size:11px;color:#6B3A34;text-align:center;margin:12px 0 0}
+.ls-conf{position:fixed;top:-30px;z-index:9002;pointer-events:none;font-size:22px;color:#A51C24}
+@media (prefers-reduced-motion:reduce){#lsTab{animation:none}}
+</style>
+<script>/* lucky-scratch: every 25th scratch wins a one-time promo code */
+(function(){
+ if(window.__luckyScratch) return; window.__luckyScratch=true;
+ if(/cnk-|partnership|staff|prospect|checklist/i.test(location.pathname)) return;
+ var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var dev; try{dev=localStorage.getItem('lsDevice');if(!dev){dev='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem('lsDevice',dev);}}catch(e){dev='none';}
+ function applyCode(code){ try{localStorage.setItem('lsCode',code);}catch(e){}
+   var go=function(){ window.__cnkAppliedPromo={code:code}; if(window.cnkApplyPromo&&document.getElementById('cnk-promo-input')) window.cnkApplyPromo(code); };
+   (window.cnkPromoLoad?window.cnkPromoLoad():Promise.resolve()).then(go,go); }
+ try{var qp=new URLSearchParams(location.search).get('promo'); if(qp&&/^LUCKY-[A-Z0-9]{6}$/i.test(qp)) localStorage.setItem('lsCode',qp.toUpperCase());}catch(e){}
+ try{var saved=localStorage.getItem('lsCode'); if(saved){ var t=0,iv=setInterval(function(){ t++; if(document.getElementById('cnk-promo-input')&&window.cnkApplyPromo){ var i=document.getElementById('cnk-promo-input'); if(!i.value){ window.cnkApplyPromo(saved);} clearInterval(iv);} if(t>60) clearInterval(iv); },1000);} }catch(e){}
+ function mount(){
+  if(document.getElementById('lsTab')) return;
+  if(document.getElementById('view-admin')&&document.getElementById('view-admin').classList.contains('active')) return;
+  var tab=document.createElement('button'); tab.type='button'; tab.id='lsTab'; tab.innerHTML='&#9829; <b>Scratch</b> to win';
+  var m=document.createElement('div'); m.id='lsModal'; m.hidden=true; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label','Lucky scratcher');
+  m.innerHTML='<div class="ls-ticket"><button type="button" class="ls-x" aria-label="Close">&times;</button><p class="ls-top">&#9829; Lucky scratcher &#9829;</p><p class="ls-sub">Every 25th scratch wins. Will it be you?</p><div class="ls-play"><div class="ls-res" id="lsRes" aria-live="polite"><small>Shuffling&hellip;</small></div><canvas id="lsFoil" aria-hidden="true"></canvas></div><div class="ls-foot"><button type="button" class="ls-link" id="lsAll">Reveal it for me</button><button type="button" class="ls-btn" id="lsDone" hidden>Back to booking</button></div><p class="ls-fine">No purchase necessary. One scratch per person per day. Winning codes are good for one booking and expire in 90 days.</p></div>';
+  document.body.appendChild(tab); document.body.appendChild(m);
+  var foil=m.querySelector('#lsFoil'), x=foil.getContext('2d'), res=m.querySelector('#lsRes'), all=m.querySelector('#lsAll'), done=m.querySelector('#lsDone');
+  var result=null, revealed=false, down=false, last=null, moves=0;
+  function close(){ m.hidden=true; tab.focus(); }
+  m.querySelector('.ls-x').onclick=close; done.onclick=close; m.addEventListener('click',function(e){ if(e.target===m) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!m.hidden) close(); });
+  function paint(){ var r=foil.getBoundingClientRect(), d=devicePixelRatio||1; foil.width=r.width*d; foil.height=r.height*d; x.setTransform(d,0,0,d,0,0);
+   var g=x.createLinearGradient(0,0,r.width,r.height); g.addColorStop(0,'#7c1218'); g.addColorStop(.45,'#c23a40'); g.addColorStop(.55,'#a51c24'); g.addColorStop(1,'#6b0f14');
+   x.globalCompositeOperation='source-over'; x.fillStyle=g; x.fillRect(0,0,r.width,r.height); x.fillStyle='rgba(243,234,216,.16)'; x.font='16px sans-serif';
+   for(var yy=0;yy<r.height;yy+=26) for(var xx=(yy/26%2)*22;xx<r.width;xx+=44) x.fillText('\u2665',xx,yy+18);
+   x.fillStyle='#f3ead8'; x.textAlign='center'; x.font='400 '+Math.round(r.height*.26)+'px "Great Vibes", cursive'; x.fillText('scratch here',r.width/2,r.height/2+r.height*.05);
+   x.font='700 12px "DM Sans", sans-serif'; x.fillText('\u2665  USE YOUR MOUSE OR FINGER  \u2665',r.width/2,r.height/2+r.height*.27); }
+  function show(j){
+   if(!j||j.error){ res.innerHTML='<small>Hmm</small><b>The deck is jammed</b><span>Try again in a minute.</span>'; return; }
+   if(j.win){ res.innerHTML='<small>'+(j.already?'You already won':'Jackpot! You won')+'</small><b>'+j.prize+'</b><code>'+j.code+'</code><span style="margin-top:6px">Applied to your booking automatically.</span>'; }
+   else if(j.already){ res.innerHTML='<small>Already scratched today</small><b>Not this time</b><span>Come back tomorrow for another try.</span>'; }
+   else { res.innerHTML='<small>So close</small><b>Not this time</b><span>Every 25th scratch wins. Try again tomorrow.</span>'; } }
+  function confetti(){ if(still) return; for(var i=0;i<30;i++){ var h=document.createElement('span'); h.className='ls-conf'; h.textContent=['\u2665','\u2666','A','K'][i%4]; h.style.left=Math.random()*100+'vw'; document.body.appendChild(h);
+   (function(h){ h.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY('+(innerHeight+60)+'px) rotate('+(Math.random()*720-360)+'deg)'}],{duration:1800+Math.random()*1400,delay:Math.random()*300,easing:'cubic-bezier(.3,.6,.5,1)'}).onfinish=function(){h.remove();}; })(h); } }
+  function reveal(){ if(revealed||!result) return; revealed=true; foil.classList.add('gone'); all.hidden=true; done.hidden=false; if(result.win){ applyCode(result.code); if(!result.already) confetti(); } }
+  function cleared(){ var im=x.getImageData(0,0,foil.width,foil.height).data,n=0,t=0; for(var i=3;i<im.length;i+=4*97){t++; if(im[i]<40)n++;} return n/t; }
+  function scratch(e){ var r=foil.getBoundingClientRect(), p={x:e.clientX-r.left,y:e.clientY-r.top}; x.globalCompositeOperation='destination-out'; x.lineCap=x.lineJoin='round'; x.lineWidth=Math.max(34,r.width*.07);
+   x.beginPath(); x.moveTo((last||p).x,(last||p).y); x.lineTo(p.x,p.y); x.stroke(); last=p; if(++moves%8===0&&cleared()>.5) reveal(); }
+  foil.addEventListener('pointerdown',function(e){ if(revealed||!result) return; down=true; last=null; foil.setPointerCapture(e.pointerId); scratch(e); });
+  foil.addEventListener('pointermove',function(e){ if(down&&!revealed) scratch(e); });
+  function up(){ down=false; last=null; if(!revealed&&result&&cleared()>.5) reveal(); }
+  foil.addEventListener('pointerup',up); foil.addEventListener('pointercancel',up); all.onclick=reveal;
+  tab.onclick=function(){
+   m.hidden=false; m.querySelector('.ls-x').focus();
+   if(result){ if(!revealed){ requestAnimationFrame(paint); } return; }
+   requestAnimationFrame(function(){ (document.fonts?document.fonts.ready:Promise.resolve()).then(paint); });
+   fetch('/api/scratch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:dev})}).then(function(r){return r.json();}).catch(function(){return {error:true};}).then(function(j){ result=j; show(j); if(j&&j.already){ reveal(); } });
+  };
+ }
+ var n=0,iv=setInterval(function(){n++;mount();if(document.getElementById('lsTab')||n>30)clearInterval(iv);},400); if(document.readyState!=='loading') mount(); else document.addEventListener('DOMContentLoaded',mount);
+})();</script>
+
 </body>
 </html>
 
