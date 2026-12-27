@@ -3,22 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CNK Booths — Booking System</title>
+<title>Lucky Booths — Booking System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
 <script src="https://web.squarecdn.com/v1/square.js"></script>
 <style>
   :root {
-    --cream: #F5F0E8;
-    --charcoal: #1A1A18;
-    --charcoal-soft: #252522;
-    --charcoal-mid: #2E2E2B;
-    --burgundy: #8B1A2C;
-    --burgundy-light: #a82235;
-    --gold: #C4983A;
-    --gold-light: #d4aa52;
-    --cream-dim: rgba(245,240,232,0.6);
-    --cream-dimmer: rgba(245,240,232,0.15);
+    --cream: #3B1414;
+    --charcoal: #F3EAD8;
+    --charcoal-soft: #FBF6EC;
+    --charcoal-mid: #EFE3CC;
+    --burgundy: #7C1218;
+    --burgundy-light: #7C1218;
+    --gold: #A51C24;
+    --gold-light: #7C1218;
+    --cream-dim: rgba(59,20,20,0.6);
+    --cream-dimmer: rgba(59,20,20,0.15);
     --shadow: 0 24px 60px rgba(0,0,0,0.4);
   }
 
@@ -35,14 +35,14 @@
   /* ─── NAV ─────────────────────────────────────── */
   nav {
     position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-    background: rgba(26,26,24,0.92);
+    background: rgba(243,234,216,0.92);
     backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(196,152,58,0.2);
+    border-bottom: 1px solid rgba(165,28,36,0.2);
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 40px; height: 64px;
   }
   .nav-logo {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Libre Caslon Text', serif;
     font-size: 22px; font-weight: 600; letter-spacing: 0.1em;
     color: var(--gold);
   }
@@ -63,7 +63,8 @@
 
   /* ─── BOOKING PAGE ────────────────────────────── */
   .booking-hero {
-    background: linear-gradient(160deg, #1A1A18 0%, #252520 50%, #1A1518 100%);
+    background: #EFE3CC;
+    border-bottom: 1px solid rgba(165,28,36,.2);
     padding: 44px 40px 32px;
     text-align: center;
     position: relative;
@@ -73,7 +74,7 @@
     content: '';
     position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
     width: 600px; height: 600px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(196,152,58,0.08) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(165,28,36,0.08) 0%, transparent 70%);
     pointer-events: none;
   }
   .hero-eyebrow {
@@ -81,11 +82,11 @@
     color: var(--gold); margin-bottom: 16px; font-weight: 500;
   }
   .hero-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(42px, 6vw, 72px); font-weight: 300; line-height: 1;
-    color: var(--cream); margin-bottom: 16px;
+    font-family: 'Libre Caslon Text', serif;
+    font-size: clamp(42px, 6vw, 72px); font-weight: 700; line-height: 1.05;
+    color: var(--gold); margin-bottom: 16px;
   }
-  .hero-title em { font-style: italic; color: var(--gold); }
+  .hero-title em { font-family: 'Great Vibes', cursive; font-style: normal; font-weight: 400; color: var(--gold); font-size: 1.15em; }
   .hero-sub {
     font-size: 15px; color: var(--cream-dim); font-weight: 300;
     max-width: 400px; margin: 0 auto;
@@ -101,7 +102,7 @@
     color: var(--gold); margin-bottom: 18px; display: flex; align-items: center; gap: 12px;
   }
   .section-label::after {
-    content: ''; flex: 1; height: 1px; background: rgba(196,152,58,0.25);
+    content: ''; flex: 1; height: 1px; background: rgba(165,28,36,0.25);
   }
 
   .packages-grid {
@@ -113,7 +114,7 @@
   /* ─── ADDON HOURS BAR ────────────────────────── */
   .addon-hours-bar {
     background: var(--charcoal-soft);
-    border: 1px solid rgba(196,152,58,0.3);
+    border: 1px solid rgba(165,28,36,0.3);
     border-radius: 10px; padding: 24px 32px;
     display: flex; align-items: center; gap: 32px; flex-wrap: wrap;
     position: relative; overflow: hidden;
@@ -128,33 +129,33 @@
   .addon-hours-ctrl { display: flex; align-items: center; gap: 16px; }
   .addon-btn {
     width: 36px; height: 36px; border-radius: 50%;
-    border: 1px solid rgba(196,152,58,0.4); background: none;
+    border: 1px solid rgba(165,28,36,0.4); background: none;
     color: var(--gold); font-size: 20px; line-height: 1; cursor: pointer;
     transition: all 0.15s; display: flex; align-items: center; justify-content: center;
     font-family: 'DM Sans', sans-serif; flex-shrink: 0;
   }
-  .addon-btn:hover { background: rgba(196,152,58,0.15); border-color: var(--gold); }
+  .addon-btn:hover { background: rgba(165,28,36,0.15); border-color: var(--gold); }
   .addon-count-wrap { text-align: center; }
-  .addon-count { display: block; font-family: 'Cormorant Garamond', serif; font-size: 36px; color: var(--cream); line-height: 1; font-weight: 300; }
+  .addon-count { display: block; font-family: 'Libre Caslon Text', serif; font-size: 36px; color: var(--cream); line-height: 1; font-weight: 300; }
   .addon-count-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--cream-dim); }
-  .addon-cost { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--gold); font-weight: 300; margin-left: auto; }
+  .addon-cost { font-family: 'Libre Caslon Text', serif; font-size: 28px; color: var(--gold); font-weight: 300; margin-left: auto; }
 
   .package-card {
     background: var(--charcoal-soft);
-    border: 1px solid rgba(245,240,232,0.08);
+    border: 1px solid rgba(59,20,20,0.08);
     border-radius: 8px; padding: 24px 28px;
     cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden;
   }
   .package-card::before {
     content: ''; position: absolute; inset: 0;
-    background: linear-gradient(135deg, rgba(196,152,58,0.06) 0%, transparent 60%);
+    background: linear-gradient(135deg, rgba(165,28,36,0.06) 0%, transparent 60%);
     opacity: 0; transition: opacity 0.3s;
   }
-  .package-card:hover { border-color: rgba(196,152,58,0.3); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .package-card:hover { border-color: rgba(165,28,36,0.3); transform: translateY(-2px); box-shadow: var(--shadow); }
   .package-card:hover::before { opacity: 1; }
   .package-card.selected {
     border-color: var(--gold);
-    background: rgba(196,152,58,0.08);
+    background: rgba(165,28,36,0.08);
     box-shadow: 0 0 0 1px var(--gold), var(--shadow);
   }
   .package-card.selected::before { opacity: 1; }
@@ -162,11 +163,11 @@
   .pkg-badge {
     display: inline-block; font-size: 10px; letter-spacing: 0.2em;
     text-transform: uppercase; color: var(--gold);
-    border: 1px solid rgba(196,152,58,0.4); border-radius: 3px;
+    border: 1px solid rgba(165,28,36,0.4); border-radius: 3px;
     padding: 3px 8px; margin-bottom: 14px;
   }
   .pkg-price {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Libre Caslon Text', serif;
     font-size: 42px; font-weight: 300; color: var(--cream);
     line-height: 1; margin-bottom: 4px;
   }
@@ -174,7 +175,7 @@
   .pkg-duration {
     font-size: 13px; color: var(--cream-dim); margin-bottom: 16px;
   }
-  .pkg-divider { height: 1px; background: rgba(245,240,232,0.1); margin-bottom: 14px; }
+  .pkg-divider { height: 1px; background: rgba(59,20,20,0.1); margin-bottom: 14px; }
   .pkg-features { list-style: none; }
   .pkg-features li {
     font-size: 13px; color: var(--cream-dim); padding: 4px 0;
@@ -183,7 +184,7 @@
   .pkg-features li::before { content: '✦'; color: var(--gold); font-size: 8px; flex-shrink: 0; }
   .pkg-select-btn {
     width: 100%; margin-top: 16px; padding: 12px;
-    background: transparent; border: 1px solid rgba(245,240,232,0.2);
+    background: transparent; border: 1px solid rgba(59,20,20,0.2);
     color: var(--cream-dim); border-radius: 4px; font-size: 12px;
     letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
     transition: all 0.2s; font-family: 'DM Sans', sans-serif;
@@ -196,7 +197,7 @@
   /* ─── BOOKING FORM ────────────────────────────── */
   .form-wrapper {
     background: var(--charcoal-soft);
-    border: 1px solid rgba(245,240,232,0.08);
+    border: 1px solid rgba(59,20,20,0.08);
     border-radius: 12px; padding: 32px;
     max-width: 1280px; margin: 0 auto 32px;
   }
@@ -214,7 +215,7 @@
   }
   .form-input, .form-select, .form-textarea {
     background: var(--charcoal-mid);
-    border: 1px solid rgba(245,240,232,0.1);
+    border: 1px solid rgba(59,20,20,0.1);
     border-radius: 6px; padding: 14px 16px;
     color: var(--cream); font-family: 'DM Sans', sans-serif; font-size: 14px;
     outline: none; transition: border-color 0.2s;
@@ -222,9 +223,9 @@
   }
   .form-input:focus, .form-select:focus, .form-textarea:focus {
     border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(196,152,58,0.1);
+    box-shadow: 0 0 0 3px rgba(165,28,36,0.1);
   }
-  .form-input::placeholder, .form-textarea::placeholder { color: rgba(245,240,232,0.25); }
+  .form-input::placeholder, .form-textarea::placeholder { color: rgba(59,20,20,0.25); }
   .form-select option { background: var(--charcoal-mid); }
   .form-textarea { resize: vertical; min-height: 100px; }
 
@@ -232,15 +233,15 @@
   input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(0.4); cursor: pointer; }
 
   .deposit-info {
-    background: rgba(196,152,58,0.08);
-    border: 1px solid rgba(196,152,58,0.2);
+    background: rgba(165,28,36,0.08);
+    border: 1px solid rgba(165,28,36,0.2);
     border-radius: 8px; padding: 20px 24px;
     display: flex; justify-content: space-between; align-items: center;
     margin-top: 8px; flex-wrap: wrap; gap: 12px;
   }
   .deposit-label { font-size: 12px; color: var(--cream-dim); text-transform: uppercase; letter-spacing: 0.1em; }
   .deposit-amount {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Libre Caslon Text', serif;
     font-size: 32px; color: var(--gold); font-weight: 300;
   }
   .deposit-note { font-size: 12px; color: var(--cream-dim); max-width: 300px; }
@@ -249,26 +250,26 @@
   .extra-hours-row {
     display: flex; align-items: center; justify-content: space-between;
     margin-top: 20px; padding: 12px 14px; border-radius: 6px;
-    background: rgba(196,152,58,0.06); border: 1px solid rgba(196,152,58,0.15);
+    background: rgba(165,28,36,0.06); border: 1px solid rgba(165,28,36,0.15);
     gap: 8px;
   }
   .extra-hours-label { font-size: 12px; color: var(--cream-dim); flex: 1; }
   .extra-hours-ctrl { display: flex; align-items: center; gap: 10px; }
   .eh-btn {
     width: 26px; height: 26px; border-radius: 50%;
-    border: 1px solid rgba(196,152,58,0.35); background: none;
+    border: 1px solid rgba(165,28,36,0.35); background: none;
     color: var(--gold); font-size: 16px; line-height: 1; cursor: pointer;
     transition: all 0.15s; display: flex; align-items: center; justify-content: center;
     font-family: 'DM Sans', sans-serif;
   }
-  .eh-btn:hover { background: rgba(196,152,58,0.15); border-color: var(--gold); }
+  .eh-btn:hover { background: rgba(165,28,36,0.15); border-color: var(--gold); }
   .eh-count { font-size: 16px; color: var(--cream); min-width: 20px; text-align: center; font-weight: 500; }
   .extra-hours-price { font-size: 11px; color: var(--gold); letter-spacing: 0.05em; }
 
   /* ─── PRICE BREAKDOWN ────────────────────────── */
   .price-breakdown {
     background: var(--charcoal-mid);
-    border: 1px solid rgba(196,152,58,0.25);
+    border: 1px solid rgba(165,28,36,0.25);
     border-radius: 10px; padding: 28px 32px;
     position: relative; overflow: hidden;
   }
@@ -282,31 +283,31 @@
   }
   .pb-row {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 8px 0; border-bottom: 1px solid rgba(245,240,232,0.05);
+    padding: 8px 0; border-bottom: 1px solid rgba(59,20,20,0.05);
   }
   .pb-row:last-of-type { border-bottom: none; }
   .pb-label { font-size: 13px; color: var(--cream-dim); }
   .pb-val { font-size: 14px; color: var(--cream); font-weight: 500; }
-  .pb-divider { height: 1px; background: rgba(196,152,58,0.2); margin: 12px 0; }
+  .pb-divider { height: 1px; background: rgba(165,28,36,0.2); margin: 12px 0; }
   .pb-total-row .pb-label { font-size: 14px; color: var(--cream); font-weight: 500; }
-  .pb-total { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--cream); font-weight: 300; }
-  .pb-deposit { color: var(--gold) !important; font-family: 'Cormorant Garamond', serif; font-size: 22px !important; font-weight: 300; }
-  .pb-note { font-size: 11px; color: rgba(245,240,232,0.35); margin-top: 16px; line-height: 1.5; }
+  .pb-total { font-family: 'Libre Caslon Text', serif; font-size: 28px; color: var(--cream); font-weight: 300; }
+  .pb-deposit { color: var(--gold) !important; font-family: 'Libre Caslon Text', serif; font-size: 22px !important; font-weight: 300; }
+  .pb-note { font-size: 11px; color: rgba(59,20,20,0.35); margin-top: 16px; line-height: 1.5; }
 
   /* ─── STRIPE CARD ELEMENT ─────────────────────── */
   #stripe-card-element {
     background: var(--charcoal-mid);
-    border: 1px solid rgba(245,240,232,0.1);
+    border: 1px solid rgba(59,20,20,0.1);
     border-radius: 6px; padding: 16px;
     transition: border-color 0.2s;
   }
   #stripe-card-element.StripeElement--focus {
     border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(196,152,58,0.1);
+    box-shadow: 0 0 0 3px rgba(165,28,36,0.1);
   }
-  #stripe-card-element.StripeElement--invalid { border-color: #e05c70; }
+  #stripe-card-element.StripeElement--invalid { border-color: #B3261E; }
   .stripe-error {
-    color: #e05c70; font-size: 12px; margin-top: 8px;
+    color: #B3261E; font-size: 12px; margin-top: 8px;
     min-height: 18px; transition: all 0.2s;
   }
   .stripe-processing {
@@ -315,7 +316,7 @@
     display: none;
   }
   .stripe-spinner {
-    width: 16px; height: 16px; border: 2px solid rgba(196,152,58,0.3);
+    width: 16px; height: 16px; border: 2px solid rgba(165,28,36,0.3);
     border-top-color: var(--gold); border-radius: 50%;
     animation: spin 0.8s linear infinite; flex-shrink: 0;
   }
@@ -343,24 +344,24 @@
   }
   .success-screen.show { display: block; }
   .success-icon {
-    width: 80px; height: 80px; background: rgba(196,152,58,0.1);
+    width: 80px; height: 80px; background: rgba(165,28,36,0.1);
     border: 1px solid var(--gold); border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
     font-size: 32px; margin: 0 auto 32px;
     animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
   }
   @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  .success-title { font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 300; color: var(--cream); margin-bottom: 16px; }
+  .success-title { font-family: 'Libre Caslon Text', serif; font-size: 48px; font-weight: 300; color: var(--cream); margin-bottom: 16px; }
   .success-sub { color: var(--cream-dim); font-size: 15px; line-height: 1.6; margin-bottom: 32px; }
   .success-ref {
     display: inline-block; padding: 12px 24px;
-    background: rgba(196,152,58,0.1); border: 1px solid rgba(196,152,58,0.3);
-    border-radius: 6px; font-family: 'Cormorant Garamond', serif;
+    background: rgba(165,28,36,0.1); border: 1px solid rgba(165,28,36,0.3);
+    border-radius: 6px; font-family: 'Libre Caslon Text', serif;
     font-size: 24px; color: var(--gold); letter-spacing: 0.1em; margin-bottom: 32px;
   }
   .success-back {
     padding: 14px 32px; background: transparent;
-    border: 1px solid rgba(245,240,232,0.2); border-radius: 6px;
+    border: 1px solid rgba(59,20,20,0.2); border-radius: 6px;
     color: var(--cream-dim); cursor: pointer; font-family: 'DM Sans', sans-serif;
     font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase;
     transition: all 0.2s;
@@ -370,7 +371,7 @@
   /* ─── BOOTH COUNT SETTING ─────────────────────── */
   .booth-count-setting {
     background: var(--charcoal-soft);
-    border: 1px solid rgba(196,152,58,0.25);
+    border: 1px solid rgba(165,28,36,0.25);
     border-radius: 10px; padding: 16px 24px;
     display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
   }
@@ -381,14 +382,14 @@
   .booth-count-ctrl { display: flex; align-items: center; gap: 12px; }
   .booth-count-btn {
     width: 30px; height: 30px; border-radius: 50%;
-    border: 1px solid rgba(196,152,58,0.4); background: none;
+    border: 1px solid rgba(165,28,36,0.4); background: none;
     color: var(--gold); font-size: 18px; cursor: pointer;
     transition: all 0.15s; display: flex; align-items: center; justify-content: center;
     font-family: 'DM Sans', sans-serif; line-height: 1;
   }
-  .booth-count-btn:hover { background: rgba(196,152,58,0.15); border-color: var(--gold); }
+  .booth-count-btn:hover { background: rgba(165,28,36,0.15); border-color: var(--gold); }
   .booth-count-val {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Libre Caslon Text', serif;
     font-size: 32px; color: var(--cream); font-weight: 300; min-width: 32px; text-align: center;
   }
   .booth-count-note { font-size: 11px; color: var(--cream-dim); }
@@ -400,13 +401,13 @@
   }
   .admin-sidebar {
     background: var(--charcoal-soft);
-    border-right: 1px solid rgba(245,240,232,0.06);
+    border-right: 1px solid rgba(59,20,20,0.06);
     padding: 32px 0;
   }
   .sidebar-section { padding: 0 20px; margin-bottom: 32px; }
   .sidebar-title {
     font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
-    color: rgba(196,152,58,0.6); padding: 0 12px; margin-bottom: 8px;
+    color: rgba(165,28,36,0.6); padding: 0 12px; margin-bottom: 8px;
   }
   .sidebar-btn {
     width: 100%; text-align: left; padding: 10px 16px; border-radius: 6px;
@@ -415,19 +416,19 @@
     display: flex; align-items: center; gap: 10px; margin-bottom: 2px;
   }
   .sidebar-btn:hover { background: var(--cream-dimmer); color: var(--cream); }
-  .sidebar-btn.active { background: rgba(196,152,58,0.12); color: var(--gold); }
+  .sidebar-btn.active { background: rgba(165,28,36,0.12); color: var(--gold); }
   .sidebar-btn .icon { font-size: 15px; width: 20px; text-align: center; }
 
   .admin-main { padding: 40px; overflow-y: auto; }
   .admin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px; flex-wrap: wrap; gap: 16px; }
-  .admin-title { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 300; }
+  .admin-title { font-family: 'Libre Caslon Text', serif; font-size: 36px; font-weight: 300; }
   .admin-title span { color: var(--gold); }
 
   /* stats */
   .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 40px; }
   @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2,1fr); } }
   .stat-card {
-    background: var(--charcoal-soft); border: 1px solid rgba(245,240,232,0.07);
+    background: var(--charcoal-soft); border: 1px solid rgba(59,20,20,0.07);
     border-radius: 10px; padding: 24px; position: relative; overflow: hidden;
   }
   .stat-card::after {
@@ -435,18 +436,18 @@
     background: linear-gradient(90deg, var(--gold), transparent);
   }
   .stat-label { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--cream-dim); margin-bottom: 12px; }
-  .stat-value { font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; color: var(--cream); line-height: 1; }
+  .stat-value { font-family: 'Libre Caslon Text', serif; font-size: 40px; font-weight: 300; color: var(--cream); line-height: 1; }
   .stat-sub { font-size: 12px; color: var(--cream-dim); margin-top: 8px; }
   .stat-gold .stat-value { color: var(--gold); }
-  .stat-red .stat-value { color: #e05c70; }
+  .stat-red .stat-value { color: #B3261E; }
 
   /* ─── CALENDAR ────────────────────────────────── */
-  .calendar-section { background: var(--charcoal-soft); border: 1px solid rgba(245,240,232,0.07); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+  .calendar-section { background: var(--charcoal-soft); border: 1px solid rgba(59,20,20,0.07); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
   .calendar-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-  .cal-title { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 300; }
+  .cal-title { font-family: 'Libre Caslon Text', serif; font-size: 26px; font-weight: 300; }
   .cal-nav-btn {
     width: 36px; height: 36px; border-radius: 6px;
-    border: 1px solid rgba(245,240,232,0.15); background: none;
+    border: 1px solid rgba(59,20,20,0.15); background: none;
     color: var(--cream-dim); cursor: pointer; font-size: 16px;
     transition: all 0.2s; display: flex; align-items: center; justify-content: center;
   }
@@ -459,8 +460,8 @@
     font-size: 13px; transition: all 0.15s; position: relative;
     border: 1px solid transparent;
   }
-  .cal-day:hover:not(.empty) { background: var(--cream-dimmer); border-color: rgba(245,240,232,0.1); }
-  .cal-day.today { border-color: rgba(196,152,58,0.4); color: var(--gold); }
+  .cal-day:hover:not(.empty) { background: var(--cream-dimmer); border-color: rgba(59,20,20,0.1); }
+  .cal-day.today { border-color: rgba(165,28,36,0.4); color: var(--gold); }
   .cal-day.booked { background: rgba(139,26,44,0.2); border-color: rgba(139,26,44,0.4); }
   .cal-day.paid { background: rgba(34,160,94,0.22) !important; border-color: rgba(34,160,94,0.5) !important; } /*__cnkCalPaidGreen*/
   .cal-day.paid::after { background: rgba(34,160,94,0.8) !important; }
@@ -468,35 +469,35 @@
     content: ''; position: absolute; bottom: 5px;
     width: 4px; height: 4px; border-radius: 50%; background: var(--burgundy);
   }
-  .cal-day.partial { background: rgba(196,152,58,0.1); border-color: rgba(196,152,58,0.3); }
+  .cal-day.partial { background: rgba(165,28,36,0.1); border-color: rgba(165,28,36,0.3); }
   .cal-day.partial::after {
     content: ''; position: absolute; bottom: 5px;
     width: 4px; height: 4px; border-radius: 50%; background: var(--gold);
   }
   .cal-day.empty { cursor: default; opacity: 0; }
-  .cal-day.closed-sunday { background: rgba(60,60,66,0.5) !important; color: rgba(245,240,232,0.25) !important; cursor: not-allowed; position: relative; } .cal-day.closed-sunday::after{ content:'Closed'; position:absolute; bottom:3px; left:0; right:0; font-size:8px; text-align:center; color:rgba(245,240,232,0.35); } /*__cnkClosedSunday*/
+  .cal-day.closed-sunday { background: rgba(60,60,66,0.5) !important; color: rgba(59,20,20,0.25) !important; cursor: not-allowed; position: relative; } .cal-day.closed-sunday::after{ content:'Closed'; position:absolute; bottom:3px; left:0; right:0; font-size:8px; text-align:center; color:rgba(59,20,20,0.35); } /*__cnkClosedSunday*/
   .cal-day.past { opacity: 0.3; cursor: default; }
 
   /* ─── BOOKINGS TABLE ──────────────────────────── */
-  .table-wrapper { background: var(--charcoal-soft); border: 1px solid rgba(245,240,232,0.07); border-radius: 10px; overflow: hidden; }
-  .table-header { padding: 24px 28px; border-bottom: 1px solid rgba(245,240,232,0.06); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .table-wrapper { background: var(--charcoal-soft); border: 1px solid rgba(59,20,20,0.07); border-radius: 10px; overflow: hidden; }
+  .table-header { padding: 24px 28px; border-bottom: 1px solid rgba(59,20,20,0.06); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
   .table-search {
-    background: var(--charcoal-mid); border: 1px solid rgba(245,240,232,0.1);
+    background: var(--charcoal-mid); border: 1px solid rgba(59,20,20,0.1);
     border-radius: 6px; padding: 10px 16px; color: var(--cream);
     font-family: 'DM Sans', sans-serif; font-size: 13px; width: 240px; outline: none;
     transition: border-color 0.2s;
   }
   .table-search:focus { border-color: var(--gold); }
-  .table-search::placeholder { color: rgba(245,240,232,0.25); }
+  .table-search::placeholder { color: rgba(59,20,20,0.25); }
   table { width: 100%; border-collapse: collapse; }
   thead th {
     padding: 14px 20px; text-align: left; font-size: 10px;
-    letter-spacing: 0.2em; text-transform: uppercase; color: rgba(196,152,58,0.7);
-    border-bottom: 1px solid rgba(245,240,232,0.06); font-weight: 500;
+    letter-spacing: 0.2em; text-transform: uppercase; color: rgba(165,28,36,0.7);
+    border-bottom: 1px solid rgba(59,20,20,0.06); font-weight: 500;
   }
-  tbody tr { border-bottom: 1px solid rgba(245,240,232,0.04); transition: background 0.15s; }
+  tbody tr { border-bottom: 1px solid rgba(59,20,20,0.04); transition: background 0.15s; }
   tbody tr:last-child { border-bottom: none; }
-  tbody tr:hover { background: rgba(245,240,232,0.02); }
+  tbody tr:hover { background: rgba(59,20,20,0.02); }
   tbody td { padding: 16px 20px; font-size: 13px; color: var(--cream-dim); vertical-align: middle; }
   tbody td:first-child { color: var(--cream); font-weight: 500; }
 
@@ -504,19 +505,19 @@
     display: inline-block; padding: 4px 10px; border-radius: 20px;
     font-size: 11px; font-weight: 500; letter-spacing: 0.05em;
   }
-  .badge-pending { background: rgba(196,152,58,0.15); color: var(--gold); border: 1px solid rgba(196,152,58,0.3); }
+  .badge-pending { background: rgba(165,28,36,0.15); color: var(--gold); border: 1px solid rgba(165,28,36,0.3); }
   .badge-confirmed { background: rgba(50,180,100,0.12); color: #5ecc88; border: 1px solid rgba(50,180,100,0.25); }
-  .badge-balance { background: rgba(139,26,44,0.15); color: #e05c70; border: 1px solid rgba(139,26,44,0.3); }
-  .badge-complete { background: rgba(245,240,232,0.08); color: var(--cream-dim); border: 1px solid rgba(245,240,232,0.12); }
+  .badge-balance { background: rgba(139,26,44,0.15); color: #B3261E; border: 1px solid rgba(139,26,44,0.3); }
+  .badge-complete { background: rgba(59,20,20,0.08); color: var(--cream-dim); border: 1px solid rgba(59,20,20,0.12); }
 
   .action-btn {
-    padding: 6px 12px; border-radius: 4px; border: 1px solid rgba(245,240,232,0.12);
+    padding: 6px 12px; border-radius: 4px; border: 1px solid rgba(59,20,20,0.12);
     background: none; color: var(--cream-dim); cursor: pointer; font-size: 11px;
     letter-spacing: 0.05em; transition: all 0.15s; font-family: 'DM Sans', sans-serif;
     margin-right: 6px;
   }
   .action-btn:hover { border-color: var(--gold); color: var(--gold); }
-  .action-btn.danger:hover { border-color: #e05c70; color: #e05c70; }
+  .action-btn.danger:hover { border-color: #B3261E; color: #B3261E; }
   .action-btn.primary { background: var(--gold); border-color: var(--gold); color: var(--charcoal); font-weight: 500; }
   .action-btn.primary:hover { background: var(--gold-light); border-color: var(--gold-light); color: var(--charcoal); }
 
@@ -527,7 +528,7 @@
   }
   .modal-overlay.open { display: flex; }
   .modal {
-    background: var(--charcoal-soft); border: 1px solid rgba(245,240,232,0.1);
+    background: var(--charcoal-soft); border: 1px solid rgba(59,20,20,0.1);
     border-radius: 12px; width: 100%; max-width: 560px;
     padding: 40px; position: relative; max-height: 90vh; overflow-y: auto;
     animation: slideUp 0.3s cubic-bezier(0.34,1.2,0.64,1);
@@ -535,15 +536,15 @@
   @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   .modal-close {
     position: absolute; top: 16px; right: 16px; width: 32px; height: 32px;
-    border-radius: 50%; border: 1px solid rgba(245,240,232,0.1); background: none;
+    border-radius: 50%; border: 1px solid rgba(59,20,20,0.1); background: none;
     color: var(--cream-dim); cursor: pointer; font-size: 18px; transition: all 0.2s;
     display: flex; align-items: center; justify-content: center;
   }
   .modal-close:hover { border-color: var(--cream-dim); color: var(--cream); }
-  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; margin-bottom: 8px; }
+  .modal-title { font-family: 'Libre Caslon Text', serif; font-size: 28px; font-weight: 300; margin-bottom: 8px; }
   .modal-sub { font-size: 13px; color: var(--cream-dim); margin-bottom: 28px; }
-  .modal-divider { height: 1px; background: rgba(245,240,232,0.08); margin: 24px 0; }
-  .detail-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid rgba(245,240,232,0.05); }
+  .modal-divider { height: 1px; background: rgba(59,20,20,0.08); margin: 24px 0; }
+  .detail-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid rgba(59,20,20,0.05); }
   .detail-row:last-child { border-bottom: none; }
   .detail-key { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cream-dim); }
   .detail-val { font-size: 14px; color: var(--cream); text-align: right; max-width: 60%; }
@@ -551,7 +552,7 @@
   /* ─── TOAST ───────────────────────────────────── */
   .toast {
     position: fixed; bottom: 24px; right: 24px; z-index: 300;
-    background: var(--charcoal-soft); border: 1px solid rgba(196,152,58,0.3);
+    background: var(--charcoal-soft); border: 1px solid rgba(165,28,36,0.3);
     border-radius: 8px; padding: 16px 20px; font-size: 13px; color: var(--cream);
     display: flex; align-items: center; gap: 10px; max-width: 320px;
     transform: translateY(100px); opacity: 0; transition: all 0.3s; box-shadow: var(--shadow);
@@ -565,25 +566,25 @@
 
   /* empty state */
   .empty-state { text-align: center; padding: 60px 20px; color: var(--cream-dim); }
-  .empty-state .big { font-family: 'Cormorant Garamond', serif; font-size: 64px; opacity: 0.2; margin-bottom: 12px; }
+  .empty-state .big { font-family: 'Libre Caslon Text', serif; font-size: 64px; opacity: 0.2; margin-bottom: 12px; }
   .empty-state p { font-size: 14px; }
 
   .filter-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .filter-btn {
-    padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(245,240,232,0.12);
+    padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(59,20,20,0.12);
     background: none; color: var(--cream-dim); cursor: pointer; font-size: 12px;
     transition: all 0.15s; font-family: 'DM Sans', sans-serif;
   }
-  .filter-btn.active { background: rgba(196,152,58,0.12); border-color: var(--gold); color: var(--gold); }
+  .filter-btn.active { background: rgba(165,28,36,0.12); border-color: var(--gold); color: var(--gold); }
 
   .charge-balance-section { background: rgba(139,26,44,0.08); border: 1px solid rgba(139,26,44,0.2); border-radius: 8px; padding: 20px; margin-top: 20px; }
-  .charge-title { font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: #e05c70; margin-bottom: 12px; }
-  .charge-amount { font-family: 'Cormorant Garamond', serif; font-size: 36px; color: var(--cream); margin-bottom: 16px; }
+  .charge-title { font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: #B3261E; margin-bottom: 12px; }
+  .charge-amount { font-family: 'Libre Caslon Text', serif; font-size: 36px; color: var(--cream); margin-bottom: 16px; }
 
   /* ─── RESPONSIVE ADMIN ────────────────────────── */
   @media (max-width: 900px) {
     .admin-layout { grid-template-columns: 1fr; }
-    .admin-sidebar { display: flex; overflow-x: auto; padding: 12px; border-right: none; border-bottom: 1px solid rgba(245,240,232,0.06); }
+    .admin-sidebar { display: flex; overflow-x: auto; padding: 12px; border-right: none; border-bottom: 1px solid rgba(59,20,20,0.06); }
     .sidebar-section { padding: 0; margin: 0; display: flex; gap: 4px; }
     .sidebar-title { display: none; }
     .sidebar-btn { white-space: nowrap; }
@@ -618,12 +619,21 @@
     .action-btn { margin-bottom: 4px; }
   }
 </style>
+<style id="lucky-brand">
+body{background-color:#F3EAD8}
+.nav-logo,.login-logo,.brand{font-family:'Great Vibes',cursive!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;color:#A51C24!important;display:flex;align-items:center;gap:10px;font-size:32px!important;line-height:1}
+.lb-stamp{display:inline-block;width:42px;height:42px;border-radius:50%;flex:none;background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCABgAGADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD0RV4p4QHtRHyBUoArz0jqbI/LHpR5S+lTYoIFVYVyAwj2phhHPFPu72z0+PzLy6ht09ZHC5+lZjeK9JP+qN1cD+9DayMD+OKOVFKMnsjQ8kHtS+SPSs5fFOkA5lNzb56tNayKPxOK0rS8s7+PzbO5iuE9Y3DYo5QcZLdB5I9BR5SgE4qfbQVBo5SblcoPSkdRipduMgDFRuMA1LQ0x8Q4FThRUMR4FTA1S2EwOACTwB19q5u41u81ac2mhjbF0a8K53dj5YPGP9o8emaXW7iXV9R/sK0JES4N2wON2eRHnsMct7YHet2ysobG3EUKgcDJxjP+ew7VRorQV3uZNl4UtYZPtF2z3FweWkZizf8AfR5/LA9q1V0+zX/l2iPuy7j+Zqlc6tKNZtbG1hSVHlKTuScrhdx2/T5c/wC8BV/7ShvPsqgs4Te57KM4GfqQfyNURJzerGNp1m3/AC6xD3Vdp/MVgS6PpGoX8y6bcmO/twGZoyVYZJAIccnkEc7h7Vsatc7EitVk8trliGfONkYGXbPbjjPqRTNKtMTz6gY/K88LHDHjGyFPujHYkkn8RQVFuKvczbbXLzSZxaa6N0XAW8Cgbew8wDjH+0OPXFdETkZB4PTFQ3tlDfW5imUHIODjOP8APcd6w9EuJdJ1A6FdkmJsm0djnbjkx57jHK+2R2qWOymrrc6DJxyOail4U81Mw5qCXhTUszQRPlFPtSXl6thYz3kg+SCNnPvgZpkR+QDBFZ/ihs6J5Xae4hiPuC4z+lKJcVeSQvhSzeGxa6uObidi0jHuxOW/Xj6KK0tX1AaXpNzeYDNGnyKf4nPCj8yKdpw26db+8YY/U8n+dZestb6hrNnpkzjyLZWvroE/LtXhA3sSSf8AgNWP453ZL4esGhtEupyXlaParN1IJ3M31ZiT9NvpV24spWuxeWs4il2eW4dNyuoJIyMggjJ5B71jw+KjerYmBFgS7lkcNJztto+C5HYseB9appqVzrbT3trPdRXVnO6w2KZACqMAyjvk8478Ad6Y3Cbbb0Llm8N94iuJdQuoZHgf7LaRj5AzABnwpJ3EHA/4DV661+2hEywo9xNHcJbKi8b5W/hB9hyfSsfRfDeo2FxZSu0bgwF5pJDl4Z2OWZR3JBxz0/nTtbBLfUY7dbt7iCwDl5UXaWmlbGF5+ZyMjdnjPbFBbjBve9v6/r1O1hmjnQvE29dxXcOhIODWL4ps3lslu7fi4t2DRsOzA5X9ePoxrT024W60+KVIPIXlVjyCFCkrxjtxS6iN2n3HshYfUcj+VJmMXyzEs7uO/sILyP7k8auB6ZHSiUja30rL8LvjQxDniCeaIfQOcfpWjIw2HNRIJRtJoZCWKj6Vn+KFI0Xzu0FxDKfYBxn9K1IQBGuPSi7s0v7C4s5fuzxshPpkUojUrSTF01t2nW/tGFP1HB/lVRvDlvLqt7ezSs8d6iJLBgAHaCBk9cc5x61X8K3rTWTWtxxcQMVkU9mBw368/RhV7XtSOmaTLLHg3L/u7ZM8vI3Cgfic1ogakpuK6mbYWunW+q2lrZ6dHLHAJI1upW3SLsAztz/CDhfrnFdHj261zOlanp1hpqPHL9qui4so4Y/vF16oM+5LFunP0ph8U3V/FDa2tt9gvJkmd3uVJSFY8gntu5wPbmmVKEpM19d1a30vT3LnfNKRFHCj4dixxx3GM5zjtXPTPaWepQWaXJt7W2jDS3M3ykyyDavGB8wQHAxxnNOglv59a0p9StkaeK0NyFijx5sx+VSzY4wMk+lMtvDep3lmL26Ef2251AXFxHOSoESn5V4zjopx7AUGkYxgtWb76jFaa5ZaJCiIjwse/wAu0Dao98ZP0FT3cyS6XPLE25HRlU+pPy/zrPj8Ms96s99qEtyqTvOi7dh3MoUgkHpgYAGOtJ4puzb2CWdsB50xVIkUfxHhB+fP0U0mZJRckoieGI86IJs8Tzyyj6Fzj9K0JlGw06ztUsbCC0j+5BGsYPrgYomHyGs5CbvJsdEMqMVOgNQRHKD6VIsn7wJgnjk+lNEMwtbtptI1Ea7aKTE2BdoBnbjgSYHUY4b2we1LeWi6tNp2o6dFFK0FyJpkeXBPynbhueMkHjg9q6PAIwRwexrnLjQ7zSZzd6Ed0ectZlsbe58snjH+yePTFWjWM7+pZ/4Rm3Z7e5EnkXsUzTtNCijezAhuo6YPHpirx0fTm+zl7SOQ2oxEzDJUd/rzzzWKuvWt8xt52exvCy+YrKVdgp6bScj6rn61o2dyyTL5+oxyJhsqXAxk8dQDwKoUlNbs1yKTFYkl3eOX/wCJhAg52hXBbrx90Htiqh162smFvC8l/eBm8sBCXAPUbRz+LY+tBKpt7G7fXkNhbmaZgAAcDOM/4e57Vh6LbTatqP8Abl2CIlyLRSMbs8GTHYY4X2ye9LbaHearcC7107Y+q2Ybdu7jzCOMf7I49c10YAAAAwB2pMd1BWW5GyVDMPlP0q0arzcg1D2IRHFwgqdD3qtG4xipA4BqUxtFkEU7NVvM54pfOxVqRNhbuysr+Lyry2huE7CRA2KzW8K6QP8AUrc249IbqRR+WcVo+cPWmG5A5zRzIpOS2ZQHhXSTxMtzOP7s11Iw/LOK0rSytLCLyrO1ht09IkC5qP7T+NOFx70c6BuT3ZZpOKhE2R1pDLx1o5kTYmZ6ryn5TS+YPWoZWGDUNlJH/9k=) center/cover;mix-blend-mode:multiply}
+.login-logo{justify-content:center;font-size:40px!important}
+.login-logo .lb-stamp{width:56px;height:56px}
+h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif}
+.admin-sidebar .icon,.sidebar .icon{color:#A51C24}
+</style>
 </head>
 <body>
 
 <!-- ─── NAV ─────────────────────────────────────── -->
 <nav>
-  <div class="nav-logo">CNK<span> Booths</span></div>
+  <div class="nav-logo"><span class="lb-stamp" aria-hidden="true"></span>lucky booths</div>
   <div class="nav-tabs">
     <button class="nav-tab active" onclick="showView('booking')">Book a Booth</button>
     <button class="nav-tab" onclick="showView('admin')">Admin ↗</button>
@@ -637,23 +647,23 @@
   #cnk-flow { padding-top: 0; }
   .cnk-steps { display:flex; align-items:center; justify-content:center; gap:8px; padding:24px 20px 0; flex-wrap:wrap; }
   .cnk-step-pill { display:flex; align-items:center; gap:8px; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:var(--cream-dim); }
-  .cnk-step-pill span { width:24px; height:24px; border-radius:50%; border:1px solid rgba(245,240,232,0.2); display:flex; align-items:center; justify-content:center; font-size:12px; }
+  .cnk-step-pill span { width:24px; height:24px; border-radius:50%; border:1px solid rgba(59,20,20,0.2); display:flex; align-items:center; justify-content:center; font-size:12px; }
   .cnk-step-pill.active { color:var(--gold); }
-  .cnk-step-pill.active span { border-color:var(--gold); background:rgba(196,152,58,0.12); color:var(--gold); }
+  .cnk-step-pill.active span { border-color:var(--gold); background:rgba(165,28,36,0.12); color:var(--gold); }
   .cnk-step-pill.done span { background:var(--gold); border-color:var(--gold); color:var(--charcoal); }
-  .cnk-step-line { width:40px; height:1px; background:rgba(245,240,232,0.15); }
+  .cnk-step-line { width:40px; height:1px; background:rgba(59,20,20,0.15); }
   .cnk-stage { display:none; }
   .cnk-stage.active { display:block; animation:cnkFade 0.3s ease; }
   @keyframes cnkFade { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
-  .cnk-err { color:#e05c70; font-size:13px; min-height:18px; margin-top:10px; text-align:center; }
-  .cnk-back { width:100%; margin-top:12px; padding:12px; background:transparent; border:1px solid rgba(245,240,232,0.2); border-radius:6px; color:var(--cream-dim); cursor:pointer; font-family:'DM Sans',sans-serif; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; transition:all 0.2s; }
+  .cnk-err { color:#B3261E; font-size:13px; min-height:18px; margin-top:10px; text-align:center; }
+  .cnk-back { width:100%; margin-top:12px; padding:12px; background:transparent; border:1px solid rgba(59,20,20,0.2); border-radius:6px; color:var(--cream-dim); cursor:pointer; font-family:'DM Sans',sans-serif; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; transition:all 0.2s; }
   .cnk-back:hover { border-color:var(--cream-dim); color:var(--cream); }
   .cnk-processing { display:none; align-items:center; gap:10px; color:var(--cream-dim); font-size:13px; margin-top:12px; justify-content:center; }
   .cnk-processing.show { display:flex; }
-  #cnk-card { background:var(--charcoal-mid); border:1px solid rgba(245,240,232,0.1); border-radius:6px; padding:14px 16px; min-height:56px; transition:border-color 0.2s; }
-  #cnk-card.is-focused { border-color:var(--gold); box-shadow:0 0 0 3px rgba(196,152,58,0.1); }
-  .cnk-contract { background:var(--charcoal-mid); border:1px solid rgba(245,240,232,0.08); border-radius:8px; padding:28px 32px; max-height:340px; overflow-y:auto; }
-  .cnk-contract h3 { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:400; color:var(--cream); margin-bottom:16px; }
+  #cnk-card { background:var(--charcoal-mid); border:1px solid rgba(59,20,20,0.1); border-radius:6px; padding:14px 16px; min-height:56px; transition:border-color 0.2s; }
+  #cnk-card.is-focused { border-color:var(--gold); box-shadow:0 0 0 3px rgba(165,28,36,0.1); }
+  .cnk-contract { background:var(--charcoal-mid); border:1px solid rgba(59,20,20,0.08); border-radius:8px; padding:28px 32px; max-height:340px; overflow-y:auto; }
+  .cnk-contract h3 { font-family:'Libre Caslon Text',serif; font-size:22px; font-weight:400; color:var(--cream); margin-bottom:16px; }
   .cnk-contract p { font-size:13px; line-height:1.7; color:var(--cream-dim); margin-bottom:12px; }
   .cnk-contract strong { color:var(--cream); }
   .cnk-check { display:flex; align-items:flex-start; gap:10px; margin-top:16px; font-size:13px; color:var(--cream-dim); cursor:pointer; line-height:1.5; }
@@ -691,12 +701,12 @@
             <li>Unlimited photo sessions</li>
             <li>Custom name/date overlay</li><li>Printable photo strips included</li><li>Delivery &amp; pickup (50 miles round trip included)</li>
           </ul>
-          <div id="cnk-hourly-ctrl" style="display:none;margin-top:20px;background:rgba(196,152,58,0.06);border:1px solid rgba(196,152,58,0.15);border-radius:8px;padding:16px;">
+          <div id="cnk-hourly-ctrl" style="display:none;margin-top:20px;background:rgba(165,28,36,0.06);border:1px solid rgba(165,28,36,0.15);border-radius:8px;padding:16px;">
             <div style="font-size:13px;color:var(--cream);margin-bottom:4px;font-weight:500;">How many hours?</div>
             <div style="font-size:11px;color:var(--cream-dim);margin-bottom:12px;">Need more coverage? Choose Half Day or Full Day</div>
             <div style="display:flex;align-items:center;justify-content:center;gap:16px;">
               <button type="button" class="addon-btn" onclick="event.stopPropagation();cnkHours(-1)">−</button>
-              <div style="text-align:center;"><span id="cnk-hours" style="font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--cream);">1</span><div style="font-size:10px;letter-spacing:0.15em;color:var(--cream-dim);">HOURS</div></div>
+              <div style="text-align:center;"><span id="cnk-hours" style="font-family:'Libre Caslon Text',serif;font-size:32px;color:var(--cream);">1</span><div style="font-size:10px;letter-spacing:0.15em;color:var(--cream-dim);">HOURS</div></div>
               <button type="button" class="addon-btn" onclick="event.stopPropagation();cnkHours(1)">+</button>
             </div>
           </div>
@@ -711,12 +721,12 @@
             <li>Unlimited photo sessions</li>
             <li>Custom name/date overlay</li><li>Printable photo strips included</li><li>Delivery &amp; pickup (50 miles round trip included)</li>
           </ul>
-          <div id="cnk-threehour-ctrl" style="display:none;margin-top:20px;background:rgba(196,152,58,0.06);border:1px solid rgba(196,152,58,0.15);border-radius:8px;padding:16px;">
+          <div id="cnk-threehour-ctrl" style="display:none;margin-top:20px;background:rgba(165,28,36,0.06);border:1px solid rgba(165,28,36,0.15);border-radius:8px;padding:16px;">
             <div style="font-size:13px;color:var(--cream);margin-bottom:4px;font-weight:500;">How many hours?</div>
             <div style="font-size:11px;color:var(--cream-dim);margin-bottom:12px;">Need more coverage? Choose Half Day or Full Day</div>
             <div style="display:flex;align-items:center;justify-content:center;gap:16px;">
               <button type="button" class="addon-btn" onclick="event.stopPropagation();cnkHours(-1)">−</button>
-              <div style="text-align:center;"><span id="cnk-hours" style="font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--cream);">1</span><div style="font-size:10px;letter-spacing:0.15em;color:var(--cream-dim);">HOURS</div></div>
+              <div style="text-align:center;"><span id="cnk-hours" style="font-family:'Libre Caslon Text',serif;font-size:32px;color:var(--cream);">1</span><div style="font-size:10px;letter-spacing:0.15em;color:var(--cream-dim);">HOURS</div></div>
               <button type="button" class="addon-btn" onclick="event.stopPropagation();cnkHours(1)">+</button>
             </div>
           </div>
@@ -837,7 +847,7 @@
 
         <div class="cnk-contract" id="cnk-contract">
           <div style="text-align:center;margin-bottom:8px;">
-            <div style="font-family:'Cormorant Garamond',serif;font-size:24px;letter-spacing:0.25em;color:var(--gold);font-weight:600;">C N K B O O T H S</div>
+            <div style="font-family:'Libre Caslon Text',serif;font-size:24px;letter-spacing:0.25em;color:var(--gold);font-weight:600;">C N K B O O T H S</div>
             <div style="font-size:14px;color:var(--cream);letter-spacing:0.05em;">Photo Booth Rental Agreement</div>
             <div style="font-size:11px;color:var(--cream-dim);margin-top:4px;">385-203-9665 &nbsp;|&nbsp; photos@cnkbooths.com</div>
           </div>
@@ -909,11 +919,11 @@
         </div>
 
         <label class="cnk-check"><input type="checkbox" id="cnk-pw-media" checked> I allow CNK Booths to use event photos for marketing (uncheck to opt out)</label>
-        <label class="cnk-check"><input type="checkbox" id="cnk-pw-agree"> I have read and agree to the Rental Agreement above.<span style="color:#e05c70;"> *</span></label>
+        <label class="cnk-check"><input type="checkbox" id="cnk-pw-agree"> I have read and agree to the Rental Agreement above.<span style="color:#B3261E;"> *</span></label>
 
         <div class="form-group" style="margin-top:16px;">
-          <label class="form-label">Type your full name to sign <span style="color:#e05c70;">*</span></label>
-          <input class="form-input" id="cnk-pw-sign" placeholder="Full legal name" style="font-family:'Cormorant Garamond',serif;font-size:20px;">
+          <label class="form-label">Type your full name to sign <span style="color:#B3261E;">*</span></label>
+          <input class="form-input" id="cnk-pw-sign" placeholder="Full legal name" style="font-family:'Libre Caslon Text',serif;font-size:20px;">
         </div>
 
         <div class="cnk-err" id="cnk-s3-err"></div>
@@ -1026,7 +1036,7 @@
       var resp=await fetch('/api/charge',{
         method:'POST', headers:{'Content-Type':'application/json'},
         body:JSON.stringify({ nonce:result.token, amount:depositCents, currency:'USD',
-          description:'CNK Booths – '+PKG[state.pkg].label+' deposit ('+bookingId+')',
+          description:'Lucky Booths – '+PKG[state.pkg].label+' deposit ('+bookingId+')',
           email:val('cnk-email'), name:name, bookingId:bookingId })
       });
       var data=await resp.json().catch(function(){return {};});
@@ -1119,34 +1129,34 @@
       <div class="sidebar-section">
         <div class="sidebar-title">Manage</div>
         <button class="sidebar-btn active" onclick="showAdminView('overview')">
-          <span class="icon">◈</span> Overview
+          <span class="icon">♥</span> Overview
         </button>
         <button class="sidebar-btn" onclick="showAdminView('calendar')">
-          <span class="icon">◻</span> Calendar
+          <span class="icon">♦</span> Calendar
         </button>
         <button class="sidebar-btn" onclick="showAdminView('bookings')">
-          <span class="icon">≡</span> All Bookings
+          <span class="icon">♣</span> All Bookings
         </button>
         <button class="sidebar-btn" onclick="showAdminView('upcoming')">
-          <span class="icon">→</span> Upcoming
+          <span class="icon">♠</span> Upcoming
         </button>
         <button class="sidebar-btn" onclick="showAdminView('newbooking')">
-          <span class="icon">+</span> New Booking
+          <span class="icon">♥</span> New Booking
         </button>
         <button class="sidebar-btn" onclick="location.href='/cnk-prospects-x7k2m9'">
-          <span class="icon">☏</span> Prospecting
+          <span class="icon">♦</span> Prospecting
         </button>
         <button class="sidebar-btn" onclick="window.open('/cnk-staff','_blank')">
-          <span class="icon">☑</span> Event Staffing
+          <span class="icon">♣</span> Event Staffing
         </button>
         <button class="sidebar-btn" onclick="window.open('/cnk-staff-roster-x7k2m9','_blank')">
-          <span class="icon">☰</span> Staff Roster
+          <span class="icon">♠</span> Staff Roster
         </button>
         <button class="sidebar-btn" onclick="window.open('/cnk-booth-checklist','_blank')">
-          <span class="icon">✓</span> Booth Checklist
+          <span class="icon">♥</span> Booth Checklist
         </button>
         <button class="sidebar-btn" onclick="cnkAdminLogout()" style="margin-top:24px;color:var(--cream-dim);">
-          <span class="icon">⎋</span> Log Out
+          <span class="icon">♦</span> Log Out
         </button>
       </div>
     </div>
@@ -1156,7 +1166,7 @@
       <!-- Overview -->
       <div class="admin-view active" id="admin-overview">
         <div class="admin-header">
-          <h2 class="admin-title">Good morning — <span>CNK Booths</span></h2>
+          <h2 class="admin-title">Good morning — <span>Lucky Booths</span></h2>
           <div class="booth-count-setting">
             <label class="booth-count-label">Active Booths Available</label>
             <div class="booth-count-ctrl">
@@ -1186,15 +1196,15 @@
           <div class="cal-grid" id="cal-grid"></div>
         </div>
         <div class="section-label" style="margin:24px 0 12px;">Blocked Dates (events / trade shows)</div>
-        <div style="background:rgba(196,152,58,0.06);border:1px solid rgba(196,152,58,0.2);border-radius:10px;padding:16px;margin-bottom:24px;">
+        <div style="background:rgba(165,28,36,0.06);border:1px solid rgba(165,28,36,0.2);border-radius:10px;padding:16px;margin-bottom:24px;">
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
             <div style="display:flex;flex-direction:column;gap:4px;">
               <label style="font-size:12px;color:var(--cream-dim);">Date to block</label>
-              <input type="date" id="block-date-input" style="padding:8px;border-radius:6px;border:1px solid rgba(196,152,58,0.3);background:#252522;color:#F5F0E8;" />
+              <input type="date" id="block-date-input" style="padding:8px;border-radius:6px;border:1px solid rgba(165,28,36,0.3);background:#FBF6EC;color:#3B1414;" />
             </div>
             <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:160px;">
               <label style="font-size:12px;color:var(--cream-dim);">Reason (optional)</label>
-              <input type="text" id="block-reason-input" placeholder="e.g. Trade show, private event" style="padding:8px;border-radius:6px;border:1px solid rgba(196,152,58,0.3);background:#252522;color:#F5F0E8;" />
+              <input type="text" id="block-reason-input" placeholder="e.g. Trade show, private event" style="padding:8px;border-radius:6px;border:1px solid rgba(165,28,36,0.3);background:#FBF6EC;color:#3B1414;" />
             </div>
             <button class="action-btn primary" onclick="addBlockedDate()">Block this date</button>
           </div>
@@ -1323,19 +1333,19 @@ async function initSquare() {
   squareCard = await squarePayments.card({
     style: {
       '.input-container': {
-        borderColor: 'rgba(245,240,232,0.1)',
+        borderColor: 'rgba(59,20,20,0.1)',
         borderRadius: '6px',
       },
-      '.input-container.is-focus': { borderColor: '#C4983A' },
-      '.input-container.is-error': { borderColor: '#e05c70' },
+      '.input-container.is-focus': { borderColor: '#A51C24' },
+      '.input-container.is-error': { borderColor: '#B3261E' },
       input: {
-        backgroundColor: '#2E2E2B',
-        color: '#F5F0E8',
+        backgroundColor: '#EFE3CC',
+        color: '#3B1414',
         fontFamily: '"DM Sans", sans-serif',
         fontSize: '14px',
       },
-      'input::placeholder': { color: 'rgba(245,240,232,0.25)' },
-      '.message-text': { color: '#e05c70' },
+      'input::placeholder': { color: 'rgba(59,20,20,0.25)' },
+      '.message-text': { color: '#B3261E' },
     }
   });
 }
@@ -1539,7 +1549,7 @@ async function submitBooking() {
         nonce,
         amount: depositCents,
         currency: 'USD',
-        description: `CNK Booths – ${pkgLabel[selectedPackage]} deposit (${bookingId})`,
+        description: `Lucky Booths – ${pkgLabel[selectedPackage]} deposit (${bookingId})`,
         email: email,
         name: fname + ' ' + lname,
         bookingId
@@ -1811,7 +1821,7 @@ function renderTable(bookings, showActions) {
     </tr></thead>
     <tbody>
     ${bookings.map(b => `<tr${(b.status==='paid'||b.status==='complete')?' style="background:rgba(34,160,94,0.14)" data-paid="1"':''}>
-      <td style="font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--gold)">${b.id}</td>
+      <td style="font-family:'Libre Caslon Text',serif;font-size:15px;color:var(--gold)">${b.id}</td>
       <td><div>${b.name}</div><div style="font-size:11px;margin-top:2px">${b.eventType}</div></td>
       <td>${formatDate(b.date)}</td>
       <td>${pkgLabel[b.package] || b.package}</td>
@@ -1918,8 +1928,8 @@ async function renderBlockedDates() {
   const list = await fetchBlockedDates();
   if (!list.length) { el.innerHTML = '<div style="font-size:13px;color:var(--cream-dim);">No blocked dates.</div>'; return; }
   el.innerHTML = list.map(x =>
-    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid rgba(196,152,58,0.15);border-radius:6px;margin-bottom:6px;">'
-    + '<div><strong style="color:#F5F0E8;">' + formatDate(x.date) + '</strong>' + (x.reason ? ' <span style="color:var(--cream-dim);font-size:13px;">— ' + String(x.reason).replace(/</g,'&lt;') + '</span>' : '') + '</div>'
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid rgba(165,28,36,0.15);border-radius:6px;margin-bottom:6px;">'
+    + '<div><strong style="color:#3B1414;">' + formatDate(x.date) + '</strong>' + (x.reason ? ' <span style="color:var(--cream-dim);font-size:13px;">— ' + String(x.reason).replace(/</g,'&lt;') + '</span>' : '') + '</div>'
     + '<button class="action-btn danger" onclick="removeBlockedDate(\'' + x.date + '\')">Unblock</button>'
     + '</div>'
   ).join('');
@@ -2221,15 +2231,15 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
   #admin-login-overlay { position: fixed; inset: 0; z-index: 500; display: none;
     align-items: center; justify-content: center; padding: 20px; background: var(--charcoal); }
   #admin-login-overlay.show { display: flex; }
-  .login-card { background: var(--charcoal-soft); border: 1px solid rgba(196,152,58,0.25);
+  .login-card { background: var(--charcoal-soft); border: 1px solid rgba(165,28,36,0.25);
     border-radius: 12px; padding: 48px 40px; width: 100%; max-width: 400px; box-shadow: var(--shadow); }
-  .login-logo { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 600;
+  .login-logo { font-family: 'Libre Caslon Text', serif; font-size: 28px; font-weight: 600;
     letter-spacing: 0.1em; color: var(--gold); text-align: center; margin-bottom: 8px; }
   .login-logo span { color: var(--cream); }
   .login-sub { text-align: center; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;
     color: var(--cream-dim); margin-bottom: 32px; }
   .login-card .form-group { margin-bottom: 18px; }
-  .login-error { color: #e05c70; font-size: 13px; min-height: 18px; margin-top: 4px; text-align: center; }
+  .login-error { color: #B3261E; font-size: 13px; min-height: 18px; margin-top: 4px; text-align: center; }
   .login-back { display:block; text-align:center; margin-top:18px; font-size:12px; color:var(--cream-dim);
     text-decoration:none; letter-spacing:0.05em; }
   .login-back:hover { color: var(--gold); }
@@ -2237,7 +2247,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
 
 <div id="admin-login-overlay">
   <div class="login-card">
-    <div class="login-logo">CNK<span> Booths</span></div>
+    <div class="login-logo"><span class="lb-stamp" aria-hidden="true"></span>lucky booths</div>
     <div class="login-sub">Staff Login</div>
     <div class="form-group">
       <label class="form-label">Email</label>
@@ -2313,11 +2323,11 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
 
 
 <style>
-  .cnk-doc-divider { height:1px; background:rgba(196,152,58,0.3); margin:16px 0 20px; }
+  .cnk-doc-divider { height:1px; background:rgba(165,28,36,0.3); margin:16px 0 20px; }
   .cnk-sec-title { font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin:24px 0 12px; font-weight:500; }
   .cnk-doc-table { width:100%; border-collapse:collapse; margin-bottom:8px; }
-  .cnk-doc-table td { border:1px solid rgba(245,240,232,0.12); padding:8px 12px; font-size:12.5px; vertical-align:top; }
-  .cnk-doc-table td.k { color:var(--cream-dim); width:22%; text-transform:uppercase; font-size:10px; letter-spacing:0.08em; background:rgba(245,240,232,0.02); }
+  .cnk-doc-table td { border:1px solid rgba(59,20,20,0.12); padding:8px 12px; font-size:12.5px; vertical-align:top; }
+  .cnk-doc-table td.k { color:var(--cream-dim); width:22%; text-transform:uppercase; font-size:10px; letter-spacing:0.08em; background:rgba(59,20,20,0.02); }
   .cnk-doc-table td.v { color:var(--cream); width:28%; }
   .cnk-doc-table tr.cnk-doc-total td { color:var(--gold); font-weight:600; font-size:14px; }
   .cnk-doc-list { list-style:none; margin:8px 0 8px; padding:0; }
@@ -2468,26 +2478,26 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
 
 <style>
   .cnk-modal-sec { margin-top:22px; }
-  .cnk-modal-sec-title { font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid rgba(196,152,58,0.2); }
-  .cnk-mrow { display:flex; justify-content:space-between; gap:16px; padding:7px 0; font-size:13px; border-bottom:1px solid rgba(245,240,232,0.05); }
+  .cnk-modal-sec-title { font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid rgba(165,28,36,0.2); }
+  .cnk-mrow { display:flex; justify-content:space-between; gap:16px; padding:7px 0; font-size:13px; border-bottom:1px solid rgba(59,20,20,0.05); }
   .cnk-mrow .ml { color:var(--cream-dim); text-transform:uppercase; font-size:10px; letter-spacing:0.08em; padding-top:2px; }
   .cnk-mrow .mv { color:var(--cream); text-align:right; }
-  .cnk-sign { font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--cream); }
+  .cnk-sign { font-family:'Libre Caslon Text',serif; font-size:22px; color:var(--cream); }
   .cnk-badge-ok { color:#5ecc88; } .cnk-badge-no { color:var(--cream-dim); }
   .cnk-modal-actions { display:flex; gap:10px; margin-top:24px; flex-wrap:wrap; }
   .cnk-mbtn { padding:11px 18px; border-radius:6px; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer; font-family:'DM Sans',sans-serif; border:1px solid transparent; transition:all 0.15s; }
-  .cnk-mbtn-edit { background:rgba(196,152,58,0.15); color:var(--gold); border-color:rgba(196,152,58,0.4); }
-  .cnk-mbtn-edit:hover { background:rgba(196,152,58,0.28); }
-  .cnk-mbtn-cancel { background:transparent; color:#e05c70; border-color:rgba(224,92,112,0.4); }
+  .cnk-mbtn-edit { background:rgba(165,28,36,0.15); color:var(--gold); border-color:rgba(165,28,36,0.4); }
+  .cnk-mbtn-edit:hover { background:rgba(165,28,36,0.28); }
+  .cnk-mbtn-cancel { background:transparent; color:#B3261E; border-color:rgba(224,92,112,0.4); }
   .cnk-mbtn-cancel:hover { background:rgba(224,92,112,0.12); }
   .cnk-mbtn-save { background:var(--gold); color:var(--charcoal); }
   .cnk-mbtn-save:hover { filter:brightness(1.1); }
-  .cnk-mbtn-back { background:transparent; color:var(--cream-dim); border-color:rgba(245,240,232,0.2); }
+  .cnk-mbtn-back { background:transparent; color:var(--cream-dim); border-color:rgba(59,20,20,0.2); }
   .cnk-edit-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:8px; }
   .cnk-edit-grid .full { grid-column:1 / -1; }
   .cnk-edit-grid label { display:block; font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:var(--cream-dim); margin-bottom:5px; }
   .cnk-edit-grid input, .cnk-edit-grid select, .cnk-edit-grid textarea {
-    width:100%; background:var(--charcoal-mid); border:1px solid rgba(245,240,232,0.12); border-radius:6px;
+    width:100%; background:var(--charcoal-mid); border:1px solid rgba(59,20,20,0.12); border-radius:6px;
     padding:9px 12px; color:var(--cream); font-family:'DM Sans',sans-serif; font-size:13px; box-sizing:border-box;
   }
 </style>
@@ -2517,7 +2527,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
     }).join('');
     var html = '';
     html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:6px;">';
-    html += '<div><div style="font-family:Cormorant Garamond,serif;font-size:26px;color:var(--cream);">'+esc(b.name||'—')+'</div>';
+    html += '<div><div style="font-family:Libre Caslon Text,serif;font-size:26px;color:var(--cream);">'+esc(b.name||'—')+'</div>';
     html += '<div style="font-size:12px;color:var(--cream-dim);letter-spacing:0.05em;">'+esc(b.id)+' · '+esc(b.source||'')+'</div></div>';
     html += '<button class="cnk-mbtn cnk-mbtn-back" onclick="closeModal()">✕ Close</button></div>';
     html += '<div class="cnk-modal-actions" style="margin-top:14px;margin-bottom:6px;">'+statusBtns+'</div>';
@@ -2554,7 +2564,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
     function opt(v,sel){ return '<option'+(v===sel?' selected':'')+'>'+v+'</option>'; }
     var html = '';
     html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">';
-    html += '<div style="font-family:Cormorant Garamond,serif;font-size:24px;color:var(--cream);">Edit · '+esc(b.id)+'</div>';
+    html += '<div style="font-family:Libre Caslon Text,serif;font-size:24px;color:var(--cream);">Edit · '+esc(b.id)+'</div>';
     html += '<button class="cnk-mbtn cnk-mbtn-back" onclick="openModal(\''+b.id+'\')">✕</button></div>';
     html += '<div class="cnk-edit-grid">';
     html += '<div><label>Name</label><input id="eb-name" value="'+esc(b.name)+'"></div>';
@@ -2774,7 +2784,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
         if(window._cnkState){ window._cnkState.delivery=d.fee; window._cnkState.deliveryMiles=d.roundTripMiles; window._cnkState.deliveryAddr=d.address; }
         if(!res) return;
         if(d.fee>0){
-          res.innerHTML='<div style="padding:10px 12px;background:rgba(196,152,58,0.08);border:1px solid rgba(196,152,58,0.25);border-radius:6px;"><strong style="color:var(--gold);">Delivery fee: '+money(d.fee)+'</strong><br><span style="color:var(--cream-dim);font-size:12px;">'+d.roundTripMiles+' mi round-trip · '+d.billableMiles+' billable mi beyond the 50 included</span></div>';
+          res.innerHTML='<div style="padding:10px 12px;background:rgba(165,28,36,0.08);border:1px solid rgba(165,28,36,0.25);border-radius:6px;"><strong style="color:var(--gold);">Delivery fee: '+money(d.fee)+'</strong><br><span style="color:var(--cream-dim);font-size:12px;">'+d.roundTripMiles+' mi round-trip · '+d.billableMiles+' billable mi beyond the 50 included</span></div>';
         } else {
           res.innerHTML='<div style="padding:10px 12px;background:rgba(94,204,136,0.08);border:1px solid rgba(94,204,136,0.25);border-radius:6px;color:#5ecc88;">Within the included range — no delivery fee ('+d.roundTripMiles+' mi round-trip).</div>';
         }
@@ -3072,7 +3082,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
           btn.id='cnk-back-admin-btn';
           btn.type='button';
           btn.className='cnk-pay-btn';
-          btn.style.cssText='margin-top:12px;background:rgba(196,152,58,0.18);color:var(--gold);border:1px solid rgba(196,152,58,0.45);';
+          btn.style.cssText='margin-top:12px;background:rgba(165,28,36,0.18);color:var(--gold);border:1px solid rgba(165,28,36,0.45);';
           btn.textContent='← Back to Admin Dashboard';
           btn.addEventListener('click', window.cnkBackToAdmin);
           // place it near the existing "Book Another Event" button
@@ -3353,7 +3363,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
         var tag=document.createElement('div');
         tag.textContent=calLabel(b);
         tag.title=calLabel(b)+' — '+(b.package||'')+' ('+calMoney(b.price)+')';
-        tag.style.cssText='font-size:9.5px;line-height:1.25;background:rgba(196,152,58,0.22);color:var(--gold,#c4983a);border-radius:3px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;';
+        tag.style.cssText='font-size:9.5px;line-height:1.25;background:rgba(165,28,36,0.22);color:var(--gold,#A51C24);border-radius:3px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;';
         tag.addEventListener('click', function(ev){ ev.stopPropagation(); if(typeof window.openModal==='function') window.openModal(b.id); });
         wrap.appendChild(tag);
       });
@@ -3384,7 +3394,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
               +'<span style="color:var(--cream,#e8e0d0);font-size:13px;min-width:150px;">'+ds+'</span>'
               +'<span style="color:var(--cream,#e8e0d0);font-weight:600;flex:1;">'+(b.name||'')+'</span>'
               +'<span style="color:var(--cream-dim,#9a8);font-size:12px;">'+(b.package||'')+'</span>'
-              +'<span style="color:var(--gold,#c4983a);font-size:12px;min-width:80px;text-align:right;">'+calMoney(b.balance)+' due</span></div>';
+              +'<span style="color:var(--gold,#A51C24);font-size:12px;min-width:80px;text-align:right;">'+calMoney(b.balance)+' due</span></div>';
           }).join('');
           table.innerHTML='<div style="border:1px solid rgba(255,255,255,0.08);border-radius:8px;overflow:hidden;">'+rows+'</div>';
           [...table.querySelectorAll('.cnk-cal-row')].forEach(function(r){ r.addEventListener('click', function(){ if(typeof window.openModal==='function') window.openModal(r.getAttribute('data-id')); }); });
@@ -3633,11 +3643,11 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
     ];
     var html='<!doctype html><html><head><meta charset="utf-8"><title>Rental Agreement — '+mEsc(b.name)+' ('+mEsc(b.id)+')</title>'
       +'<style>body{font-family:Georgia,serif;max-width:760px;margin:32px auto;padding:0 24px;color:#1a1a1a;line-height:1.5;}'
-      +'h1{font-size:24px;color:#b8893a;margin-bottom:2px;}h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#888;margin:24px 0 8px;border-bottom:1px solid #ddd;padding-bottom:4px;}'
+      +'h1{font-size:24px;color:#A51C24;margin-bottom:2px;}h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#888;margin:24px 0 8px;border-bottom:1px solid #ddd;padding-bottom:4px;}'
       +'table{border-collapse:collapse;font-size:14px;}.clause{margin:10px 0;font-size:13.5px;}.clause b{display:block;margin-bottom:2px;color:#222;}'
       +'.sign{margin-top:28px;padding-top:14px;border-top:2px solid #222;}.muted{color:#777;font-size:12px;}'
       +'@media print{.noprint{display:none;}body{margin:0;}}'
-      +'.btn{background:#b8893a;color:#fff;border:none;padding:10px 18px;border-radius:6px;font-size:14px;cursor:pointer;font-family:Arial;}'
+      +'.btn{background:#A51C24;color:#fff;border:none;padding:10px 18px;border-radius:6px;font-size:14px;cursor:pointer;font-family:Arial;}'
       +'</style></head><body>'
       +'<div class="noprint" style="text-align:right;margin-bottom:12px;"><button class="btn" onclick="window.print()">Download / Print (Save as PDF)</button></div>'
       +'<h1>CNK Booths LLC — Photo Booth Rental Agreement</h1>'
@@ -3699,7 +3709,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
     }
     // section heading
     var head=document.createElement('div'); head.className='full'; head.setAttribute('data-cnk-money-head','1');
-    head.innerHTML='<div style="margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);color:var(--gold,#c4983a);font-size:12px;letter-spacing:.06em;text-transform:uppercase;">Pricing &amp; Payment</div>';
+    head.innerHTML='<div style="margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);color:var(--gold,#A51C24);font-size:12px;letter-spacing:.06em;text-transform:uppercase;">Pricing &amp; Payment</div>';
     var actions=grid.querySelector('.cnk-modal-actions');
     function place(el){ if(actions && actions.parentNode){ actions.parentNode.insertBefore(el, actions); } else { grid.appendChild(el); } }
     place(head);
@@ -3848,7 +3858,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
     if(!sec){
       sec=document.createElement('div'); sec.id='cnk-agree-sec';
       sec.style.cssText='margin:16px 0;padding:12px;border:1px solid #eee;border-radius:8px;background:#fafafa;';
-      sec.innerHTML='<div style="font-weight:600;margin-bottom:8px;">Rental Agreement</div><div id="cnk-agree-status" style="font-size:13px;color:#555;margin-bottom:8px;">-</div><button type="button" id="cnk-agree-send" style="background:#b8893a;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:600;">Send agreement to client to sign</button><div id="cnk-agree-link" style="font-size:12px;color:#555;margin-top:8px;word-break:break-all;"></div>';
+      sec.innerHTML='<div style="font-weight:600;margin-bottom:8px;">Rental Agreement</div><div id="cnk-agree-status" style="font-size:13px;color:#555;margin-bottom:8px;">-</div><button type="button" id="cnk-agree-send" style="background:#A51C24;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:600;">Send agreement to client to sign</button><div id="cnk-agree-link" style="font-size:12px;color:#555;margin-top:8px;word-break:break-all;"></div>';
       mc.appendChild(sec);
       document.getElementById('cnk-agree-send').addEventListener('click', function(){ sendAgreement(window._cnkModalId); });
     }
@@ -3883,14 +3893,14 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
   async function renderSignPage(token){
     var ov=document.createElement('div'); ov.id='cnk-sign-overlay';
     ov.style.cssText='position:fixed;inset:0;background:#fff;z-index:999999;overflow:auto;font-family:Arial,sans-serif;padding:24px;';
-    ov.innerHTML='<div style="max-width:640px;margin:0 auto;"><h2 style="color:#b8893a;">Loading your agreement...</h2></div>';
+    ov.innerHTML='<div style="max-width:640px;margin:0 auto;"><h2 style="color:#A51C24;">Loading your agreement...</h2></div>';
     document.body.appendChild(ov); var box=ov.firstChild;
     function row(k,v){ return '<div style="display:flex;justify-content:space-between;padding:3px 0;"><span style="color:#888;">'+k+'</span><span style="font-weight:600;">'+(v==null?'':v)+'</span></div>'; }
     try{
       var r=await fetch(API_GET+'?token='+encodeURIComponent(token)); var jj=await r.json();
-      if(!jj||!jj.ok){ box.innerHTML='<h2 style="color:#b8893a;">Agreement</h2><p>'+((jj&&jj.error)||'This link is no longer valid.')+'</p>'; return; }
+      if(!jj||!jj.ok){ box.innerHTML='<h2 style="color:#A51C24;">Agreement</h2><p>'+((jj&&jj.error)||'This link is no longer valid.')+'</p>'; return; }
       var b=jj.booking; var money=function(n){ n=Number(n)||0; return '$'+n.toFixed(2); }; var already=b.signStatus==='signed';
-      box.innerHTML='<h2 style="color:#b8893a;margin-bottom:4px;">CNK Booths Rental Agreement</h2><p style="color:#666;font-size:14px;margin-top:0;">'+(b.name||'')+(b.date?(' - '+b.date):'')+'</p><div style="border:1px solid #eee;border-radius:8px;padding:14px;font-size:14px;line-height:1.5;">'+row('Reference',b.id)+row('Event date',b.date)+(b.venueName?row('Venue',b.venueName):'')+(b.location?row('Location',b.location):'')+row('Package',b.package)+row('Total',money(b.price))+row('Paid',money(b.deposit))+row('Balance due',money(b.balance))+'</div><p style="font-size:13px;color:#555;margin-top:14px;">By signing below you agree to the CNK Booths rental terms, including the cancellation and final-payment policy (final balance due no later than 14 days before your event).</p>'+(already?('<p style="color:#16a34a;font-weight:600;font-size:16px;">This agreement has already been signed'+(b.signedName?(' by '+b.signedName):'')+'. Thank you!</p>'):('<label style="display:block;font-size:13px;font-weight:600;margin:14px 0 4px;">Type your full legal name</label><input id="cnk-sign-name" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;font-size:15px;box-sizing:border-box;" placeholder="Full name"><label style="display:block;font-size:13px;font-weight:600;margin:14px 0 4px;">Draw your signature</label><canvas id="cnk-sign-pad" width="600" height="180" style="width:100%;max-width:600px;height:180px;border:1px dashed #b8893a;border-radius:8px;touch-action:none;background:#fff;"></canvas><div><button type="button" id="cnk-sign-clear" style="margin-top:6px;background:#eee;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;">Clear</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:14px 0;"><input type="checkbox" id="cnk-sign-media"> <span>I grant CNK Booths permission to use event photos for promotional purposes (optional).</span></label><button type="button" id="cnk-sign-submit" style="background:#b8893a;color:#fff;border:none;padding:12px 22px;border-radius:6px;cursor:pointer;font-weight:600;font-size:15px;">Sign and Submit</button><div id="cnk-sign-msg" style="margin-top:10px;font-size:14px;"></div>'));
+      box.innerHTML='<h2 style="color:#A51C24;margin-bottom:4px;">CNK Booths Rental Agreement</h2><p style="color:#666;font-size:14px;margin-top:0;">'+(b.name||'')+(b.date?(' - '+b.date):'')+'</p><div style="border:1px solid #eee;border-radius:8px;padding:14px;font-size:14px;line-height:1.5;">'+row('Reference',b.id)+row('Event date',b.date)+(b.venueName?row('Venue',b.venueName):'')+(b.location?row('Location',b.location):'')+row('Package',b.package)+row('Total',money(b.price))+row('Paid',money(b.deposit))+row('Balance due',money(b.balance))+'</div><p style="font-size:13px;color:#555;margin-top:14px;">By signing below you agree to the CNK Booths rental terms, including the cancellation and final-payment policy (final balance due no later than 14 days before your event).</p>'+(already?('<p style="color:#16a34a;font-weight:600;font-size:16px;">This agreement has already been signed'+(b.signedName?(' by '+b.signedName):'')+'. Thank you!</p>'):('<label style="display:block;font-size:13px;font-weight:600;margin:14px 0 4px;">Type your full legal name</label><input id="cnk-sign-name" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;font-size:15px;box-sizing:border-box;" placeholder="Full name"><label style="display:block;font-size:13px;font-weight:600;margin:14px 0 4px;">Draw your signature</label><canvas id="cnk-sign-pad" width="600" height="180" style="width:100%;max-width:600px;height:180px;border:1px dashed #A51C24;border-radius:8px;touch-action:none;background:#fff;"></canvas><div><button type="button" id="cnk-sign-clear" style="margin-top:6px;background:#eee;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;">Clear</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:14px 0;"><input type="checkbox" id="cnk-sign-media"> <span>I grant CNK Booths permission to use event photos for promotional purposes (optional).</span></label><button type="button" id="cnk-sign-submit" style="background:#A51C24;color:#fff;border:none;padding:12px 22px;border-radius:6px;cursor:pointer;font-weight:600;font-size:15px;">Sign and Submit</button><div id="cnk-sign-msg" style="margin-top:10px;font-size:14px;"></div>'));
       if(!already){ setupPad(); document.getElementById('cnk-sign-submit').addEventListener('click', function(){ submitSign(token); }); }
     }catch(e){ box.innerHTML='<h2>Agreement</h2><p>Something went wrong loading this agreement. Please try again later.</p>'; }
   }
@@ -3950,7 +3960,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
       var grp=(s.closest&&s.closest('.form-group'))||s.parentNode;
       try{ var lbl=grp.querySelector('label'); if(lbl) lbl.textContent='Printed Name'; s.placeholder='Type full name'; }catch(e){}
       var w=document.createElement('div'); w.className='form-group form-full'; w.id='cnk-pw-sign-wrap';
-      w.innerHTML='<label class="form-label">Signature (draw with finger or mouse)</label><canvas id="cnk-pw-sign-pad" width="600" height="160" style="width:100%;max-width:600px;height:160px;border:1px dashed #b8893a;border-radius:8px;touch-action:none;background:#fff;display:block;"></canvas><button type="button" id="cnk-pw-sign-clear" style="margin-top:6px;background:#eee;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;">Clear</button>';
+      w.innerHTML='<label class="form-label">Signature (draw with finger or mouse)</label><canvas id="cnk-pw-sign-pad" width="600" height="160" style="width:100%;max-width:600px;height:160px;border:1px dashed #A51C24;border-radius:8px;touch-action:none;background:#fff;display:block;"></canvas><button type="button" id="cnk-pw-sign-clear" style="margin-top:6px;background:#eee;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;">Clear</button>';
       if(grp.nextSibling) grp.parentNode.insertBefore(w, grp.nextSibling); else grp.parentNode.appendChild(w);
     }
     setup();
@@ -4215,7 +4225,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
   function todayStr(){ var t=new Date(); return ymd(t.getFullYear(), t.getMonth(), t.getDate()); }
   function loadData(cb){ boothCount=getBooth(); fetch('/api/list-bookings?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){ counts={}; blocked={}; (j.bookings||[]).forEach(function(b){ if(b&&b.id==='__BOOTH_SETTINGS__'){ if(b.boothCount){ boothCount=parseInt(b.boothCount,10)||boothCount; } return; } if(!b||!b.date) return; var s=String(b.status||'').toLowerCase(); if(s==='blocked'||(String(b.id||'').indexOf('__BLOCK__')===0&&['cancelled','removed'].indexOf(String(b.status||'').toLowerCase())===-1)){ blocked[b.date]=true; return; } if(s==='cancelled'||s==='complete'||s==='completed') return; counts[b.date]=(counts[b.date]||0)+1; }); if(cb) cb(); }).catch(function(){ if(cb) cb(); }); }
   function blockState(ds){ /*__cnkSundayBlocked*/ try{ if(String(ds)!=='2027-05-23'){ var _sp=String(ds).split('-'); if(new Date(Number(_sp[0]),Number(_sp[1])-1,Number(_sp[2])).getDay()===0) return 'booked'; } }catch(e){} var t=todayStr(); if(ds<FIRST||ds<t) return 'unavailable'; if(ds>=PAUSE) return 'unavailable'; if(blocked[ds]) return 'booked'; if((counts[ds]||0)>=boothCount) return 'booked'; return ''; }
-  function ensureWrap(){ var input=document.getElementById('cnk-date'); if(!input) return null; var w=document.getElementById('cnk-cal'); if(w) return w; input.style.display='none'; w=document.createElement('div'); w.id='cnk-cal'; w.style.cssText='margin-top:6px;background:#252522;border:1px solid rgba(196,152,58,0.25);border-radius:10px;padding:14px;max-width:380px;'; input.parentNode.insertBefore(w, input.nextSibling); return w; }
+  function ensureWrap(){ var input=document.getElementById('cnk-date'); if(!input) return null; var w=document.getElementById('cnk-cal'); if(w) return w; input.style.display='none'; w=document.createElement('div'); w.id='cnk-cal'; w.style.cssText='margin-top:6px;background:#FBF6EC;border:1px solid rgba(165,28,36,0.25);border-radius:10px;padding:14px;max-width:380px;'; input.parentNode.insertBefore(w, input.nextSibling); return w; }
   function pick(ds){ var input=document.getElementById('cnk-date'); if(input){ input.value=ds; try{ input.dispatchEvent(new Event('input',{bubbles:true})); input.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){} } render(); }
   function render(){
     var w=ensureWrap(); if(!w) return; var input=document.getElementById('cnk-date');
@@ -4223,9 +4233,9 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
     var selected=(input&&input.value)||'';
     w.innerHTML='';
     var head=document.createElement('div'); head.style.cssText='display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;';
-    var prev=document.createElement('button'); prev.type='button'; prev.textContent=String.fromCharCode(8249); prev.style.cssText='background:none;border:none;color:#C4983A;font-size:22px;cursor:pointer;padding:2px 12px;'; prev.onclick=function(){ viewM--; if(viewM<0){viewM=11;viewY--;} render(); };
-    var title=document.createElement('div'); title.textContent=MONTHS[viewM]+' '+viewY; title.style.cssText='color:#F5F0E8;font-family:Georgia,serif;font-size:16px;';
-    var next=document.createElement('button'); next.type='button'; next.textContent=String.fromCharCode(8250); next.style.cssText='background:none;border:none;color:#C4983A;font-size:22px;cursor:pointer;padding:2px 12px;'; next.onclick=function(){ viewM++; if(viewM>11){viewM=0;viewY++;} render(); };
+    var prev=document.createElement('button'); prev.type='button'; prev.textContent=String.fromCharCode(8249); prev.style.cssText='background:none;border:none;color:#A51C24;font-size:22px;cursor:pointer;padding:2px 12px;'; prev.onclick=function(){ viewM--; if(viewM<0){viewM=11;viewY--;} render(); };
+    var title=document.createElement('div'); title.textContent=MONTHS[viewM]+' '+viewY; title.style.cssText='color:#3B1414;font-family:Georgia,serif;font-size:16px;';
+    var next=document.createElement('button'); next.type='button'; next.textContent=String.fromCharCode(8250); next.style.cssText='background:none;border:none;color:#A51C24;font-size:22px;cursor:pointer;padding:2px 12px;'; next.onclick=function(){ viewM++; if(viewM>11){viewM=0;viewY++;} render(); };
     head.appendChild(prev); head.appendChild(title); head.appendChild(next); w.appendChild(head);
     var grid=document.createElement('div'); grid.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:4px;';
     DOW.forEach(function(d){ var c=document.createElement('div'); c.textContent=d; c.style.cssText='text-align:center;color:#8a8a86;font-size:11px;padding:4px 0;'; grid.appendChild(c); });
@@ -4234,14 +4244,14 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
     var base='text-align:center;padding:9px 0;border-radius:7px;font-size:13px;';
     for(var day=1;day<=days;day++){
       var ds=ymd(viewY,viewM,day); var st=blockState(ds); var c=document.createElement('div'); c.textContent=day;
-      if(ds===selected){ c.style.cssText=base+'background:#C4983A;color:#1A1A18;font-weight:700;cursor:pointer;'; (function(x){ c.onclick=function(){ pick(x); }; })(ds); }
+      if(ds===selected){ c.style.cssText=base+'background:#A51C24;color:#F3EAD8;font-weight:700;cursor:pointer;'; (function(x){ c.onclick=function(){ pick(x); }; })(ds); }
       else if(st){ c.style.cssText=base+'background:rgba(192,57,43,0.22);color:#e07a6c;border:1px solid rgba(192,57,43,0.5);cursor:not-allowed;text-decoration:line-through;'; c.title=(st==='booked'?'Booked':'Unavailable'); }
-      else { c.style.cssText=base+'background:#1A1A18;color:#F5F0E8;cursor:pointer;border:1px solid rgba(196,152,58,0.15);'; (function(x){ c.onclick=function(){ pick(x); }; })(ds); }
+      else { c.style.cssText=base+'background:#F3EAD8;color:#3B1414;cursor:pointer;border:1px solid rgba(165,28,36,0.15);'; (function(x){ c.onclick=function(){ pick(x); }; })(ds); }
       grid.appendChild(c);
     }
     w.appendChild(grid);
     var legend=document.createElement('div'); legend.style.cssText='display:flex;gap:16px;margin-top:12px;font-size:11px;color:#8a8a86;';
-    var l1=document.createElement('span'); var sw1=document.createElement('span'); sw1.style.cssText='display:inline-block;width:10px;height:10px;background:#1A1A18;border:1px solid rgba(196,152,58,0.4);border-radius:2px;margin-right:5px;'; l1.appendChild(sw1); l1.appendChild(document.createTextNode('Available'));
+    var l1=document.createElement('span'); var sw1=document.createElement('span'); sw1.style.cssText='display:inline-block;width:10px;height:10px;background:#F3EAD8;border:1px solid rgba(165,28,36,0.4);border-radius:2px;margin-right:5px;'; l1.appendChild(sw1); l1.appendChild(document.createTextNode('Available'));
     var l2=document.createElement('span'); var sw2=document.createElement('span'); sw2.style.cssText='display:inline-block;width:10px;height:10px;background:rgba(192,57,43,0.6);border-radius:2px;margin-right:5px;'; l2.appendChild(sw2); l2.appendChild(document.createTextNode('Booked / Unavailable'));
     legend.appendChild(l1); legend.appendChild(l2); w.appendChild(legend);
   }
@@ -4255,12 +4265,12 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
 (function(){
   if(window.__cnkAddrAuto) return; window.__cnkAddrAuto=true;
   var box=null, timer=null, suppress=false;
-  function ensureBox(){ if(box) return box; box=document.createElement('div'); box.id='cnk-addr-sugg'; box.style.cssText='position:fixed;z-index:100000;background:#1A1A18;border:1px solid rgba(196,152,58,0.4);border-radius:8px;max-height:240px;overflow:auto;display:none;box-shadow:0 12px 34px rgba(0,0,0,0.55);'; document.body.appendChild(box); return box; }
+  function ensureBox(){ if(box) return box; box=document.createElement('div'); box.id='cnk-addr-sugg'; box.style.cssText='position:fixed;z-index:100000;background:#F3EAD8;border:1px solid rgba(165,28,36,0.4);border-radius:8px;max-height:240px;overflow:auto;display:none;box-shadow:0 12px 34px rgba(0,0,0,0.55);'; document.body.appendChild(box); return box; }
   function place(){ var inp=document.getElementById('cnk-addr-street'); if(!inp||!box) return; var r=inp.getBoundingClientRect(); box.style.left=r.left+'px'; box.style.top=(r.bottom+4)+'px'; box.style.width=Math.max(220,r.width)+'px'; }
   function hide(){ if(box) box.style.display='none'; }
   function setF(id,v){ var e=document.getElementById(id); if(e && v!=null && v!==''){ e.value=v; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); } }
   function fill(s){ suppress=true; setF('cnk-addr-street', s.street||s.label); setF('cnk-addr-city', s.city); setF('cnk-addr-state', s.state); setF('cnk-addr-zip', s.zip); ['cnk-addr-street','cnk-addr-zip','cnk-addr-city'].forEach(function(id){ var e=document.getElementById(id); if(e) e.dispatchEvent(new Event('blur',{bubbles:true})); }); hide(); setTimeout(function(){ suppress=false; }, 700); }
-  function render(list){ ensureBox(); box.innerHTML=''; if(!list||!list.length){ hide(); return; } list.forEach(function(s){ var row=document.createElement('div'); row.textContent=s.label; row.style.cssText='padding:10px 12px;color:#F5F0E8;font-size:13px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.06);'; row.addEventListener('mouseenter',function(){ row.style.background='rgba(196,152,58,0.18)'; }); row.addEventListener('mouseleave',function(){ row.style.background='transparent'; }); row.addEventListener('mousedown',function(e){ e.preventDefault(); fill(s); }); box.appendChild(row); }); place(); box.style.display='block'; }
+  function render(list){ ensureBox(); box.innerHTML=''; if(!list||!list.length){ hide(); return; } list.forEach(function(s){ var row=document.createElement('div'); row.textContent=s.label; row.style.cssText='padding:10px 12px;color:#3B1414;font-size:13px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.06);'; row.addEventListener('mouseenter',function(){ row.style.background='rgba(165,28,36,0.18)'; }); row.addEventListener('mouseleave',function(){ row.style.background='transparent'; }); row.addEventListener('mousedown',function(e){ e.preventDefault(); fill(s); }); box.appendChild(row); }); place(); box.style.display='block'; }
   function query(text){ fetch('/api/distance?ac=1&text='+encodeURIComponent(text)).then(function(r){return r.json();}).then(function(j){ render((j&&j.suggestions)||[]); }).catch(function(){ hide(); }); }
   document.addEventListener('input', function(e){ var t=e.target; if(!t||t.id!=='cnk-addr-street') return; if(suppress) return; var v=(t.value||'').trim(); if(timer) clearTimeout(timer); if(v.length<3){ hide(); return; } timer=setTimeout(function(){ query(v); }, 320); }, true);
   document.addEventListener('click', function(e){ if(box && e.target!==document.getElementById('cnk-addr-street') && !box.contains(e.target)) hide(); }, true);
@@ -4455,7 +4465,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
       var btn=document.createElement('button');
       btn.className='sidebar-btn'; btn.id='cnk-removed-navbtn';
       btn.setAttribute('onclick',"showAdminView('removed')");
-      btn.innerHTML='<span class="icon">🗑</span> Removed';
+      btn.innerHTML='<span class="icon">♠</span> Removed';
       if(logout && logout.parentNode===firstSection){ firstSection.insertBefore(btn, logout); }
       else { firstSection.appendChild(btn); }
     }
@@ -4475,7 +4485,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
         var dep=(Number(b.deposit)||0).toFixed(2);
         var when=b.removedAt?new Date(b.removedAt).toLocaleDateString():'';
         return '<tr>'+
-          '<td style="font-family:\'Cormorant Garamond\',serif;font-size:15px;color:var(--gold)">'+b.id+'</td>'+
+          '<td style="font-family:\'Libre Caslon Text\',serif;font-size:15px;color:var(--gold)">'+b.id+'</td>'+
           '<td><div>'+(b.name||'')+'</div><div style="font-size:11px;margin-top:2px">'+(b.eventType||'')+'</div></td>'+
           '<td>'+fmt(b.date)+'</td>'+
           '<td>'+(pkgLabel[b.package]||b.package||'')+'</td>'+
@@ -4692,7 +4702,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
       var btn=document.createElement('button');
       btn.className='sidebar-btn'; btn.id='cnk-partner-navbtn';
       btn.setAttribute('onclick',"showAdminView('partnerships'); window.cnkLoadPartnerships && window.cnkLoadPartnerships();");
-      btn.innerHTML='<span class="icon">\uD83E\uDD1D</span> Partnerships';
+      btn.innerHTML='<span class="icon">♦</span> Partnerships';
       if(logout && logout.parentNode===firstSection){ firstSection.insertBefore(btn, logout); }
       else { firstSection.appendChild(btn); }
     }
@@ -4721,7 +4731,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
     wrap.innerHTML='<table><thead><tr><th>Venue</th><th>Signed By</th><th>Email</th><th>Phone</th><th>Date</th><th>Actions</th></tr></thead><tbody>'+
       list.map(function(p, i){
         return '<tr>'+
-          '<td style="font-family:\'Cormorant Garamond\',serif;font-size:15px;color:var(--gold)">'+esc(p.venueName||'')+'</td>'+
+          '<td style="font-family:\'Libre Caslon Text\',serif;font-size:15px;color:var(--gold)">'+esc(p.venueName||'')+'</td>'+
           '<td>'+esc(p.signerName||'')+'</td>'+
           '<td>'+esc(p.email||'')+'</td>'+
           '<td>'+esc(p.phone||'')+'</td>'+
@@ -4754,7 +4764,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
     ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
     ov.innerHTML='<div style="background:var(--charcoal-soft);border:1px solid var(--cream-dimmer);border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:30px;font-family:\'DM Sans\',sans-serif;">'+
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">'+
-      '<h2 style="font-family:\'Cormorant Garamond\',serif;font-size:26px;color:var(--cream);font-weight:600;">Partnership Agreement</h2>'+
+      '<h2 style="font-family:\'Libre Caslon Text\',serif;font-size:26px;color:var(--cream);font-weight:600;">Partnership Agreement</h2>'+
       '<button onclick="var m=document.getElementById(\'cnk-partner-modal\');if(m)m.remove();" style="background:none;border:none;color:var(--cream-dim);font-size:24px;cursor:pointer;line-height:1;">&times;</button></div>'+
       '<div style="font-size:13px;color:var(--gold);margin-bottom:18px;">25% venue / 75% CNK \u00b7 90-day then month-to-month \u00b7 exclusivity</div>'+
       '<table style="border-collapse:collapse;font-size:14px;width:100%;">'+rows+'</table>'+
@@ -4785,7 +4795,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
       var rows=[["Venue name",bk.venueName],["Venue location",bk.location],["Start time",pw.startTime],["End time",pw.endTime],["Setup notes",pw.setup],["Day-of contact",pw.dayContact],["Power",pw.power],["WiFi",pw.wifi],["Outdoor / indoor",pw.outdoor],["CC fee",fee]];
       var grid=rows.map(function(r){return "<div style=\"font-size:13.5px;line-height:1.5\"><span style=\"color:#9a7b4f;font-weight:600\">"+r[0]+":</span> "+esc(r[1])+"</div>";}).join("");
       var signHtml=signed?("<span style=\"color:#15803d;font-weight:600\">\u2713 Signed</span>"+(pw.agreedAt?(" <span style=\"opacity:.6\">("+esc(pw.agreedAt)+")</span>"):"")):"<span style=\"color:#b91c1c;font-weight:600\">Not signed</span>";
-      var html="<div id=\"cnk-contract-panel\" style=\"margin-top:14px;padding:14px 16px;border:1px solid #e8e2d6;border-radius:12px;background:#faf8f3\"><div style=\"font-family:Cormorant Garamond,serif;font-size:18px;font-weight:600;color:#9a7b4f;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center\"><span>Booking &amp; Contract Details</span><span style=\"font-size:13px\">"+signHtml+"</span></div><div style=\"display:grid;grid-template-columns:1fr 1fr;gap:7px 18px\">"+grid+"</div></div>";
+      var html="<div id=\"cnk-contract-panel\" style=\"margin-top:14px;padding:14px 16px;border:1px solid #e8e2d6;border-radius:12px;background:#faf8f3\"><div style=\"font-family:Libre Caslon Text,serif;font-size:18px;font-weight:600;color:#9a7b4f;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center\"><span>Booking &amp; Contract Details</span><span style=\"font-size:13px\">"+signHtml+"</span></div><div style=\"display:grid;grid-template-columns:1fr 1fr;gap:7px 18px\">"+grid+"</div></div>";
       var existing=document.getElementById("cnk-contract-panel"); if(existing){existing.remove();}
       var anchor=document.getElementById("mb-notes")||document.getElementById("mb-status")||document.getElementById("mb-total"); if(!anchor){return;}
       var host=anchor.closest("div")||anchor.parentNode; var holder=document.createElement("div"); holder.innerHTML=html; var node=holder.firstChild;
@@ -4877,8 +4887,8 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
       +'<label style="grid-column:1/3;">Overlay / template they want<input id="cs-overlay" type="text" style="width:100%;padding:7px 9px;border-radius:8px;"></label>'
       +'<label style="grid-column:1/3;">Venue address<input id="cs-address" type="text" style="width:100%;padding:7px 9px;border-radius:8px;"></label>'
       +'</div>'
-      +'<div style="margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(196,152,58,0.10);border:1px solid rgba(196,152,58,0.3);">'
-      +'<div style="font-weight:600;margin-bottom:8px;color:#C4983A;">Say these on the call — check when told:</div>'
+      +'<div style="margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(165,28,36,0.10);border:1px solid rgba(165,28,36,0.3);">'
+      +'<div style="font-weight:600;margin-bottom:8px;color:#A51C24;">Say these on the call — check when told:</div>'
       +'<label style="display:block;margin:6px 0;"><input type="checkbox" id="cs-wifi"> Ask about venue WiFi — if none, Starlink is <b>$35</b></label>'
       +'<label style="display:block;margin:6px 0;"><input type="checkbox" id="cs-overage"> Extra hours are <b>$150/hour</b> if the event runs past the booked end time</label>'
       +'<label style="display:block;margin:6px 0;"><input type="checkbox" id="cs-setup"> We arrive <b>45 minutes early</b> to set up</label>'
@@ -4897,10 +4907,10 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
     panel.querySelector('#cs-submit').addEventListener('click',function(){
       var msg=panel.querySelector('#cs-msg');
       var id=sel.value;
-      if(!id){ msg.style.color='#e05c70'; msg.textContent='Pick a booking first.'; return; }
+      if(!id){ msg.style.color='#B3261E'; msg.textContent='Pick a booking first.'; return; }
       var all=[]; try{ all=(typeof loadBookings==='function'?loadBookings():[]); }catch(e){}
       var rec=all.filter(function(b){return String(b.id)===id;})[0];
-      if(!rec){ msg.style.color='#e05c70'; msg.textContent='Could not find that booking. Refresh and retry.'; return; }
+      if(!rec){ msg.style.color='#B3261E'; msg.textContent='Could not find that booking. Refresh and retry.'; return; }
       var V=function(q){ var e=panel.querySelector(q); return e?String(e.value||'').trim():''; };
       var C=function(q){ var e=panel.querySelector(q); return !!(e&&e.checked); };
       var out=JSON.parse(JSON.stringify(rec));
@@ -4915,7 +4925,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
       fetch('/api/save-booking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(out)})
         .then(function(r){ return r.ok?r.json():Promise.reject(r.status); })
         .then(function(){ msg.style.color='#3fbf6f'; msg.textContent='Saved to '+(rec.name||rec.id)+'.'; })
-        .catch(function(err){ msg.style.color='#e05c70'; msg.textContent='Save failed ('+err+'). Try again.'; });
+        .catch(function(err){ msg.style.color='#B3261E'; msg.textContent='Save failed ('+err+'). Try again.'; });
     });
   }
   if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',mount); } else { setTimeout(mount,400); }
@@ -4932,9 +4942,9 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
   var notes=document.getElementById('cnk-notes'); if(!notes) return;
   var host=notes.closest('div')||notes.parentElement;
   var w=document.createElement('div'); w.id='cnk-ov-field'; w.style.cssText='margin-top:20px;';
-  w.innerHTML='<label style="display:block;font-size:12px;letter-spacing:1px;color:#c9a24a;text-transform:uppercase;margin-bottom:8px;">Photo Overlay Style</label><div style="display:flex;gap:10px;flex-wrap:wrap;"><button type="button" data-ov="names" class="cnk-ovb">Names <span style=opacity:.6>(included)</span></button><button type="button" data-ov="date" class="cnk-ovb">Event Date <span style=opacity:.6>(included)</span></button><button type="button" data-ov="custom" class="cnk-ovb">Custom <span style=opacity:.75>+$25</span></button></div><input id="cnk-ov-text" type="text" placeholder="Enter the names for your overlay" style="margin-top:10px;width:100%;padding:12px;background:rgba(255,255,255,.04);border:1px solid rgba(201,162,74,.3);border-radius:8px;color:#f5f0e8;font-size:15px;box-sizing:border-box;"><div id="cnk-ov-note" style="margin-top:8px;font-size:12px;color:#8a8474;">Block-letter overlay with your names — included free.</div>';
+  w.innerHTML='<label style="display:block;font-size:12px;letter-spacing:1px;color:#A51C24;text-transform:uppercase;margin-bottom:8px;">Photo Overlay Style</label><div style="display:flex;gap:10px;flex-wrap:wrap;"><button type="button" data-ov="names" class="cnk-ovb">Names <span style=opacity:.6>(included)</span></button><button type="button" data-ov="date" class="cnk-ovb">Event Date <span style=opacity:.6>(included)</span></button><button type="button" data-ov="custom" class="cnk-ovb">Custom <span style=opacity:.75>+$25</span></button></div><input id="cnk-ov-text" type="text" placeholder="Enter the names for your overlay" style="margin-top:10px;width:100%;padding:12px;background:rgba(255,255,255,.04);border:1px solid rgba(201,162,74,.3);border-radius:8px;color:#3B1414;font-size:15px;box-sizing:border-box;"><div id="cnk-ov-note" style="margin-top:8px;font-size:12px;color:#8a8474;">Block-letter overlay with your names — included free.</div>';
   host.parentNode.insertBefore(w, host.nextSibling);
-  var st=document.createElement('style'); st.textContent='.cnk-ovb{flex:1;min-width:110px;padding:12px;background:rgba(255,255,255,.03);border:1px solid rgba(201,162,74,.25);border-radius:8px;color:#e9e4d8;font-size:14px;cursor:pointer}.cnk-ovb:hover{border-color:#c9a24a}.cnk-ovb.sel{background:rgba(201,162,74,.15);border-color:#c9a24a;color:#f5f0e8;font-weight:600}'; document.head.appendChild(st);
+  var st=document.createElement('style'); st.textContent='.cnk-ovb{flex:1;min-width:110px;padding:12px;background:rgba(255,255,255,.03);border:1px solid rgba(201,162,74,.25);border-radius:8px;color:#e9e4d8;font-size:14px;cursor:pointer}.cnk-ovb:hover{border-color:#A51C24}.cnk-ovb.sel{background:rgba(201,162,74,.15);border-color:#A51C24;color:#3B1414;font-weight:600}'; document.head.appendChild(st);
   function pick(t){ window.cnkOverlayType=t; window.cnkOverlayCustom=(t==='custom'); w.querySelectorAll('.cnk-ovb').forEach(function(b){b.classList.toggle('sel',b.getAttribute('data-ov')===t)}); var tx=document.getElementById('cnk-ov-text'),nt=document.getElementById('cnk-ov-note'); if(t==='custom'){tx.style.display='none';nt.textContent='Custom overlay: our team will reach out to design your artwork. (+$25)';} else {tx.style.display='';if(t==='names'){tx.placeholder='Enter the names (e.g. Jane & John)';nt.textContent='Block-letter overlay with your names — included free.';}if(t==='date'){tx.placeholder='Enter the date (e.g. 06.14.2026)';nt.textContent='Block-letter overlay with your event date — included free.';var d=document.getElementById('cnk-date');if(d&&d.value&&!tx.value){tx.value=d.value;window.cnkOverlayText=d.value;}}} recompute(); }
   w.querySelectorAll('.cnk-ovb').forEach(function(b){b.addEventListener('click',function(){pick(b.getAttribute('data-ov'))})});
   document.getElementById('cnk-ov-text').addEventListener('input',function(e){window.cnkOverlayText=e.target.value});
@@ -4952,9 +4962,9 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
   if(document.getElementById('cnk-tent-field')) return;
   var ov=document.getElementById('cnk-ov-field'); if(!ov) return;
   var w=document.createElement('div'); w.id='cnk-tent-field'; w.style.cssText='margin-top:20px;';
-  w.innerHTML='<label style="display:block;font-size:12px;letter-spacing:1px;color:#c9a24a;text-transform:uppercase;margin-bottom:8px;">Is your setup location shaded?</label><div style="display:flex;gap:10px;flex-wrap:wrap;"><button type="button" data-sh="yes" class="cnk-shb">Yes, it\u2019s shaded</button><button type="button" data-sh="no" class="cnk-shb">No / not sure</button></div><div id="cnk-tent-opt" style="display:none;margin-top:12px;padding:14px;background:rgba(201,162,74,.08);border:1px solid rgba(201,162,74,.25);border-radius:8px;"><label style="display:flex;align-items:center;gap:10px;cursor:pointer;color:#f5f0e8;font-size:15px;"><input type="checkbox" id="cnk-tent-check" style="width:18px;height:18px;accent-color:#c9a24a;"> Add a tent for shade <strong style="color:#c9a24a">+$15</strong></label><div style="margin-top:6px;font-size:12px;color:#8a8474;">Recommended for outdoor daytime events — keeps guests and the booth cool.</div></div>';
+  w.innerHTML='<label style="display:block;font-size:12px;letter-spacing:1px;color:#A51C24;text-transform:uppercase;margin-bottom:8px;">Is your setup location shaded?</label><div style="display:flex;gap:10px;flex-wrap:wrap;"><button type="button" data-sh="yes" class="cnk-shb">Yes, it\u2019s shaded</button><button type="button" data-sh="no" class="cnk-shb">No / not sure</button></div><div id="cnk-tent-opt" style="display:none;margin-top:12px;padding:14px;background:rgba(201,162,74,.08);border:1px solid rgba(201,162,74,.25);border-radius:8px;"><label style="display:flex;align-items:center;gap:10px;cursor:pointer;color:#3B1414;font-size:15px;"><input type="checkbox" id="cnk-tent-check" style="width:18px;height:18px;accent-color:#A51C24;"> Add a tent for shade <strong style="color:#A51C24">+$15</strong></label><div style="margin-top:6px;font-size:12px;color:#8a8474;">Recommended for outdoor daytime events — keeps guests and the booth cool.</div></div>';
   ov.parentNode.insertBefore(w, ov.nextSibling);
-  var st=document.createElement('style'); st.textContent='.cnk-shb{flex:1;min-width:120px;padding:12px;background:rgba(255,255,255,.03);border:1px solid rgba(201,162,74,.25);border-radius:8px;color:#e9e4d8;font-size:14px;cursor:pointer}.cnk-shb:hover{border-color:#c9a24a}.cnk-shb.sel{background:rgba(201,162,74,.15);border-color:#c9a24a;color:#f5f0e8;font-weight:600}'; document.head.appendChild(st);
+  var st=document.createElement('style'); st.textContent='.cnk-shb{flex:1;min-width:120px;padding:12px;background:rgba(255,255,255,.03);border:1px solid rgba(201,162,74,.25);border-radius:8px;color:#e9e4d8;font-size:14px;cursor:pointer}.cnk-shb:hover{border-color:#A51C24}.cnk-shb.sel{background:rgba(201,162,74,.15);border-color:#A51C24;color:#3B1414;font-weight:600}'; document.head.appendChild(st);
   function pickShade(v){ window.cnkShaded=v; w.querySelectorAll('.cnk-shb').forEach(function(b){b.classList.toggle('sel',b.getAttribute('data-sh')===v)}); var opt=document.getElementById('cnk-tent-opt'); if(v==='no'){ opt.style.display='block'; } else { opt.style.display='none'; var c=document.getElementById('cnk-tent-check'); if(c)c.checked=false; window.cnkTentAdd=false; } recompute(); }
   w.querySelectorAll('.cnk-shb').forEach(function(b){b.addEventListener('click',function(){pickShade(b.getAttribute('data-sh'))})});
   document.getElementById('cnk-tent-check').addEventListener('change',function(e){window.cnkTentAdd=e.target.checked;recompute()});
@@ -5315,17 +5325,17 @@ window.cnkPromoLoad();
 
 
 <style>
-#cnk-promo-admin,#cnk-pricing-admin{background:#252522 !important;border:1px solid #3a3a36 !important;color:#F5F0E8 !important;}
-#cnk-promo-admin .section-label,#cnk-pricing-admin .section-label{color:#C4983A !important;}
-#cnk-promo-admin table th,#cnk-promo-admin td,#cnk-promo-admin label,#cnk-pricing-admin label,#cnk-promo-admin div,#cnk-pricing-admin div{color:#F5F0E8;}
-#cnk-promo-admin input,#cnk-promo-admin select,#cnk-pricing-admin input{background:#1A1A18 !important;border:1px solid #3a3a36 !important;color:#F5F0E8 !important;}
-#cnk-promo-admin input::placeholder,#cnk-pricing-admin input::placeholder{color:#8a8a82;}
-#cnk-promo-admin table tr,#cnk-promo-admin th,#cnk-promo-admin td{border-color:#3a3a36 !important;}
+#cnk-promo-admin,#cnk-pricing-admin{background:#FBF6EC !important;border:1px solid #D8C4A4 !important;color:#3B1414 !important;}
+#cnk-promo-admin .section-label,#cnk-pricing-admin .section-label{color:#A51C24 !important;}
+#cnk-promo-admin table th,#cnk-promo-admin td,#cnk-promo-admin label,#cnk-pricing-admin label,#cnk-promo-admin div,#cnk-pricing-admin div{color:#3B1414;}
+#cnk-promo-admin input,#cnk-promo-admin select,#cnk-pricing-admin input{background:#F3EAD8 !important;border:1px solid #D8C4A4 !important;color:#3B1414 !important;}
+#cnk-promo-admin input::placeholder,#cnk-pricing-admin input::placeholder{color:#6B3A34;}
+#cnk-promo-admin table tr,#cnk-promo-admin th,#cnk-promo-admin td{border-color:#D8C4A4 !important;}
 #cnk-promo-admin table th{color:#9a9a90 !important;}
-#cnk-pa-create,#cnk-pr-save{background:#C4983A !important;color:#1A1A18 !important;font-weight:600;}
-#cnk-promo-admin button[data-act="toggle"]{background:#2E2E2B !important;color:#F5F0E8 !important;border:1px solid #4a4a44 !important;}
-#cnk-promo-admin button[data-act="del"]{background:transparent !important;color:#d98a95 !important;border:1px solid #8B1A2C !important;}
-#cnk-pa-msg,#cnk-pr-msg{color:#F5F0E8;}
+#cnk-pa-create,#cnk-pr-save{background:#A51C24 !important;color:#F3EAD8 !important;font-weight:600;}
+#cnk-promo-admin button[data-act="toggle"]{background:#EFE3CC !important;color:#3B1414 !important;border:1px solid #4a4a44 !important;}
+#cnk-promo-admin button[data-act="del"]{background:transparent !important;color:#d98a95 !important;border:1px solid #7C1218 !important;}
+#cnk-pa-msg,#cnk-pr-msg{color:#3B1414;}
 </style>
 <script>
 (function(){
@@ -5340,7 +5350,7 @@ var mo=new MutationObserver(function(){hideRecent();});try{mo.observe(document.d
 </script>
 
 
-<style>tr.cnk-row-clickable{cursor:pointer;}tr.cnk-row-clickable:hover{background:rgba(196,152,58,0.10) !important;}</style>
+<style>tr.cnk-row-clickable{cursor:pointer;}tr.cnk-row-clickable:hover{background:rgba(165,28,36,0.10) !important;}</style>
 <script>
 (function(){
 if(window.__cnkRowClick)return;window.__cnkRowClick=true;
@@ -5389,7 +5399,7 @@ window.fetch=function(u,o){
 </script>
 
 
-<style>#cnk-pw-err{display:none;margin:10px 0;padding:10px 12px;border:1px solid #8B1A2C;background:rgba(139,26,44,0.08);border-radius:8px;color:#8B1A2C;font-size:14px;}</style>
+<style>#cnk-pw-err{display:none;margin:10px 0;padding:10px 12px;border:1px solid #7C1218;background:rgba(139,26,44,0.08);border-radius:8px;color:#7C1218;font-size:14px;}</style>
 <script>
 (function(){
 if(window.__cnkContractFirst)return;window.__cnkContractFirst=true;
@@ -5464,10 +5474,10 @@ try{['click','change','input'].forEach(function(ev){document.addEventListener(ev
 @media (max-width: 640px){
  .cnk-mstack thead{display:none;}
  .cnk-mstack,.cnk-mstack tbody,.cnk-mstack tr,.cnk-mstack td{display:block;width:100%;}
- .cnk-mstack tr{border:1px solid #3a3a36;border-radius:12px;margin:0 0 12px;padding:10px 12px;background:#252522;box-sizing:border-box;}
+ .cnk-mstack tr{border:1px solid #D8C4A4;border-radius:12px;margin:0 0 12px;padding:10px 12px;background:#FBF6EC;box-sizing:border-box;}
  .cnk-mstack td{border:none !important;padding:7px 0 !important;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right;white-space:normal !important;}
  .cnk-mstack td::before{content:attr(data-label);font-weight:600;color:#9a9a90;text-align:left;flex:0 0 40%;}
- .cnk-mstack td:last-child{justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-top:10px !important;border-top:1px solid #3a3a36 !important;margin-top:4px;}
+ .cnk-mstack td:last-child{justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-top:10px !important;border-top:1px solid #D8C4A4 !important;margin-top:4px;}
  .cnk-mstack td:last-child::before{content:'';flex:0 0 0;}
  .table-wrapper{overflow-x:auto;-webkit-overflow-scrolling:touch;}
  .modal-overlay{padding:0 !important;align-items:flex-end !important;}
@@ -5566,8 +5576,8 @@ window.fetch=function(u,o){
 </script>
 
 
-<style>#cnk-dep-notice{margin:12px 0;padding:11px 13px;border:1px solid #C4983A;background:rgba(196,152,58,0.10);border-radius:8px;color:#1A1A18;font-size:13.5px;line-height:1.45;}
-#cnk-dep-notice strong{color:#8B1A2C;}</style>
+<style>#cnk-dep-notice{margin:12px 0;padding:11px 13px;border:1px solid #A51C24;background:rgba(165,28,36,0.10);border-radius:8px;color:#F3EAD8;font-size:13.5px;line-height:1.45;}
+#cnk-dep-notice strong{color:#7C1218;}</style>
 <script>
 (function(){
 if(window.__cnkDepositNotice)return;window.__cnkDepositNotice=true;
@@ -5622,25 +5632,25 @@ function render(){
  stats().then(function(st){
   var rows=TPL.map(function(t){
    var v=st[t.flag];
-   var cnt=(v==null)?'<span style="color:#8a8a82">—</span>':('<strong style="color:#C4983A">'+v+'</strong>');
-   return '<tr style="border-top:1px solid #3a3a36">'
-    +'<td style="padding:10px 8px;color:#F5F0E8"><strong>'+esc(t.n)+'</strong><div style="color:#9a9a92;font-size:12px;margin-top:2px">'+esc(t.trig)+'</div></td>'
-    +'<td style="padding:10px 8px;color:#F5F0E8;font-size:13px">'+esc(t.who)+'</td>'
-    +'<td style="padding:10px 8px;color:#c9c9c0;font-size:12px;font-family:monospace">'+esc(t.sub)+'</td>'
+   var cnt=(v==null)?'<span style="color:#6B3A34">—</span>':('<strong style="color:#A51C24">'+v+'</strong>');
+   return '<tr style="border-top:1px solid #D8C4A4">'
+    +'<td style="padding:10px 8px;color:#3B1414"><strong>'+esc(t.n)+'</strong><div style="color:#6B3A34;font-size:12px;margin-top:2px">'+esc(t.trig)+'</div></td>'
+    +'<td style="padding:10px 8px;color:#3B1414;font-size:13px">'+esc(t.who)+'</td>'
+    +'<td style="padding:10px 8px;color:#5a2a26;font-size:12px;font-family:monospace">'+esc(t.sub)+'</td>'
     +'<td style="padding:10px 8px;text-align:center;font-size:15px">'+cnt+'</td>'
     +'</tr>';
   }).join('');
-  host.innerHTML='<div style="background:#252522;border:1px solid #3a3a36;border-radius:12px;padding:18px;margin-top:18px">'
+  host.innerHTML='<div style="background:#FBF6EC;border:1px solid #D8C4A4;border-radius:12px;padding:18px;margin-top:18px">'
    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">'
-   +'<h3 style="margin:0;color:#F5F0E8;font-size:18px">Emails</h3>'
-   +'<button id="cnk-em-refresh" style="background:#C4983A;color:#1A1A18;border:0;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer">Refresh</button>'
+   +'<h3 style="margin:0;color:#3B1414;font-size:18px">Emails</h3>'
+   +'<button id="cnk-em-refresh" style="background:#A51C24;color:#F3EAD8;border:0;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer">Refresh</button>'
    +'</div>'
-   +'<div style="color:#9a9a92;font-size:13px;margin-bottom:12px">Every email the booking system can send. The count is how many times it applies right now based on your bookings.</div>'
+   +'<div style="color:#6B3A34;font-size:13px;margin-bottom:12px">Every email the booking system can send. The count is how many times it applies right now based on your bookings.</div>'
    +'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
-   +'<thead><tr style="text-align:left;color:#9a9a92;font-size:12px;text-transform:uppercase">'
+   +'<thead><tr style="text-align:left;color:#6B3A34;font-size:12px;text-transform:uppercase">'
    +'<th style="padding:6px 8px">Email / when it fires</th><th style="padding:6px 8px">Goes to</th><th style="padding:6px 8px">Subject</th><th style="padding:6px 8px;text-align:center">Count</th>'
    +'</tr></thead><tbody>'+rows+'</tbody></table></div>'
-   +'<div style="color:#8a8a82;font-size:12px;margin-top:10px">A dash means there is no per-booking record to count (it is event-driven).</div>'
+   +'<div style="color:#6B3A34;font-size:12px;margin-top:10px">A dash means there is no per-booking record to count (it is event-driven).</div>'
    +'</div>';
   var rb=document.getElementById('cnk-em-refresh'); if(rb)rb.onclick=render;
  });
@@ -5741,28 +5751,28 @@ function render(){
   var rows=list.map(function(b){
    var st=state(b);
    var badge = st==='signed' ? '<span style="color:#4caf50;font-weight:600">Signed</span>'
-     : st==='sent' ? '<span style="color:#C4983A;font-weight:600">Sent, not signed</span>'
-     : '<span style="color:#8B1A2C;font-weight:600">Not sent</span>';
+     : st==='sent' ? '<span style="color:#A51C24;font-weight:600">Sent, not signed</span>'
+     : '<span style="color:#7C1218;font-weight:600">Not sent</span>';
    var btn = st==='signed' ? ''
-     : '<button onclick="cnkSendAgreement(\''+b.id+'\',this)" style="background:#C4983A;color:#1A1A18;border:0;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer">'+(st==='sent'?'Resend':'Send agreement')+'</button>';
+     : '<button onclick="cnkSendAgreement(\''+b.id+'\',this)" style="background:#A51C24;color:#F3EAD8;border:0;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer">'+(st==='sent'?'Resend':'Send agreement')+'</button>';
    var nm = (b.first||'')+' '+(b.last||'');
    if(!nm.trim()) nm = b.name || b.id;
-   return '<tr style="border-top:1px solid #3a3a36">'
-    +'<td style="padding:9px 8px;color:#F5F0E8">'+esc(nm)+'</td>'
-    +'<td style="padding:9px 8px;color:#c9c9c0;font-size:13px">'+esc(b.date||'')+'</td>'
+   return '<tr style="border-top:1px solid #D8C4A4">'
+    +'<td style="padding:9px 8px;color:#3B1414">'+esc(nm)+'</td>'
+    +'<td style="padding:9px 8px;color:#5a2a26;font-size:13px">'+esc(b.date||'')+'</td>'
     +'<td style="padding:9px 8px;font-size:13px">'+badge+'</td>'
     +'<td style="padding:9px 8px;text-align:right">'+btn+'</td>'
     +'</tr>';
   }).join('');
-  host.innerHTML='<div style="background:#252522;border:1px solid #3a3a36;border-radius:12px;padding:18px;margin-top:18px">'
+  host.innerHTML='<div style="background:#FBF6EC;border:1px solid #D8C4A4;border-radius:12px;padding:18px;margin-top:18px">'
    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">'
-   +'<h3 style="margin:0;color:#F5F0E8;font-size:18px">Rental Agreements</h3>'
-   +'<div><button id="cnk-ag-all" style="background:#8B1A2C;color:#F5F0E8;border:0;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer;margin-right:8px">Send to all not sent ('+notSent+')</button>'
-   +'<button id="cnk-ag-refresh" style="background:#2E2E2B;color:#F5F0E8;border:1px solid #3a3a36;border-radius:8px;padding:6px 12px;cursor:pointer">Refresh</button></div>'
+   +'<h3 style="margin:0;color:#3B1414;font-size:18px">Rental Agreements</h3>'
+   +'<div><button id="cnk-ag-all" style="background:#7C1218;color:#3B1414;border:0;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer;margin-right:8px">Send to all not sent ('+notSent+')</button>'
+   +'<button id="cnk-ag-refresh" style="background:#EFE3CC;color:#3B1414;border:1px solid #D8C4A4;border-radius:8px;padding:6px 12px;cursor:pointer">Refresh</button></div>'
    +'</div>'
-   +'<div style="color:#9a9a92;font-size:13px;margin-bottom:12px">Upcoming bookings. <strong style="color:#F5F0E8">'+unsigned+'</strong> still have no signed agreement.</div>'
+   +'<div style="color:#6B3A34;font-size:13px;margin-bottom:12px">Upcoming bookings. <strong style="color:#3B1414">'+unsigned+'</strong> still have no signed agreement.</div>'
    +'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
-   +'<thead><tr style="text-align:left;color:#9a9a92;font-size:12px;text-transform:uppercase">'
+   +'<thead><tr style="text-align:left;color:#6B3A34;font-size:12px;text-transform:uppercase">'
    +'<th style="padding:6px 8px">Customer</th><th style="padding:6px 8px">Event</th><th style="padding:6px 8px">Agreement</th><th style="padding:6px 8px"></th>'
    +'</tr></thead><tbody>'+rows+'</tbody></table></div></div>';
   var r=document.getElementById('cnk-ag-refresh'); if(r)r.onclick=render;
@@ -5962,28 +5972,28 @@ function render(){
    var cardCell = hasCard /*__cnkDiagCell*/
      ? '<span style="color:#4caf50;font-weight:600">'+esc(b.cardBrand||'Card')+' \u2022\u2022\u2022\u2022 '+esc(b.cardLast4||'')+'</span>'
      : (b.cardSaveError
-        ? '<span style="color:#8B1A2C;font-weight:600">Card save FAILED</span><div style="color:#c98a94;font-size:11px;margin-top:2px;max-width:280px">'+esc(b.cardSaveError)+'</div>'
-        : '<span style="color:#9a9a92">No card on file</span>');
+        ? '<span style="color:#7C1218;font-weight:600">Card save FAILED</span><div style="color:#c98a94;font-size:11px;margin-top:2px;max-width:280px">'+esc(b.cardSaveError)+'</div>'
+        : '<span style="color:#6B3A34">No card on file</span>');
    var btn = hasCard
-     ? '<button onclick="cnkChargeBalance(\''+b.id+'\',this)" style="background:#8B1A2C;color:#F5F0E8;border:0;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer">Charge '+money(b.balance)+'</button>'
-     : '<span style="color:#8a8a82;font-size:12px">Collect manually</span>';
-   return '<tr style="border-top:1px solid #3a3a36">'
-    +'<td style="padding:9px 8px;color:#F5F0E8">'+esc(nm)+'</td>'
-    +'<td style="padding:9px 8px;color:#c9c9c0;font-size:13px">'+esc(b.date||'')+'</td>'
-    +'<td style="padding:9px 8px;color:#C4983A;font-weight:600">'+money(b.balance)+'</td>'
+     ? '<button onclick="cnkChargeBalance(\''+b.id+'\',this)" style="background:#7C1218;color:#3B1414;border:0;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer">Charge '+money(b.balance)+'</button>'
+     : '<span style="color:#6B3A34;font-size:12px">Collect manually</span>';
+   return '<tr style="border-top:1px solid #D8C4A4">'
+    +'<td style="padding:9px 8px;color:#3B1414">'+esc(nm)+'</td>'
+    +'<td style="padding:9px 8px;color:#5a2a26;font-size:13px">'+esc(b.date||'')+'</td>'
+    +'<td style="padding:9px 8px;color:#A51C24;font-weight:600">'+money(b.balance)+'</td>'
     +'<td style="padding:9px 8px;font-size:13px">'+cardCell+'</td>'
     +'<td style="padding:9px 8px;text-align:right">'+btn+'</td></tr>';
   }).join('');
-  host.innerHTML='<div style="background:#252522;border:1px solid #3a3a36;border-radius:12px;padding:18px;margin-top:18px">'
+  host.innerHTML='<div style="background:#FBF6EC;border:1px solid #D8C4A4;border-radius:12px;padding:18px;margin-top:18px">'
    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">'
-   +'<h3 style="margin:0;color:#F5F0E8;font-size:18px">Balances Due</h3>'
-   +'<button id="cnk-bal-refresh" style="background:#2E2E2B;color:#F5F0E8;border:1px solid #3a3a36;border-radius:8px;padding:6px 12px;cursor:pointer">Refresh</button></div>'
-   +'<div style="color:#9a9a92;font-size:13px;margin-bottom:12px"><strong style="color:#F5F0E8">'+money(owed)+'</strong> owed across '+list.length+' booking(s). '+withCard+' have a card on file.</div>'
+   +'<h3 style="margin:0;color:#3B1414;font-size:18px">Balances Due</h3>'
+   +'<button id="cnk-bal-refresh" style="background:#EFE3CC;color:#3B1414;border:1px solid #D8C4A4;border-radius:8px;padding:6px 12px;cursor:pointer">Refresh</button></div>'
+   +'<div style="color:#6B3A34;font-size:13px;margin-bottom:12px"><strong style="color:#3B1414">'+money(owed)+'</strong> owed across '+list.length+' booking(s). '+withCard+' have a card on file.</div>'
    +'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
-   +'<thead><tr style="text-align:left;color:#9a9a92;font-size:12px;text-transform:uppercase">'
+   +'<thead><tr style="text-align:left;color:#6B3A34;font-size:12px;text-transform:uppercase">'
    +'<th style="padding:6px 8px">Customer</th><th style="padding:6px 8px">Event</th><th style="padding:6px 8px">Balance</th><th style="padding:6px 8px">Card</th><th style="padding:6px 8px"></th>'
    +'</tr></thead><tbody>'+rows+'</tbody></table></div>'
-   +'<div style="color:#8a8a82;font-size:12px;margin-top:10px">Only bookings made after card-on-file was turned on will have a saved card.</div></div>';
+   +'<div style="color:#6B3A34;font-size:12px;margin-top:10px">Only bookings made after card-on-file was turned on will have a saved card.</div></div>';
   var r=document.getElementById('cnk-bal-refresh'); if(r)r.onclick=render;
  });
 }
@@ -6087,33 +6097,33 @@ function prender(){
   var byCode={};
   used.forEach(function(b){ var k=String(b.promoCode).toUpperCase(); byCode[k]=byCode[k]||{n:0,amt:0}; byCode[k].n++; byCode[k].amt+=Number(b.promoDiscount||0); });
   var chips=Object.keys(byCode).map(function(k){
-    return '<span style="display:inline-block;background:#2E2E2B;border:1px solid #C4983A;border-radius:20px;padding:4px 12px;margin:0 6px 6px 0;font-size:13px;color:#C4983A;font-weight:600">'
+    return '<span style="display:inline-block;background:#EFE3CC;border:1px solid #A51C24;border-radius:20px;padding:4px 12px;margin:0 6px 6px 0;font-size:13px;color:#A51C24;font-weight:600">'
       +pesc(k)+' &middot; '+byCode[k].n+' use'+(byCode[k].n===1?'':'s')+' &middot; '+pmoney(byCode[k].amt)+' off</span>';
-  }).join('') || '<span style="color:#8a8a82;font-size:13px">No promo codes used yet.</span>';
+  }).join('') || '<span style="color:#6B3A34;font-size:13px">No promo codes used yet.</span>';
   var rows=used.map(function(b){
     var cx=String(b.status||'').toLowerCase()==='cancelled';
-    return '<tr style="border-top:1px solid #3a3a36;'+(cx?'opacity:.5':'')+'">'
-     +'<td style="padding:9px 8px;color:#F5F0E8">'+pesc(pname(b))+(cx?' <span style="color:#8B1A2C;font-size:11px">(cancelled)</span>':'')+'</td>'
-     +'<td style="padding:9px 8px;color:#9a9a92;font-size:13px">'+pesc(pbooked(b))+'</td>'
-     +'<td style="padding:9px 8px;color:#c9c9c0;font-size:13px">'+pesc(b.date||'')+'</td>'
-     +'<td style="padding:9px 8px"><span style="color:#C4983A;font-weight:700">'+pesc(String(b.promoCode).toUpperCase())+'</span></td>'
+    return '<tr style="border-top:1px solid #D8C4A4;'+(cx?'opacity:.5':'')+'">'
+     +'<td style="padding:9px 8px;color:#3B1414">'+pesc(pname(b))+(cx?' <span style="color:#7C1218;font-size:11px">(cancelled)</span>':'')+'</td>'
+     +'<td style="padding:9px 8px;color:#6B3A34;font-size:13px">'+pesc(pbooked(b))+'</td>'
+     +'<td style="padding:9px 8px;color:#5a2a26;font-size:13px">'+pesc(b.date||'')+'</td>'
+     +'<td style="padding:9px 8px"><span style="color:#A51C24;font-weight:700">'+pesc(String(b.promoCode).toUpperCase())+'</span></td>'
      +'<td style="padding:9px 8px;color:#4caf50;font-weight:600">-'+pmoney(b.promoDiscount)+'</td>'
-     +'<td style="padding:9px 8px;color:#F5F0E8">'+pmoney(b.price||b.total)+'</td></tr>';
+     +'<td style="padding:9px 8px;color:#3B1414">'+pmoney(b.price||b.total)+'</td></tr>';
   }).join('');
-  host.innerHTML='<div style="background:#252522;border:1px solid #3a3a36;border-radius:12px;padding:18px;margin-top:18px">'
+  host.innerHTML='<div style="background:#FBF6EC;border:1px solid #D8C4A4;border-radius:12px;padding:18px;margin-top:18px">'
    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
-   +'<h3 style="margin:0;color:#F5F0E8;font-size:18px">Promo Usage</h3>'
-   +'<button id="cnk-pp-refresh" style="background:#2E2E2B;color:#F5F0E8;border:1px solid #3a3a36;border-radius:8px;padding:6px 12px;cursor:pointer">Refresh</button></div>'
-   +'<div style="color:#9a9a92;font-size:13px;margin-bottom:10px"><strong style="color:#F5F0E8">'+used.length+'</strong> booking(s) used a code &middot; <strong style="color:#C4983A">'+pmoney(totalOff)+'</strong> discounted in total.</div>'
+   +'<h3 style="margin:0;color:#3B1414;font-size:18px">Promo Usage</h3>'
+   +'<button id="cnk-pp-refresh" style="background:#EFE3CC;color:#3B1414;border:1px solid #D8C4A4;border-radius:8px;padding:6px 12px;cursor:pointer">Refresh</button></div>'
+   +'<div style="color:#6B3A34;font-size:13px;margin-bottom:10px"><strong style="color:#3B1414">'+used.length+'</strong> booking(s) used a code &middot; <strong style="color:#A51C24">'+pmoney(totalOff)+'</strong> discounted in total.</div>'
    +'<div style="margin-bottom:12px">'+chips+'</div>'
    +(used.length? ('<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
-   +'<thead><tr style="text-align:left;color:#9a9a92;font-size:12px;text-transform:uppercase">'
+   +'<thead><tr style="text-align:left;color:#6B3A34;font-size:12px;text-transform:uppercase">'
    +'<th style="padding:6px 8px">Customer</th><th style="padding:6px 8px">Booked</th><th style="padding:6px 8px">Event</th>'
    +'<th style="padding:6px 8px">Code</th><th style="padding:6px 8px">Discount</th><th style="padding:6px 8px">Total</th>'
    +'</tr></thead><tbody>'+rows+'</tbody></table></div>') : '')
    +'</div>';
   var rb=document.getElementById('cnk-pp-refresh'); if(rb)rb.onclick=prender;
- }).catch(function(){ host.innerHTML='<div style="color:#8B1A2C;padding:14px">Could not load promo usage.</div>'; });
+ }).catch(function(){ host.innerHTML='<div style="color:#7C1218;padding:14px">Could not load promo usage.</div>'; });
 }
 function pmount(){
  var view=document.querySelector('.admin-view'); if(!view){setTimeout(pmount,600);return;}
@@ -6140,18 +6150,18 @@ function TODAY(){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Denve
 function DOUT(d){if(!d)return 999;var a=new Date(TODAY()+"T00:00:00"),b=new Date(String(d)+"T00:00:00");return Math.round((b-a)/86400000);}
 function DONE(b){return !!(b.confirmCall&&b.confirmCall.confirmedAt);}
 function V(id){var e=document.getElementById(id);return e?String(e.value||"").trim():"";}
-function FLD(id,l,v,t,ph){return "<div style=\"margin-bottom:9px\"><label style=\"display:block;color:#9a9a92;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px\">"+E(l)+"</label><input id=\""+id+"\" type=\""+(t||"text")+"\" value=\""+E(v)+"\" placeholder=\""+E(ph||"")+"\" style=\"width:100%;box-sizing:border-box;background:#1a1a18;border:1px solid #3a3a36;border-radius:8px;padding:9px 10px;color:#F5F0E8;font-size:14px\"></div>";}
-function SEL(id,l,v,o){var x=o.map(function(q){return "<option value=\""+E(q)+"\""+(String(v)===q?" selected":"")+">"+E(q||"--")+"</option>";}).join("");return "<div style=\"margin-bottom:9px\"><label style=\"display:block;color:#9a9a92;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px\">"+E(l)+"</label><select id=\""+id+"\" style=\"width:100%;box-sizing:border-box;background:#1a1a18;border:1px solid #3a3a36;border-radius:8px;padding:9px 10px;color:#F5F0E8;font-size:14px\">"+x+"</select></div>";}
-function TA(id,l,v,ph){return "<div style=\"margin-bottom:9px\"><label style=\"display:block;color:#9a9a92;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px\">"+E(l)+"</label><textarea id=\""+id+"\" rows=\"3\" placeholder=\""+E(ph||"")+"\" style=\"width:100%;box-sizing:border-box;background:#1a1a18;border:1px solid #3a3a36;border-radius:8px;padding:9px 10px;color:#F5F0E8;font-size:14px;resize:vertical\">"+E(v)+"</textarea></div>";}
-function CARD(b){if(b.squareCardId)return "<span style=\"color:#4caf50;font-weight:600\">"+E(String(b.cardBrand||"Card"))+" &bull;&bull;&bull;&bull; "+E(String(b.cardLast4||""))+"</span>";if(b.cardSaveError)return "<span style=\"color:#e05c70;font-weight:600\">Card save FAILED</span>";return "<span style=\"color:#e0a030;font-weight:600\">No card on file</span>";}
-function H3(t){return "<div style=\"color:#C4983A;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid #3a3a36\">"+E(t)+"</div>";}
+function FLD(id,l,v,t,ph){return "<div style=\"margin-bottom:9px\"><label style=\"display:block;color:#6B3A34;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px\">"+E(l)+"</label><input id=\""+id+"\" type=\""+(t||"text")+"\" value=\""+E(v)+"\" placeholder=\""+E(ph||"")+"\" style=\"width:100%;box-sizing:border-box;background:#F3EAD8;border:1px solid #D8C4A4;border-radius:8px;padding:9px 10px;color:#3B1414;font-size:14px\"></div>";}
+function SEL(id,l,v,o){var x=o.map(function(q){return "<option value=\""+E(q)+"\""+(String(v)===q?" selected":"")+">"+E(q||"--")+"</option>";}).join("");return "<div style=\"margin-bottom:9px\"><label style=\"display:block;color:#6B3A34;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px\">"+E(l)+"</label><select id=\""+id+"\" style=\"width:100%;box-sizing:border-box;background:#F3EAD8;border:1px solid #D8C4A4;border-radius:8px;padding:9px 10px;color:#3B1414;font-size:14px\">"+x+"</select></div>";}
+function TA(id,l,v,ph){return "<div style=\"margin-bottom:9px\"><label style=\"display:block;color:#6B3A34;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px\">"+E(l)+"</label><textarea id=\""+id+"\" rows=\"3\" placeholder=\""+E(ph||"")+"\" style=\"width:100%;box-sizing:border-box;background:#F3EAD8;border:1px solid #D8C4A4;border-radius:8px;padding:9px 10px;color:#3B1414;font-size:14px;resize:vertical\">"+E(v)+"</textarea></div>";}
+function CARD(b){if(b.squareCardId)return "<span style=\"color:#4caf50;font-weight:600\">"+E(String(b.cardBrand||"Card"))+" &bull;&bull;&bull;&bull; "+E(String(b.cardLast4||""))+"</span>";if(b.cardSaveError)return "<span style=\"color:#B3261E;font-weight:600\">Card save FAILED</span>";return "<span style=\"color:#e0a030;font-weight:600\">No card on file</span>";}
+function H3(t){return "<div style=\"color:#A51C24;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid #D8C4A4\">"+E(t)+"</div>";}
 function FORM(b){
  var p=b.paperwork||{},c=b.confirmCall||{},bal=Number(b.balance||0);
  var first=(NM(b).split(" ")[0])||"there";
  var money = bal>0 ? (b.squareCardId ? "There is a balance of "+M(bal)+" and we will charge the card on file 14 days out. Tell them you will text the day before you charge it." : "There is a balance of "+M(bal)+" and there is NO card on file. Collect payment on this call.") : "Paid in full. Nothing to collect.";
- var h="<div style=\"background:#1f1f1d;border:1px solid #C4983A;border-radius:12px;padding:16px;margin-top:10px\">";
- h+="<div style=\"background:#2a2a26;border-left:3px solid #C4983A;padding:10px 12px;border-radius:6px;margin-bottom:6px;color:#c9c9c0;font-size:13px;line-height:1.55\"><strong style=\"color:#C4983A\">Script:</strong> &ldquo;Hi "+E(first)+", this is [your name] from CNK Booths. I am calling to confirm the details for your event on "+E(b.date||"")+" &mdash; do you have two minutes?&rdquo;<br><strong style=\"color:#C4983A\">Money:</strong> "+E(money)+"</div>";
- h+="<div style=\"color:#8a8a82;font-size:12px;margin-bottom:4px\">Every field below is pre-filled with what they submitted. Correct anything that is wrong &mdash; it saves back to the booking.</div>";
+ var h="<div style=\"background:#1f1f1d;border:1px solid #A51C24;border-radius:12px;padding:16px;margin-top:10px\">";
+ h+="<div style=\"background:#2a2a26;border-left:3px solid #A51C24;padding:10px 12px;border-radius:6px;margin-bottom:6px;color:#5a2a26;font-size:13px;line-height:1.55\"><strong style=\"color:#A51C24\">Script:</strong> &ldquo;Hi "+E(first)+", this is [your name] from CNK Booths. I am calling to confirm the details for your event on "+E(b.date||"")+" &mdash; do you have two minutes?&rdquo;<br><strong style=\"color:#A51C24\">Money:</strong> "+E(money)+"</div>";
+ h+="<div style=\"color:#6B3A34;font-size:12px;margin-bottom:4px\">Every field below is pre-filled with what they submitted. Correct anything that is wrong &mdash; it saves back to the booking.</div>";
  h+=H3("Event");
  h+=FLD("cc-date","Event date",b.date||"","date");
  h+="<div style=\"display:flex;gap:10px\"><div style=\"flex:1\">"+FLD("cc-start","Start time",p.startTime||"","time")+"</div><div style=\"flex:1\">"+FLD("cc-end","End time",p.endTime||"","time")+"</div></div>";
@@ -6169,25 +6179,25 @@ function FORM(b){
  h+=TA("cc-park","Parking / loading / access",c.parking||"","Where do we park? Loading door? Elevator? Who lets us in?");
  h+=TA("cc-special","Special requests",c.special||"","Backdrop, props, template, overlay, anything they asked for");
  h+=H3("Money");
- h+="<div style=\"background:#1a1a18;border:1px solid #3a3a36;border-radius:8px;padding:10px 12px;margin-bottom:9px;font-size:14px;color:#c9c9c0\">Balance owed: <strong style=\"color:"+(bal>0?"#e0a030":"#4caf50")+"\">"+M(bal)+"</strong> &nbsp;&middot;&nbsp; Card: "+CARD(b)+"</div>";
+ h+="<div style=\"background:#F3EAD8;border:1px solid #D8C4A4;border-radius:8px;padding:10px 12px;margin-bottom:9px;font-size:14px;color:#5a2a26\">Balance owed: <strong style=\"color:"+(bal>0?"#e0a030":"#4caf50")+"\">"+M(bal)+"</strong> &nbsp;&middot;&nbsp; Card: "+CARD(b)+"</div>";
  h+=H3("Call result");
  h+="<div style=\"display:flex;gap:10px\"><div style=\"flex:1\">"+/*__cnkCcByFix*/SEL("cc-by","Called by",c.calledBy||"",["","Kobe","Cole","Noah"])+"</div><div style=\"flex:1\">"+SEL("cc-out","Outcome",c.outcome||"",["","Confirmed","No answer","Left voicemail","Changes made","Reschedule requested"])+"</div></div>";
  h+=TA("cc-notes","Call notes",c.notes||"","Anything they said that matters on event day");
  h+="<input type=\"hidden\" id=\"cc-bid\" value=\""+E(b.id)+"\">";h+="<div id=\"cc-msg\" style=\"min-height:18px;font-size:13px;margin:6px 0\"></div>";
  h+="<div style=\"display:flex;gap:8px;margin-top:6px\">";
- h+="<button id=\"cc-save\" style=\"background:#C4983A;color:#1a1a18;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px\">Save &amp; mark confirmed</button>";
- h+="<button id=\"cc-saveonly\" style=\"background:#2E2E2B;color:#F5F0E8;border:1px solid #3a3a36;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px\">Save without confirming</button>";
- h+="<button id=\"cc-cancel\" style=\"background:transparent;color:#9a9a92;border:1px solid #3a3a36;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px\">Close</button>";
+ h+="<button id=\"cc-save\" style=\"background:#A51C24;color:#F3EAD8;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px\">Save &amp; mark confirmed</button>";
+ h+="<button id=\"cc-saveonly\" style=\"background:#EFE3CC;color:#3B1414;border:1px solid #D8C4A4;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px\">Save without confirming</button>";
+ h+="<button id=\"cc-cancel\" style=\"background:transparent;color:#6B3A34;border:1px solid #D8C4A4;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px\">Close</button>";
  h+="</div></div>";
  return h;
 }
 function SAVE(b,confirm){
  if(S.busy)return; S.busy=true;
- var msg=document.getElementById("cc-msg"); if(msg){msg.style.color="#9a9a92";msg.textContent="Saving...";}
+ var msg=document.getElementById("cc-msg"); if(msg){msg.style.color="#6B3A34";msg.textContent="Saving...";}
  /*__cnkSaveBindFix: resolve the record from the form stamp, not the captured variable.*/
  var _bid=(document.getElementById("cc-bid")||{}).value||"";
  var _src=(_bid&&S.recs&&S.recs[_bid])?S.recs[_bid]:b;
- if(_bid&&String(_src&&_src.id)!==_bid){ S.busy=false; var _m=document.getElementById("cc-msg"); if(_m){_m.style.color="#e05c70";_m.textContent="Could not save: booking mismatch. Close and reopen the call sheet.";} return; }
+ if(_bid&&String(_src&&_src.id)!==_bid){ S.busy=false; var _m=document.getElementById("cc-msg"); if(_m){_m.style.color="#B3261E";_m.textContent="Could not save: booking mismatch. Close and reopen the call sheet.";} return; }
  var rec=JSON.parse(JSON.stringify(_src));
  rec.paperwork=rec.paperwork||{};
  var nm=V("cc-cname"), ph=V("cc-cphone");
@@ -6208,7 +6218,7 @@ function SAVE(b,confirm){
  fetch("/api/save-booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec)})
   .then(function(r){ if(!r.ok) throw new Error("save failed ("+r.status+")"); return r.json().catch(function(){return {};}); })
   .then(function(){ S.busy=false; S.open=null; render(); })
-  .catch(function(e){ S.busy=false; var m2=document.getElementById("cc-msg"); if(m2){m2.style.color="#e05c70";m2.textContent="Could not save: "+String(e.message||e);} });
+  .catch(function(e){ S.busy=false; var m2=document.getElementById("cc-msg"); if(m2){m2.style.color="#B3261E";m2.textContent="Could not save: "+String(e.message||e);} });
 }
 function render(){
  var host=document.getElementById("cnk-confirm-panel"); if(!host)return;
@@ -6223,25 +6233,25 @@ function render(){
    var d=DOUT(b.date), done=DONE(b), isOpen=(S.open===String(b.id));
    var chip = done ? "<span style=\"background:#1e3a24;color:#4caf50;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700\">CONFIRMED</span>"
      : (d<=14 ? "<span style=\"background:#3d2f16;color:#e0a030;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700\">CALL DUE</span>"
-     : "<span style=\"color:#8a8a82;font-size:11px\">"+d+" days out</span>");
-   var h="<div style=\"border-top:1px solid #3a3a36;padding:11px 0\">";
+     : "<span style=\"color:#6B3A34;font-size:11px\">"+d+" days out</span>");
+   var h="<div style=\"border-top:1px solid #D8C4A4;padding:11px 0\">";
    h+="<div style=\"display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap\">";
-   h+="<div><div style=\"color:#F5F0E8;font-weight:600\">"+E(NM(b))+"</div><div style=\"color:#9a9a92;font-size:12px\">"+E(b.date||"")+" &middot; "+(d===0?"TODAY":(d===1?"tomorrow":d+" days"))+" &middot; "+E(String(b.phone||"no phone"))+"</div></div>";
-   h+="<div style=\"display:flex;align-items:center;gap:8px\">"+chip+"<button data-cc=\""+E(b.id)+"\" style=\"background:"+(isOpen?"#3a3a36":"#C4983A")+";color:"+(isOpen?"#F5F0E8":"#1a1a18")+";border:0;border-radius:8px;padding:7px 13px;font-weight:700;cursor:pointer;font-size:13px\">"+(isOpen?"Close":(done?"Review":"Open call sheet"))+"</button></div>";
+   h+="<div><div style=\"color:#3B1414;font-weight:600\">"+E(NM(b))+"</div><div style=\"color:#6B3A34;font-size:12px\">"+E(b.date||"")+" &middot; "+(d===0?"TODAY":(d===1?"tomorrow":d+" days"))+" &middot; "+E(String(b.phone||"no phone"))+"</div></div>";
+   h+="<div style=\"display:flex;align-items:center;gap:8px\">"+chip+"<button data-cc=\""+E(b.id)+"\" style=\"background:"+(isOpen?"#D8C4A4":"#A51C24")+";color:"+(isOpen?"#3B1414":"#F3EAD8")+";border:0;border-radius:8px;padding:7px 13px;font-weight:700;cursor:pointer;font-size:13px\">"+(isOpen?"Close":(done?"Review":"Open call sheet"))+"</button></div>";
    h+="</div>";
    if(isOpen) h+=FORM(b);
    h+="</div>";
    return h;
   }).join("");
-  host.innerHTML="<div style=\"background:#252522;border:1px solid #3a3a36;border-radius:12px;padding:18px;margin-top:18px\">"
+  host.innerHTML="<div style=\"background:#FBF6EC;border:1px solid #D8C4A4;border-radius:12px;padding:18px;margin-top:18px\">"
    +"<div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px\">"
-   +"<h3 style=\"margin:0;color:#F5F0E8;font-size:18px\">14-Day Confirmation Calls</h3>"
+   +"<h3 style=\"margin:0;color:#3B1414;font-size:18px\">14-Day Confirmation Calls</h3>"
    +"<div style=\"display:flex;gap:8px\">"
-   +"<button id=\"cc-toggle\" style=\"background:#2E2E2B;color:#F5F0E8;border:1px solid #3a3a36;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px\">"+(S.all?"Show due only":"Show all upcoming")+"</button>"
-   +"<button id=\"cc-refresh\" style=\"background:#2E2E2B;color:#F5F0E8;border:1px solid #3a3a36;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px\">Refresh</button>"
+   +"<button id=\"cc-toggle\" style=\"background:#EFE3CC;color:#3B1414;border:1px solid #D8C4A4;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px\">"+(S.all?"Show due only":"Show all upcoming")+"</button>"
+   +"<button id=\"cc-refresh\" style=\"background:#EFE3CC;color:#3B1414;border:1px solid #D8C4A4;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px\">Refresh</button>"
    +"</div></div>"
-   +"<div style=\"color:#9a9a92;font-size:13px;margin-bottom:6px\"><strong style=\"color:"+(due.length?"#e0a030":"#4caf50")+"\">"+due.length+"</strong> call(s) due &middot; "+up.length+" upcoming event(s)</div>"
-   +(list.length?rows:"<div style=\"color:#8a8a82;padding:14px 0;font-size:14px\">"+(S.all?"No upcoming events.":"No calls due. Every event inside 14 days has been confirmed.")+"</div>")
+   +"<div style=\"color:#6B3A34;font-size:13px;margin-bottom:6px\"><strong style=\"color:"+(due.length?"#e0a030":"#4caf50")+"\">"+due.length+"</strong> call(s) due &middot; "+up.length+" upcoming event(s)</div>"
+   +(list.length?rows:"<div style=\"color:#6B3A34;padding:14px 0;font-size:14px\">"+(S.all?"No upcoming events.":"No calls due. Every event inside 14 days has been confirmed.")+"</div>")
    +"</div>";
   var t=document.getElementById("cc-toggle"); if(t)t.onclick=function(){S.all=!S.all;S.open=null;render();};
   var rf=document.getElementById("cc-refresh"); if(rf)rf.onclick=function(){S.open=null;render();};
@@ -6256,7 +6266,7 @@ function render(){
     var cx=document.getElementById("cc-cancel"); if(cx)cx.onclick=function(){S.open=null;render();};
    }
   }
- }).catch(function(){ host.innerHTML="<div style=\"color:#e05c70;padding:14px\">Could not load confirmation calls.</div>"; });
+ }).catch(function(){ host.innerHTML="<div style=\"color:#B3261E;padding:14px\">Could not load confirmation calls.</div>"; });
 }
 function mount(){
  var view=document.querySelector(".admin-view"); if(!view){setTimeout(mount,600);return;}
@@ -6289,7 +6299,7 @@ window.cnkRenderConfirmCalls=render;
     var section = removedBtn.parentElement;
     var b = document.createElement('button');
     b.className='sidebar-btn'; b.id='cnk-fleet-btn';
-    b.innerHTML='<span>&#128225;</span> Booth Heartbeat';
+    b.innerHTML='<span class="icon">&#9829;</span> Booth Heartbeat';
     b.onclick=function(){
       window.open('https://cnk-heartbeat-dashboard.onrender.com/login','_blank','noopener');
     };
