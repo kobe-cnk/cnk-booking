@@ -1,0 +1,68 @@
+// Lucky scratcher: every Nth scratch (site-wide) wins a one-time promo code.
+// Winners get a __PROMO__ record (maxUses 1) that the booking page's promo engine already honours.
+const { sql } = require('@vercel/postgres');
+const crypto = require('crypto');
+
+const EVERY = parseInt(process.env.SCRATCH_EVERY || '25', 10);
+const PRIZE = {
+  label: process.env.SCRATCH_PRIZE_LABEL || '$25 off your booking',
+  type: process.env.SCRATCH_PRIZE_TYPE || 'flat',          // 'flat' dollars or 'pct' percent
+  value: Number(process.env.SCRATCH_PRIZE_VALUE || 25),
+  days: parseInt(process.env.SCRATCH_PRIZE_DAYS || '90', 10)
+};
+const RESEND_KEY = process.env.RESEND_API_KEY;
+const FROM = process.env.RESEND_FROM || 'Lucky Booths <onboarding@resend.dev>';
+const TO = 'photos@cnkbooths.com';
+const DAY = 24 * 60 * 60 * 1000;
+
+const hash = s => crypto.createHash('sha256').update('lucky-scratch:' + s).digest('hex').slice(0, 32);
+const newCode = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; const r = crypto.randomBytes(6); for (let i = 0; i < 6; i++) c += a[r[i] % a.length]; return 'LUCKY-' + c; };
+
+async function ensure() {
+  await sql`CREATE TABLE IF NOT EXISTS scratch_plays (id BIGSERIAL PRIMARY KEY, ip_hash TEXT, device TEXT, created BIGINT, win BOOLEAN, code TEXT)`;
+}
+
+async function notify(code, n) {
+  if (!RESEND_KEY) return;
+  try {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST', headers: { Authorization: 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: FROM, to: [TO], subject: 'Scratch-off winner: ' + code,
+        html: '<div style="font-family:Arial,sans-serif;color:#3B1414"><h2 style="color:#A51C24">Someone won the Lucky scratcher</h2><p>Scratch #' + n + ' won <b>' + PRIZE.label + '</b>.</p><p>Code: <b>' + code + '</b> (one use, expires in ' + PRIZE.days + ' days). It is already set up in Promo Codes on the admin dashboard.</p></div>' })
+    });
+  } catch (e) {}
+}
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'OPTIONS') { res.status(204).end(); return; }
+  if (req.method !== 'POST') { res.status(405).json({ error: 'Method not allowed' }); return; }
+  try {
+    let body = req.body; if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } } body = body || {};
+    const ip = String(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || '').split(',')[0].trim() || 'unknown';
+    const ipHash = hash(ip), device = String(body.device || '').replace(/[^a-z0-9-]/gi, '').slice(0, 64) || 'none';
+    const since = Date.now() - DAY;
+    await ensure();
+    const prev = await sql`SELECT win, code, created FROM scratch_plays WHERE created > ${since} AND (ip_hash = ${ipHash} OR device = ${device}) ORDER BY created DESC LIMIT 1`;
+    if (prev.rows.length) {
+      const p = prev.rows[0];
+      res.status(200).json({ ok: true, already: true, win: !!p.win, code: p.code || null, prize: p.win ? PRIZE.label : null, every: EVERY, next: Number(p.created) + DAY });
+      return;
+    }
+    const ins = await sql`INSERT INTO scratch_plays (ip_hash, device, created, win, code) VALUES (${ipHash}, ${device}, ${Date.now()}, false, null) RETURNING id`;
+    const n = Number(ins.rows[0].id);
+    if (n % EVERY !== 0) { res.status(200).json({ ok: true, win: false, every: EVERY }); return; }
+    const code = newCode();
+    const exp = new Date(Date.now() + PRIZE.days * DAY).toISOString().slice(0, 10);
+    const rec = { id: '__PROMO__' + code, code, type: PRIZE.type, value: PRIZE.value, expires: exp, maxUses: 1, uses: 0, active: true, status: 'promo', source: 'scratch', note: 'Scratch-off winner #' + n, created: Date.now() };
+    await sql`INSERT INTO bookings (id, name, status, source, created, data) VALUES (${rec.id}, ${''}, ${'promo'}, ${'promo'}, ${rec.created}, ${JSON.stringify(rec)}) ON CONFLICT (id) DO NOTHING`;
+    await sql`UPDATE scratch_plays SET win = true, code = ${code} WHERE id = ${n}`;
+    await notify(code, n);
+    res.status(200).json({ ok: true, win: true, code, prize: PRIZE.label, expires: exp, every: EVERY });
+  } catch (e) {
+    res.status(500).json({ error: 'scratch_failed' });
+  }
+};
