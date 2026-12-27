@@ -65,6 +65,10 @@ module.exports = async function handler(req, res) {
   try {
     const b = req.body || {};
     if (!b.id) { res.status(400).json({ error: 'Missing booking id' }); return; }
+    // Promo codes, pricing, blocked dates and other settings records can only be written by an admin.
+    if (String(b.id).indexOf('__') === 0 && String(b.id).indexOf('__PARTNER__') !== 0 && b.recordType !== 'partnership') {
+      if (!require('./_lib/auth').requireAdmin(req, res)) return;
+    }
     // --- Partnership agreements go to a completely separate table (never touch bookings) ---
     if (b.recordType === 'partnership' || String(b.id || '').indexOf('__PARTNER__') === 0) {
       return await savePartnership(req, res, b);
