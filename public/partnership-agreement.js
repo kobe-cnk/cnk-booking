@@ -16,8 +16,8 @@
   function H(t){ return '<h3 style="font-family:Georgia,serif;font-size:'+(forEmail?'15px':'19px')+';color:'+gold+';font-weight:bold;margin:18px 0 6px;">'+t+'</h3>'; }
   var s = '';
   s += '<div class="title" style="font-family:Georgia,serif;font-size:'+(forEmail?'20px':'24px')+';color:'+c+';text-align:center;font-weight:bold;">VENUE PARTNERSHIP AGREEMENT</div>';
-  s += '<div class="meta" style="text-align:center;color:'+dim+';font-size:12px;margin-bottom:16px;">CNK Booths LLC &middot; Photo Booth Partnership &middot; Version 1.0</div>';
-  s += '<p style="color:'+dim+';">This Venue Partnership Agreement (the &ldquo;Agreement&rdquo;) is entered into as of '+fmtDate(date)+' (the &ldquo;Effective Date&rdquo;), by and between <b style="color:'+line+'">CNK Booths LLC</b>, a Utah limited liability company (&ldquo;CNK&rdquo;), and <b style="color:'+line+'">'+fill(venue)+'</b> (the &ldquo;Venue&rdquo;). CNK and the Venue are each a &ldquo;Party&rdquo; and together the &ldquo;Parties.&rdquo;</p>';
+  s += '<div class="meta" style="text-align:center;color:'+dim+';font-size:12px;margin-bottom:16px;">CNK Booths LLC dba Lucky Booths &middot; Photo Booth Partnership &middot; Version 1.0</div>';
+  s += '<p style="color:'+dim+';">This Venue Partnership Agreement (the &ldquo;Agreement&rdquo;) is entered into as of '+fmtDate(date)+' (the &ldquo;Effective Date&rdquo;), by and between <b style="color:'+line+'">CNK Booths LLC dba Lucky Booths</b>, a Utah limited liability company (&ldquo;CNK&rdquo;), and <b style="color:'+line+'">'+fill(venue)+'</b> (the &ldquo;Venue&rdquo;). CNK and the Venue are each a &ldquo;Party&rdquo; and together the &ldquo;Parties.&rdquo;</p>';
 
   s += H('1. Definitions');
   s += '<ul style="color:'+dim+';margin-left:18px;">'
@@ -71,10 +71,10 @@
   s += '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;color:'+dim+';"><tr style="vertical-align:top;">'
     + '<td style="width:50%;padding:8px 12px 8px 0;">'
       + '<div style="color:'+line+';font-weight:bold;margin-bottom:8px;">CNK BOOTHS LLC</div>'
-      + '<div>By: <span style="font-family:Georgia,serif;font-style:italic;color:'+gold+';font-size:17px;">CNK Booths LLC</span></div>'
-      + '<div style="margin-top:6px;">Name / Title: CNK Booths LLC, by its Authorized Member</div>'
+      + '<div>By: <span style="font-family:Georgia,serif;font-style:italic;color:'+gold+';font-size:17px;">CNK Booths LLC dba Lucky Booths</span></div>'
+      + '<div style="margin-top:6px;">Name / Title: CNK Booths LLC dba Lucky Booths, by its Authorized Member</div>'
       + '<div style="margin-top:6px;">Date: '+fmtDate(date)+'</div>'
-      + '<div style="margin-top:6px;font-size:11px;color:'+dim+';">CNK Booths LLC has authorized and executed this Agreement in its business name; no further signature from CNK is required.</div>'
+      + '<div style="margin-top:6px;font-size:11px;color:'+dim+';">CNK Booths LLC dba Lucky Booths has authorized and executed this Agreement in its business name; no further signature from CNK is required.</div>'
     + '</td>'
     + '<td style="width:50%;padding:8px 0 8px 12px;">'
       + '<div style="color:'+line+';font-weight:bold;margin-bottom:8px;">THE VENUE</div>'
