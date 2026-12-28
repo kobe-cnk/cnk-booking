@@ -3607,6 +3607,17 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
       }
     }
 
+    // 1b2) inject Promo code row (before Total) when the customer used a code
+    if(b && Number(b.promoDiscount)>0 && !mc.querySelector('[data-cnk-promo-row]')){
+      var prows=[...mc.querySelectorAll('.cnk-mrow')];
+      var totalRow3=prows.find(function(r){ var l=r.querySelector('.ml'); return l && /^total$/i.test(l.textContent.trim()); });
+      if(totalRow3){
+        var pr=document.createElement('div'); pr.className='cnk-mrow'; pr.setAttribute('data-cnk-promo-row','1');
+        pr.innerHTML='<span class="ml">Promo'+(b.promoCode?(' '+String(b.promoCode).replace(/[<>&"]/g,'')):'')+'</span><span class="mv" style="color:#2e7d32">-'+mMoney(b.promoDiscount)+'</span>';
+        totalRow3.parentNode.insertBefore(pr, totalRow3);
+      }
+    }
+
     // 1c) show Final Payment Due date (14 days before event) when a balance remains
     if(b && Number(b.balance)>0.005 && b.date && !mc.querySelector('[data-cnk-finaldue-row]')){
       try{
@@ -3681,6 +3692,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
       +(Number(b.ccFee)>0?row('Card fee (3%)', mMoney(b.ccFee)):'')
       +(Number(b.deliveryFee)>0?row('Delivery'+(b.deliveryMiles?(' ('+b.deliveryMiles+' mi RT)'):''), mMoney(b.deliveryFee)):'')
       +(Number(b.discount)>0?row('Discount', '-'+mMoney(b.discount)):'')
+      +(Number(b.promoDiscount)>0?row('Promo'+(b.promoCode?(' '+b.promoCode):''), '-'+mMoney(b.promoDiscount)):'')
       +row('Total', mMoney(b.price))+row('Paid', mMoney(b.deposit))+row('Balance due', mMoney(b.balance))+(b.date&&Number(b.balance)>0.005?(function(){var ev=new Date(b.date+'T00:00:00');var du=new Date(ev.getTime());du.setDate(du.getDate()-14);return row('Final payment due', du.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}));})():'')
       +'</table>'
       +'<h2>Terms & Conditions</h2>'
@@ -3915,7 +3927,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
       var r=await fetch(API_GET+'?token='+encodeURIComponent(token)); var jj=await r.json();
       if(!jj||!jj.ok){ box.innerHTML='<h2 style="color:#A51C24;">Agreement</h2><p>'+((jj&&jj.error)||'This link is no longer valid.')+'</p>'; return; }
       var b=jj.booking; var money=function(n){ n=Number(n)||0; return '$'+n.toFixed(2); }; var already=b.signStatus==='signed';
-      box.innerHTML='<h2 style="color:#A51C24;margin-bottom:4px;">Lucky Booths Rental Agreement</h2><p style="color:#666;font-size:14px;margin-top:0;">'+(b.name||'')+(b.date?(' - '+b.date):'')+'</p><div style="border:1px solid #eee;border-radius:8px;padding:14px;font-size:14px;line-height:1.5;">'+row('Reference',b.id)+row('Event date',b.date)+(b.venueName?row('Venue',b.venueName):'')+(b.location?row('Location',b.location):'')+row('Package',b.package)+row('Total',money(b.price))+row('Paid',money(b.deposit))+row('Balance due',money(b.balance))+'</div><p style="font-size:13px;color:#555;margin-top:14px;">By signing below you agree to the Lucky Booths rental terms, including the cancellation and final-payment policy (final balance due no later than 14 days before your event).</p>'+(already?('<p style="color:#16a34a;font-weight:600;font-size:16px;">This agreement has already been signed'+(b.signedName?(' by '+b.signedName):'')+'. Thank you!</p>'):('<label style="display:block;font-size:13px;font-weight:600;margin:14px 0 4px;">Type your full legal name</label><input id="cnk-sign-name" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;font-size:15px;box-sizing:border-box;" placeholder="Full name"><label style="display:block;font-size:13px;font-weight:600;margin:14px 0 4px;">Draw your signature</label><canvas id="cnk-sign-pad" width="600" height="180" style="width:100%;max-width:600px;height:180px;border:1px dashed #A51C24;border-radius:8px;touch-action:none;background:#fff;"></canvas><div><button type="button" id="cnk-sign-clear" style="margin-top:6px;background:#eee;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;">Clear</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:14px 0;"><input type="checkbox" id="cnk-sign-media"> <span>I grant Lucky Booths permission to use event photos for promotional purposes (optional).</span></label><button type="button" id="cnk-sign-submit" style="background:#A51C24;color:#fff;border:none;padding:12px 22px;border-radius:6px;cursor:pointer;font-weight:600;font-size:15px;">Sign and Submit</button><div id="cnk-sign-msg" style="margin-top:10px;font-size:14px;"></div>'));
+      box.innerHTML='<h2 style="color:#A51C24;margin-bottom:4px;">Lucky Booths Rental Agreement</h2><p style="color:#666;font-size:14px;margin-top:0;">'+(b.name||'')+(b.date?(' - '+b.date):'')+'</p><div style="border:1px solid #eee;border-radius:8px;padding:14px;font-size:14px;line-height:1.5;">'+row('Reference',b.id)+row('Event date',b.date)+(b.venueName?row('Venue',b.venueName):'')+(b.location?row('Location',b.location):'')+row('Package',b.package)+(Number(b.discount)>0?row('Discount','-'+money(b.discount)):'')+(Number(b.promoDiscount)>0?row('Promo'+(b.promoCode?(' '+String(b.promoCode).replace(/[<>&"]/g,'')):''),'-'+money(b.promoDiscount)):'')+row('Total',money(b.price))+row('Paid',money(b.deposit))+row('Balance due',money(b.balance))+'</div><p style="font-size:13px;color:#555;margin-top:14px;">By signing below you agree to the Lucky Booths rental terms, including the cancellation and final-payment policy (final balance due no later than 14 days before your event).</p>'+(already?('<p style="color:#16a34a;font-weight:600;font-size:16px;">This agreement has already been signed'+(b.signedName?(' by '+b.signedName):'')+'. Thank you!</p>'):('<label style="display:block;font-size:13px;font-weight:600;margin:14px 0 4px;">Type your full legal name</label><input id="cnk-sign-name" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;font-size:15px;box-sizing:border-box;" placeholder="Full name"><label style="display:block;font-size:13px;font-weight:600;margin:14px 0 4px;">Draw your signature</label><canvas id="cnk-sign-pad" width="600" height="180" style="width:100%;max-width:600px;height:180px;border:1px dashed #A51C24;border-radius:8px;touch-action:none;background:#fff;"></canvas><div><button type="button" id="cnk-sign-clear" style="margin-top:6px;background:#eee;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;">Clear</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:14px 0;"><input type="checkbox" id="cnk-sign-media"> <span>I grant Lucky Booths permission to use event photos for promotional purposes (optional).</span></label><button type="button" id="cnk-sign-submit" style="background:#A51C24;color:#fff;border:none;padding:12px 22px;border-radius:6px;cursor:pointer;font-weight:600;font-size:15px;">Sign and Submit</button><div id="cnk-sign-msg" style="margin-top:10px;font-size:14px;"></div>'));
       if(!already){ setupPad(); document.getElementById('cnk-sign-submit').addEventListener('click', function(){ submitSign(token); }); }
     }catch(e){ box.innerHTML='<h2>Agreement</h2><p>Something went wrong loading this agreement. Please try again later.</p>'; }
   }
@@ -5264,7 +5276,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
 .ls-conf{position:fixed;top:-30px;z-index:9002;pointer-events:none;font-size:22px;color:#A51C24}
 @media (prefers-reduced-motion:reduce){#lsTab{animation:none}}
 </style>
-<script>/* lucky-scratch: every 25th scratch wins a one-time promo code */
+<script>/* lucky-scratch: every 50th scratch wins a one-time promo code */
 (function(){
  if(window.__luckyScratch) return; window.__luckyScratch=true;
  if(/cnk-|partnership|staff|prospect|checklist/i.test(location.pathname)) return;
@@ -5280,7 +5292,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
   if(document.getElementById('view-admin')&&document.getElementById('view-admin').classList.contains('active')) return;
   var tab=document.createElement('button'); tab.type='button'; tab.id='lsTab'; tab.innerHTML='&#9829; <b>Scratch</b> to win';
   var m=document.createElement('div'); m.id='lsModal'; m.hidden=true; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label','Lucky scratcher');
-  m.innerHTML='<div class="ls-ticket"><button type="button" class="ls-x" aria-label="Close">&times;</button><p class="ls-top">&#9829; Lucky scratcher &#9829;</p><p class="ls-sub">A chance to win up to $75 off your rental.</p><div class="ls-play"><div class="ls-res" id="lsRes" aria-live="polite"><small>Shuffling&hellip;</small></div><canvas id="lsFoil" aria-hidden="true"></canvas></div><div class="ls-foot"><button type="button" class="ls-link" id="lsAll">Reveal it for me</button><button type="button" class="ls-btn" id="lsDone" hidden>Back to booking</button></div><p class="ls-fine">No purchase necessary. Every ticket wins. Winning codes are good for one booking and expire in 7 days.</p></div>';
+  m.innerHTML='<div class="ls-ticket"><button type="button" class="ls-x" aria-label="Close">&times;</button><p class="ls-top">&#9829; Lucky scratcher &#9829;</p><p class="ls-sub">A chance to win up to $50 off your rental.</p><div class="ls-play"><div class="ls-res" id="lsRes" aria-live="polite"><small>Shuffling&hellip;</small></div><canvas id="lsFoil" aria-hidden="true"></canvas></div><div class="ls-foot"><button type="button" class="ls-link" id="lsAll">Reveal it for me</button><button type="button" class="ls-btn" id="lsDone" hidden>Back to booking</button></div><p class="ls-fine">No purchase necessary. Every ticket wins. Winning codes are good for one booking and expire in 7 days.</p></div>';
   document.body.appendChild(tab); document.body.appendChild(m);
   var foil=m.querySelector('#lsFoil'), x=foil.getContext('2d'), res=m.querySelector('#lsRes'), all=m.querySelector('#lsAll'), done=m.querySelector('#lsDone');
   var result=null, revealed=false, down=false, last=null, moves=0;
@@ -5297,7 +5309,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
    if(!j||j.error){ res.innerHTML='<small>Hmm</small><b>The deck is jammed</b><span>Try again in a minute.</span>'; return; }
    if(j.win){ res.innerHTML='<small>'+(j.already?'You already won':(j.big?'Jackpot! You won':'You won'))+'</small><b>'+j.prize+'</b><code>'+j.code+'</code><span style="margin-top:6px">Applied to your booking automatically.</span>'; }
    else if(j.already){ res.innerHTML='<small>Already scratched</small><b>Not this time</b><span>Come back later for another try.</span>'; }
-   else { res.innerHTML='<small>So close</small><b>Not this time</b><span>Every 25th scratch wins. Try again later.</span>'; } }
+   else { res.innerHTML='<small>So close</small><b>Not this time</b><span>Every 50th scratch wins. Try again later.</span>'; } }
   function confetti(){ if(still) return; for(var i=0;i<30;i++){ var h=document.createElement('span'); h.className='ls-conf'; h.textContent=['\u2665','\u2666','A','K'][i%4]; h.style.left=Math.random()*100+'vw'; document.body.appendChild(h);
    (function(h){ h.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY('+(innerHeight+60)+'px) rotate('+(Math.random()*720-360)+'deg)'}],{duration:1800+Math.random()*1400,delay:Math.random()*300,easing:'cubic-bezier(.3,.6,.5,1)'}).onfinish=function(){h.remove();}; })(h); } }
   function reveal(){ if(revealed||!result) return; revealed=true; foil.classList.add('gone'); all.hidden=true; done.hidden=false; if(result.win){ applyCode(result.code); if(!result.already) confetti(); } }
