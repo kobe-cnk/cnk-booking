@@ -884,12 +884,14 @@ h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif}
           <table class="cnk-doc-table">
             <tr><td class="k" colspan="3">Package</td><td class="v" id="cnk-doc-pkg">—</td></tr>
             <tr id="cnk-doc-extra-row" style="display:none;"><td class="k" colspan="3">Extra Hours</td><td class="v" id="cnk-doc-extra">—</td></tr>
+            <tr id="cnk-doc-promo-row" style="display:none;"><td class="k" colspan="3" id="cnk-doc-promo-k">Promo</td><td class="v" id="cnk-doc-promo" style="color:#2e7d32">—</td></tr>
             <tr><td class="k" colspan="3">Subtotal</td><td class="v" id="cnk-doc-sub">—</td></tr>
             <tr><td class="k" colspan="3">Sales Tax (7.45%)</td><td class="v" id="cnk-doc-tax">—</td></tr>
+            <tr id="cnk-doc-deliv-row" style="display:none;"><td class="k" colspan="3">Delivery</td><td class="v" id="cnk-doc-deliv">—</td></tr>
             <tr><td class="k" colspan="3">Card Processing (3%)</td><td class="v" id="cnk-doc-cc">—</td></tr>
             <tr class="cnk-doc-total"><td class="k" colspan="3">Total Rental Fee</td><td class="v" id="cnk-doc-total">—</td></tr>
-            <tr><td class="k" colspan="3">Paid in Full><td class="v" id="cnk-doc-dep">—</td></tr>
-            <tr><td class="k" colspan="3">Amount Paid><td class="v" id="cnk-doc-bal">—</td></tr>
+            <tr><td class="k" colspan="3">Amount Paid</td><td class="v" id="cnk-doc-dep">—</td></tr>
+            <tr><td class="k" colspan="3">Balance Due</td><td class="v" id="cnk-doc-bal">—</td></tr>
           </table>
           <p><strong>Accepted Payment Methods:</strong> Venmo, Cash, or Credit Card.</p>
           <p><strong>Payment:</strong> Full payment is collected at the time of booking, so no balance remains outstanding before the event.</p>
@@ -972,6 +974,7 @@ h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif}
     var deposit = total*((window.cnkFullPayNow&&window.cnkFullPayNow())?1:DEP);
     return { base:base, addonCost:addonCost, sub:sub, tax:tax, cc:cc, total:total, deposit:deposit, balance:total-deposit, delivery:__d };
   }
+  window.cnkCalcPrice=calc; /*__cnkContractUsesCheckoutPrice*/
 
   window.cnkPick=function(pkg){
     state.pkg=pkg;
@@ -2364,6 +2367,7 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
   // Recompute pricing the same way the flow does
   function calcFromState(){
     var s=window._cnkState||{};
+    try{ var r=window.cnkCalcPrice&&window.cnkCalcPrice(); if(r){ var dd=window.__cnkDisc||{}; return {base:r.base,addonCost:r.addonCost,addon:s.addon||0,sub:r.sub,tax:r.tax,cc:r.cc,total:r.total,deposit:r.deposit,balance:r.balance,delivery:r.delivery||0,discount:Number(dd.discount)||0,promo:dd.promo||'',pkg:s.pkg,hours:s.hours||1}; } }catch(e){}
     if(!s.pkg) return null;
     var HOUR=150,TAX=0.0745,CC=0.03,DEP=0.5;
     var base = s.pkg==='hourly' ? HOUR*Math.max(1,Math.min(3,s.hours||1)) : PKG[s.pkg].base;
@@ -2386,9 +2390,11 @@ document.getElementById('booking-modal').addEventListener('click', function(e) {
     set('cnk-doc-outdoor',val('cnk-pw-outdoor')||'—');
     var pw=val('cnk-pw-power'), wf=val('cnk-pw-wifi');
     set('cnk-doc-power', (pw?('Power: '+pw):'') + (wf?('  ·  WiFi: '+wf):'') || '—');
-    set('cnk-doc-pkg', PKG[c.pkg].label + (c.pkg==='hourly'?(' · '+c.hours+'hr'):'') + ' — '+money(c.base));
+    set('cnk-doc-pkg', ((PKG[c.pkg]&&PKG[c.pkg].label)||c.pkg) + ' — '+money(c.base));
     var er=document.getElementById('cnk-doc-extra-row');
-    if(c.addon>0){ er.style.display=''; set('cnk-doc-extra', c.addon+' × $150 = '+money(c.addonCost)); } else er.style.display='none';
+    if(c.addon>0){ er.style.display=''; set('cnk-doc-extra', c.addon+' × '+money(c.addonCost/c.addon)+' = '+money(c.addonCost)); } else er.style.display='none';
+    var prr=document.getElementById('cnk-doc-promo-row'); if(prr){ if(c.discount>0){ prr.style.display=''; set('cnk-doc-promo-k','Promo'+(c.promo?(' '+c.promo):'')); set('cnk-doc-promo','-'+money(c.discount)); } else prr.style.display='none'; }
+    var dlr=document.getElementById('cnk-doc-deliv-row'); if(dlr){ if(c.delivery>0){ dlr.style.display=''; set('cnk-doc-deliv',money(c.delivery)); } else dlr.style.display='none'; }
     set('cnk-doc-sub',money(c.sub));
     set('cnk-doc-tax',money(c.tax));
     set('cnk-doc-cc',money(c.cc));
