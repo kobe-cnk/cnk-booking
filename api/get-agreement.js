@@ -16,6 +16,7 @@ module.exports = async function handler(req, res) {
       venueName: b.venueName || '', location: b.location || '', guests: b.guests,
       package: b.package, basePrice: b.basePrice, tax: b.tax, ccFee: b.ccFee,
       deliveryFee: b.deliveryFee || 0, discount: b.discount || 0,
+      promoCode: b.promoCode || '', promoDiscount: Number(b.promoDiscount || 0),
       price: b.price, deposit: b.deposit, balance: b.balance,
       startTime: pw.startTime || '', endTime: pw.endTime || '',
       signStatus: b.signStatus || 'awaiting',
