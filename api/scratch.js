@@ -3,11 +3,11 @@
 const { sql } = require('@vercel/postgres');
 const crypto = require('crypto');
 
-const EVERY = parseInt(process.env.SCRATCH_EVERY || '25', 10);
+const EVERY = parseInt(process.env.SCRATCH_EVERY || '50', 10);
 // Each winner gets a random whole-dollar discount between MIN and MAX.
 const PRIZE = {
   min: parseInt(process.env.SCRATCH_PRIZE_MIN || '25', 10),
-  max: parseInt(process.env.SCRATCH_PRIZE_MAX || '75', 10),
+  max: parseInt(process.env.SCRATCH_PRIZE_MAX || '50', 10),
   days: parseInt(process.env.SCRATCH_PRIZE_DAYS || '7', 10)
 };
 const label = amt => '$' + amt + ' off your booking';
