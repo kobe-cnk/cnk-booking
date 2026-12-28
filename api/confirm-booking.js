@@ -113,8 +113,10 @@ module.exports = async function handler(req, res) {
     const rows = [
       ['Reference', b.id], ['Event date', b.date], ['Package', b.package],
       ['Event type', b.eventType], ['Location', b.location],
+      (Number(b.discount) > 0 ? ['Discount', '-' + money(b.discount)] : null),
+      (Number(b.promoDiscount) > 0 ? ['Promo' + (b.promoCode ? ' ' + b.promoCode : ''), '-' + money(b.promoDiscount)] : null),
       ['Total', money(b.price)], ['Paid', money(b.deposit)], ['Balance due', money(b.balance)]
-    ].filter(function(l){ return l[1] !== undefined && l[1] !== null && l[1] !== ''; })
+    ].filter(Boolean).filter(function(l){ return l[1] !== undefined && l[1] !== null && l[1] !== ''; })
       .map(function(l){ return '<tr><td style="padding:4px 12px 4px 0;color:#888;">' + esc(l[0]) + '</td><td style="padding:4px 0;color:#111;font-weight:600;">' + esc(l[1]) + '</td></tr>'; }).join('');
     const html = '<div style="font-family:Arial,sans-serif;max-width:560px;">'
       + '<h2 style="color:#A51C24;">Your Lucky Booths Booking is Confirmed</h2>'
