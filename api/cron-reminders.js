@@ -51,7 +51,7 @@ async function sendCountdownEmail(b, which){
   const when = 'one week away';
   const rows = [
     ['Event date', prettyDate(b.date)], ['Event type', b.eventType], ['Venue / location', b.location],
-    ['Package', b.package], ['Guests', b.guests], ['Reference', b.id],
+    ['Package', b.packageLabel || b.package], ['Guests', b.guests], ['Reference', b.id],
     (Number(b.balance) > 0.005 ? ['Balance due', money(b.balance)] : null)
   ].filter(Boolean).filter(function(l){ return l[1] !== undefined && l[1] !== null && l[1] !== ''; })
     .map(function(l){ return '<tr><td style="padding:4px 12px 4px 0;color:#888;">' + esc(l[0]) + '</td><td style="padding:4px 0;color:#111;font-weight:600;">' + esc(l[1]) + '</td></tr>'; }).join('');
