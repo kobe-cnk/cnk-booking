@@ -41,3 +41,4 @@ module.exports = function agreementHtml(b){
     + (sig.indexOf('data:image/') === 0 ? '<p><img alt="Signature" src="' + sig + '" style="max-width:320px;border-bottom:1px solid #333"></p>' : '')
     + '<p class="muted">Electronically agreed via the Lucky Booths booking system.</p></body></html>';
 };
+module.exports.CLAUSES = CLAUSES;
