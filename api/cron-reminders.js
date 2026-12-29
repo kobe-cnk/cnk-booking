@@ -31,6 +31,49 @@ function todayDateStr(){
   return y + '-' + m + '-' + d;
 }
 
+
+// Denver date N days from today, as YYYY-MM-DD
+function daysOut(n){
+  const denver = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Denver' }));
+  denver.setDate(denver.getDate() + n);
+  return denver.getFullYear() + '-' + String(denver.getMonth()+1).padStart(2,'0') + '-' + String(denver.getDate()).padStart(2,'0');
+}
+function prettyDate(ymd){
+  try { const p = String(ymd).split('-').map(Number); return new Date(Date.UTC(p[0], p[1]-1, p[2], 12)).toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric', timeZone:'UTC' }); }
+  catch (e) { return String(ymd||''); }
+}
+
+// Customer countdown email: which = 'week' (7 days out) or 'day' (day before).
+async function sendCountdownEmail(b, which){
+  const to = String(b.email || '').trim();
+  if (!to || to.indexOf('@') === -1) return false;
+  const first = String(b.first || b.name || 'there').split(' ')[0];
+  const when = which === 'day' ? 'tomorrow' : 'one week away';
+  const rows = [
+    ['Event date', prettyDate(b.date)], ['Event type', b.eventType], ['Venue / location', b.location],
+    ['Package', b.package], ['Guests', b.guests], ['Reference', b.id],
+    (Number(b.balance) > 0.005 ? ['Balance due', money(b.balance)] : null)
+  ].filter(Boolean).filter(function(l){ return l[1] !== undefined && l[1] !== null && l[1] !== ''; })
+    .map(function(l){ return '<tr><td style="padding:4px 12px 4px 0;color:#888;">' + esc(l[0]) + '</td><td style="padding:4px 0;color:#111;font-weight:600;">' + esc(l[1]) + '</td></tr>'; }).join('');
+  const html = '<div style="font-family:Arial,sans-serif;max-width:560px;">'
+    + '<h2 style="color:#A51C24;">' + (which === 'day' ? 'See you tomorrow!' : 'Your event is one week away!') + '</h2>'
+    + '<p style="color:#444;">Hi ' + esc(first) + ', your Lucky Booths photo booth is ' + when + ' and we are so excited to be part of it.</p>'
+    + '<p style="color:#444;">Please take a quick look at your booking details below and make sure everything is correct:</p>'
+    + '<table style="border-collapse:collapse;font-size:14px;">' + rows + '</table>'
+    + '<p style="margin-top:16px;font-size:13px;color:#555;">If anything needs to change (time, address, setup spot), just reply to this email or call or text us at 385-222-7200.</p>'
+    + '<p style="margin-top:20px;font-size:12px;color:#aaa;">Lucky Booths, Photo Booth Rentals, Utah</p></div>';
+  const subject = which === 'day' ? 'See you tomorrow! Your Lucky Booths details' : 'One week until your Lucky Booths event';
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: FROM, to: [to], reply_to: TO, subject: subject, html: html })
+    });
+    if (!r.ok) { try { console.error('countdown email failed', b.id, which, r.status, await r.text()); } catch (e) {} }
+    return r.ok;
+  } catch (e) { console.error('countdown email error', b.id, which, e && e.message); return false; }
+}
+
 // Card on file -> tell Kobe to charge it. The customer is NOT emailed.
 async function sendChargeAlert(b){
   const nm = ((b.first || '') + ' ' + (b.last || '')).trim() || String(b.id || '');
@@ -131,7 +174,23 @@ module.exports = async function handler(req, res) {
         }
       }
     }
-    res.status(200).json({ ok:true, target, sent, details });
+    // 1-week and day-before countdown emails to the customer
+    const wk = daysOut(7), dayBefore = daysOut(1); const countdown = [];
+    for (const row of rows) {
+      let b = row.data; if (typeof b === 'string') { try { b = JSON.parse(b); } catch(e){ continue; } }
+      if (!b || !b.date || String(b.id||'').indexOf('CNK-') !== 0) continue;
+      if ((b.status||'').toLowerCase() === 'cancelled') continue;
+      let which = null, flag = null;
+      if (b.date === wk && !b.weekReminderSent) { which = 'week'; flag = 'weekReminderSent'; }
+      else if (b.date === dayBefore && !b.dayBeforeReminderSent) { which = 'day'; flag = 'dayBeforeReminderSent'; }
+      if (!which) continue;
+      const ok = await sendCountdownEmail(b, which);
+      if (ok) {
+        try { await sql`UPDATE bookings SET data = data || ${JSON.stringify({ [flag]: new Date().toISOString() })}::jsonb WHERE id = ${b.id}`; } catch (e) {}
+        countdown.push(b.id + ':' + which);
+      }
+    }
+    res.status(200).json({ ok:true, target, sent, details, countdown });
   } catch (e) {
     res.status(200).json({ ok:false, error: String(e && e.message || e) });
   }
