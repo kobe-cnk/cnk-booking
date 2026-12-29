@@ -43,26 +43,48 @@ function prettyDate(ymd){
   catch (e) { return String(ymd||''); }
 }
 
-// Customer countdown email: which = 'week' (7 days out) or 'day' (day before).
+// Customer countdown email: which = 'week' (7 days out), 'two' (2 days out) or 'day' (day before).
 async function sendCountdownEmail(b, which){
   const to = String(b.email || '').trim();
   if (!to || to.indexOf('@') === -1) return false;
   const first = String(b.first || b.name || 'there').split(' ')[0];
-  const when = which === 'day' ? 'tomorrow' : 'one week away';
+  const when = 'one week away';
   const rows = [
     ['Event date', prettyDate(b.date)], ['Event type', b.eventType], ['Venue / location', b.location],
     ['Package', b.package], ['Guests', b.guests], ['Reference', b.id],
     (Number(b.balance) > 0.005 ? ['Balance due', money(b.balance)] : null)
   ].filter(Boolean).filter(function(l){ return l[1] !== undefined && l[1] !== null && l[1] !== ''; })
     .map(function(l){ return '<tr><td style="padding:4px 12px 4px 0;color:#888;">' + esc(l[0]) + '</td><td style="padding:4px 0;color:#111;font-weight:600;">' + esc(l[1]) + '</td></tr>'; }).join('');
-  const html = '<div style="font-family:Arial,sans-serif;max-width:560px;">'
-    + '<h2 style="color:#A51C24;">' + (which === 'day' ? 'See you tomorrow!' : 'Your event is one week away!') + '</h2>'
+  const li = function(t){ return '<li style="margin:0 0 8px;">' + t + '</li>'; };
+  const weekHtml = '<div style="font-family:Arial,sans-serif;max-width:560px;color:#333;font-size:14px;line-height:1.5;">'
+    + '<p>Hey ' + esc(first) + ', this is Cole with Lucky Booths. We are excited for your event ' + (which === 'day' ? 'tomorrow' : 'in 2 days') + '!</p>'
+    + (which === 'day' ? '<p><em>If you already replied to our email from yesterday, thank you! Please disregard this one. We send it twice just to make sure nothing gets missed.</em></p>' : '')
+    + '<p>Here is what we have on file:</p>'
+    + '<table style="border-collapse:collapse;font-size:14px;">' + rows + '</table>'
+    + '<p style="margin-top:16px;">Here is a list of quick verification questions below. If you want to get back to us on these, that would be fantastic!</p>'
+    + '<ul style="padding-left:20px;">'
+    + li('What is the exact event address?')
+    + li('Who will be our &ldquo;day of event&rdquo; contact, and what&rsquo;s the best phone number to reach them?')
+    + li('What time does your event start and end?')
+    + li('For the photo strip overlay we include the option of having names/writing, and/or the event date. If you would like a custom logo, image, or design, we offer that as an add-on for $20. (Feel free to send inspiration or a logo if applicable.)')
+    + li('Is the event indoor or outdoor?')
+    + '</ul>'
+    + '<p><strong>A few things to know before your event:</strong></p>'
+    + '<ul style="padding-left:20px;">'
+    + li('We arrive 30&ndash;40 minutes early to set up so everything is ready before your event starts.')
+    + li('If you&rsquo;d like to extend your booth time during the event, additional hours are $100 per hour.')
+    + li('We encourage our photo booth to be set up in a shaded/covered area. If shade or cover isn&rsquo;t available, we can provide a 10&prime; &times; 10&prime; canopy for $15.')
+    + '</ul>'
+    + '<p>Just reply to this email, or call or text us at 385-222-7200. Let us know if you have any questions. We can&rsquo;t wait to celebrate with you!</p>'
+    + '<p style="margin-top:20px;font-size:12px;color:#aaa;">Lucky Booths, Photo Booth Rentals, Utah</p></div>';
+  const html = (which === 'two' || which === 'day') ? weekHtml : '<div style="font-family:Arial,sans-serif;max-width:560px;">'
+    + '<h2 style="color:#A51C24;">' + 'Your event is one week away!' + '</h2>'
     + '<p style="color:#444;">Hi ' + esc(first) + ', your Lucky Booths photo booth is ' + when + ' and we are so excited to be part of it.</p>'
     + '<p style="color:#444;">Please take a quick look at your booking details below and make sure everything is correct:</p>'
     + '<table style="border-collapse:collapse;font-size:14px;">' + rows + '</table>'
     + '<p style="margin-top:16px;font-size:13px;color:#555;">If anything needs to change (time, address, setup spot), just reply to this email or call or text us at 385-222-7200.</p>'
     + '<p style="margin-top:20px;font-size:12px;color:#aaa;">Lucky Booths, Photo Booth Rentals, Utah</p></div>';
-  const subject = which === 'day' ? 'See you tomorrow! Your Lucky Booths details' : 'One week until your Lucky Booths event';
+  const subject = which === 'day' ? 'Your Lucky Booths event is tomorrow! A few quick questions' : which === 'two' ? 'Your Lucky Booths event is in 2 days! A few quick questions' : 'One week until your Lucky Booths event';
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -175,13 +197,14 @@ module.exports = async function handler(req, res) {
       }
     }
     // 1-week and day-before countdown emails to the customer
-    const wk = daysOut(7), dayBefore = daysOut(1); const countdown = [];
+    const wk = daysOut(7), twoOut = daysOut(2), dayBefore = daysOut(1); const countdown = [];
     for (const row of rows) {
       let b = row.data; if (typeof b === 'string') { try { b = JSON.parse(b); } catch(e){ continue; } }
       if (!b || !b.date || String(b.id||'').indexOf('CNK-') !== 0) continue;
       if ((b.status||'').toLowerCase() === 'cancelled') continue;
       let which = null, flag = null;
       if (b.date === wk && !b.weekReminderSent) { which = 'week'; flag = 'weekReminderSent'; }
+      else if (b.date === twoOut && !b.twoDayReminderSent) { which = 'two'; flag = 'twoDayReminderSent'; }
       else if (b.date === dayBefore && !b.dayBeforeReminderSent) { which = 'day'; flag = 'dayBeforeReminderSent'; }
       if (!which) continue;
       const ok = await sendCountdownEmail(b, which);
