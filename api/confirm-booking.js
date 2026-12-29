@@ -52,6 +52,11 @@ module.exports = async function handler(req, res) {
         if (!auth.requireAdmin(req, res)) return;
       }
     }
+    // Admin resend by booking id: start from the stored record so nothing (email, signature) is missing.
+    if (admin && type === 'confirm' && b && b.id && String(b.id).indexOf('CNK-') === 0) {
+      const rec = await findRecord('booking', String(b.id));
+      if (rec) { b = Object.assign({}, rec, b); req.__markConfirmId = String(b.id); }
+    }
 
     // ----- PARTNERSHIP agreement signed: email BOTH the partner and CNK -----
     if (type === 'partnership') {
