@@ -41,7 +41,7 @@ module.exports = async function handler(req, res) {
         const r = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { 'Authorization': 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ from: FROM, to: [to], reply_to: 'photos@cnkbooths.com', subject: 'Please sign your Lucky Booths rental agreement (' + (b.id||'') + ')', html: html })
+          body: JSON.stringify({ from: FROM, to: [to], reply_to: 'photos@luckybooths.com', subject: 'Please sign your Lucky Booths rental agreement (' + (b.id||'') + ')', html: html })
         });
         const out = await r.json();
         if (r.ok) emailed = true; else emailError = (out && out.message) || ('HTTP ' + r.status);
