@@ -75,14 +75,14 @@ async function sendCountdownEmail(b, which){
     + li('If you&rsquo;d like to extend your booth time during the event, additional hours are $200 per hour.')
     + li('We encourage our photo booth to be set up in a shaded/covered area. If shade or cover isn&rsquo;t available, we can provide a 10&prime; &times; 10&prime; canopy for $15.')
     + '</ul>'
-    + '<p>Just reply to this email, or call or text us at 385-222-7200. Let us know if you have any questions. We can&rsquo;t wait to celebrate with you!</p>'
+    + '<p>Just reply to this email, or call or text us at 385-203-9665. Let us know if you have any questions. We can&rsquo;t wait to celebrate with you!</p>'
     + '<p style="margin-top:20px;font-size:12px;color:#aaa;">Lucky Booths, Photo Booth Rentals, Utah</p></div>';
   const html = (which === 'two' || which === 'day') ? weekHtml : '<div style="font-family:Arial,sans-serif;max-width:560px;">'
     + '<h2 style="color:#A51C24;">' + 'Your event is one week away!' + '</h2>'
     + '<p style="color:#444;">Hi ' + esc(first) + ', your Lucky Booths photo booth is ' + when + ' and we are so excited to be part of it.</p>'
     + '<p style="color:#444;">Please take a quick look at your booking details below and make sure everything is correct:</p>'
     + '<table style="border-collapse:collapse;font-size:14px;">' + rows + '</table>'
-    + '<p style="margin-top:16px;font-size:13px;color:#555;">If anything needs to change (time, address, setup spot), just reply to this email or call or text us at 385-222-7200.</p>'
+    + '<p style="margin-top:16px;font-size:13px;color:#555;">If anything needs to change (time, address, setup spot), just reply to this email or call or text us at 385-203-9665.</p>'
     + '<p style="margin-top:20px;font-size:12px;color:#aaa;">Lucky Booths, Photo Booth Rentals, Utah</p></div>';
   const subject = which === 'day' ? 'Your Lucky Booths event is tomorrow! A few quick questions' : which === 'two' ? 'Your Lucky Booths event is in 2 days! A few quick questions' : 'One week until your Lucky Booths event';
   try {
