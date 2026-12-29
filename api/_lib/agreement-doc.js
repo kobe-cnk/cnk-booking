@@ -2,8 +2,8 @@
 // Terms text mirrors the printable agreement in the admin panel.
 const CLAUSES=[
       ['1. Parties & Equipment','CNK Booths LLC dba Lucky Booths ("Company") agrees to provide photo booth rental services to the Client named below for the event described herein.'],
-      ['2. Rental Period','The rental period and event timing are as specified below. Additional hours are billed at $150/hour.'],
-      ['3. Payment','A 50% deposit reserves the date. The remaining balance is due in full no later than fourteen (14) days before the event date. Prices include applicable sales tax; card payments include a 3% processing fee.'],
+      ['2. Rental Period','The rental period and event timing are as specified below. Additional hours are billed at $200/hour.'],
+      ['3. Payment','Full payment is due at the time of booking to reserve the event date. Fifty percent (50%) of the total is refundable if the client cancels more than fourteen (14) days before the event; see Cancellation below. Prices include applicable sales tax; card payments include a 3% processing fee.'],
       ['4. Delivery & Travel','Delivery within 50 miles round-trip is included. Beyond that, travel is billed at $1.25 per mile, or a custom agreed amount as noted.'],
       ['5. Setup & Space','Client must provide adequate space, a level surface, and access to a standard power outlet within 15 feet, unless otherwise arranged.'],
       ['6. Cancellation','Full payment is due at the time of booking to reserve the event date. If the client cancels more than 14 days before the event, one-half (50%) of the total payment is refundable and the remaining half is non-refundable. If the client cancels 14 days or fewer before the event, the entire payment is final and non-refundable for any reason. By booking, the client authorizes Lucky Booths to charge the card on file for the full amount at the time of booking under these terms.'],
