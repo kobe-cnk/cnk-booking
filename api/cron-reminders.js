@@ -72,7 +72,7 @@ async function sendCountdownEmail(b, which){
     + '<p><strong>A few things to know before your event:</strong></p>'
     + '<ul style="padding-left:20px;">'
     + li('We arrive 30&ndash;40 minutes early to set up so everything is ready before your event starts.')
-    + li('If you&rsquo;d like to extend your booth time during the event, additional hours are $100 per hour.')
+    + li('If you&rsquo;d like to extend your booth time during the event, additional hours are $200 per hour.')
     + li('We encourage our photo booth to be set up in a shaded/covered area. If shade or cover isn&rsquo;t available, we can provide a 10&prime; &times; 10&prime; canopy for $15.')
     + '</ul>'
     + '<p>Just reply to this email, or call or text us at 385-222-7200. Let us know if you have any questions. We can&rsquo;t wait to celebrate with you!</p>'
