@@ -1,11 +1,12 @@
 // Daily cron: find bookings whose event is EXACTLY 14 days away with a balance still owed,
-// email a 'collect final payment' reminder to photos@cnkbooths.com, and mark them reminded
+// email a 'collect final payment' reminder to photos@luckybooths.com, and mark them reminded
 // so each booking only triggers once. Scheduled via vercel.json crons (runs once/day).
 const { sql } = require('@vercel/postgres');
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
-const TO = 'photos@cnkbooths.com';
+const TO = 'photos@luckybooths.com';
 const FROM = require('./_lib/from')();
+const { timeRange } = require('./_lib/fmt');
 
 function money(n){ n = Number(n)||0; return '$' + n.toFixed(2); }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -43,6 +44,7 @@ function prettyDate(ymd){
   catch (e) { return String(ymd||''); }
 }
 
+const FAILED = [];
 // Customer countdown email: which = 'week' (7 days out), 'two' (2 days out) or 'day' (day before).
 async function sendCountdownEmail(b, which){
   const to = String(b.email || '').trim();
@@ -50,7 +52,7 @@ async function sendCountdownEmail(b, which){
   const first = String(b.first || b.name || 'there').split(' ')[0];
   const when = 'one week away';
   const rows = [
-    ['Event date', prettyDate(b.date)], ['Event type', b.eventType], ['Venue / location', b.location],
+    ['Event date', prettyDate(b.date)], ['Event time', timeRange(b)], ['Event type', b.eventType], ['Venue / location', b.location],
     ['Package', b.packageLabel || b.package], ['Guests', b.guests], ['Reference', b.id],
     (Number(b.balance) > 0.005 ? ['Balance due', money(b.balance)] : null)
   ].filter(Boolean).filter(function(l){ return l[1] !== undefined && l[1] !== null && l[1] !== ''; })
@@ -58,7 +60,7 @@ async function sendCountdownEmail(b, which){
   const li = function(t){ return '<li style="margin:0 0 8px;">' + t + '</li>'; };
   const weekHtml = '<div style="font-family:Arial,sans-serif;max-width:560px;color:#333;font-size:14px;line-height:1.5;">'
     + '<p>Hey ' + esc(first) + ', this is Lucky Booths! We are excited for your event ' + (which === 'day' ? 'tomorrow' : 'in 2 days') + '!</p>'
-    + (which === 'day' ? '<p><em>If you already replied to our email from yesterday, thank you! Please disregard this one. We send it twice just to make sure nothing gets missed.</em></p>' : '')
+    + (which === 'day' && b.twoDayReminderSent ? '<p><em>If you already replied to our email from yesterday, thank you! Please disregard this one. We send it twice just to make sure nothing gets missed.</em></p>' : '')
     + '<p>Here is what we have on file:</p>'
     + '<table style="border-collapse:collapse;font-size:14px;">' + rows + '</table>'
     + '<p style="margin-top:16px;">Here is a list of quick verification questions below. If you want to get back to us on these, that would be fantastic!</p>'
@@ -91,9 +93,9 @@ async function sendCountdownEmail(b, which){
       headers: { 'Authorization': 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: FROM, to: [to], reply_to: TO, subject: subject, html: html })
     });
-    if (!r.ok) { try { console.error('countdown email failed', b.id, which, r.status, await r.text()); } catch (e) {} }
+    if (!r.ok) { let t = ''; try { t = await r.text(); } catch (e) {} console.error('countdown email failed', b.id, which, r.status, t); FAILED.push({ b: b, which: which, error: 'HTTP ' + r.status + ' ' + t.slice(0, 200) }); }
     return r.ok;
-  } catch (e) { console.error('countdown email error', b.id, which, e && e.message); return false; }
+  } catch (e) { console.error('countdown email error', b.id, which, e && e.message); FAILED.push({ b: b, which: which, error: String(e && e.message || e) }); return false; }
 }
 
 // Card on file -> tell Kobe to charge it. The customer is NOT emailed.
@@ -128,7 +130,7 @@ async function sendClientEmail(b){
   const bal = money(b.balance);
   const html = '<div style="font-family:Arial,sans-serif;max-width:560px;">'
     + '<h2 style="color:#A51C24;">Your Lucky Booths event is 2 weeks away</h2>'
-    + '<p>Hi ' + esc(first) + ', your photo booth rental on <strong>' + esc(b.date) + '</strong> is coming up.</p>'
+    + '<p>Hi ' + esc(first) + ', your photo booth rental on <strong>' + esc(prettyDate(b.date)) + '</strong> is coming up.</p>'
     + '<p style="font-size:15px;">Balance due: <strong>' + esc(bal) + '</strong></p>'
     + '<p style="font-size:13px;color:#555;">Please reply to this email and we will send you a payment link.</p>'
     + '<p style="margin-top:20px;font-size:12px;color:#aaa;">Lucky Booths, Photo Booth Rentals, Utah</p>'
@@ -175,6 +177,7 @@ module.exports = async function handler(req, res) {
     if (auth !== ('Bearer ' + secret)) { res.status(401).json({ ok:false, error:'Unauthorized' }); return; }
   }
   if (!RESEND_KEY) { res.status(200).json({ ok:false, error:'Email not configured' }); return; }
+  FAILED.length = 0;
   try {
     const target = targetDateStr();
     const todayStr = todayDateStr();
@@ -213,7 +216,20 @@ module.exports = async function handler(req, res) {
         countdown.push(b.id + ':' + which);
       }
     }
-    res.status(200).json({ ok:true, target, sent, details, countdown });
+    // Tell the team if any customer email did not go out today.
+    if (FAILED.length) {
+      const label = { week: '1 week before', two: '2 days before', day: 'day before' };
+      const list = FAILED.map(function(f){ return '<li>' + esc(f.b.name || '') + ' &lt;' + esc(f.b.email || '') + '&gt; &middot; ' + esc(label[f.which] || f.which) + ' email &middot; event ' + esc(prettyDate(f.b.date)) + ' (' + esc(f.b.id) + ')<br><span style="color:#888;font-size:12px;">' + esc(f.error) + '</span></li>'; }).join('');
+      try {
+        await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: FROM, to: [TO], subject: 'Email FAILED: ' + FAILED.length + ' customer reminder' + (FAILED.length > 1 ? 's' : '') + ' did not send',
+            html: '<p>These customer emails did not send today. Please reach out to them directly:</p><ul>' + list + '</ul>' })
+        });
+      } catch (e) {}
+    }
+    res.status(200).json({ ok:true, target, sent, details, countdown, failed: FAILED.length });
   } catch (e) {
     res.status(200).json({ ok:false, error: String(e && e.message || e) });
   }
