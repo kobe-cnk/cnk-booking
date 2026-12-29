@@ -176,6 +176,9 @@ module.exports = async function handler(req, res) {
     const auth = req.headers['authorization'] || '';
     if (auth !== ('Bearer ' + secret)) { res.status(401).json({ ok:false, error:'Unauthorized' }); return; }
   }
+  // Runs at 16:00 and 17:00 UTC; only the run that lands at 10 AM Utah time (MST or MDT) does the work.
+  const denverHour = Number(new Date().toLocaleString('en-US', { timeZone: 'America/Denver', hour: 'numeric', hour12: false }));
+  if (denverHour !== 10 && !(req.query && req.query.force === '1')) { res.status(200).json({ ok:true, skipped:'not 10am Mountain', denverHour }); return; }
   if (!RESEND_KEY) { res.status(200).json({ ok:false, error:'Email not configured' }); return; }
   FAILED.length = 0;
   try {
