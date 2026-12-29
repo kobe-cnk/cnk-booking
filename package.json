@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "dependencies": {
     "square": "^37.0.0",
-    "@vercel/postgres": "^0.10.0"
+    "@vercel/postgres": "^0.10.0",
+    "pdf-lib": "^1.17.1"
   }
 }
