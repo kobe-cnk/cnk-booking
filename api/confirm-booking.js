@@ -46,7 +46,7 @@ module.exports = async function handler(req, res) {
         if (!rec) { res.status(400).json({ ok: false, error: 'not_found' }); return; }
         if (rec.confirmEmailSent) { res.status(200).json({ ok: true, skipped: 'already_sent' }); return; }
         b = rec;
-        try { await sql`UPDATE bookings SET data = data || ${JSON.stringify({ confirmEmailSent: Date.now() })}::jsonb WHERE id = ${id}`; } catch (e) {}
+        req.__markConfirmId = id;
       } else {
         if (!auth.requireAdmin(req, res)) return;
       }
@@ -109,30 +109,54 @@ module.exports = async function handler(req, res) {
       return;
     }
 
-    // ----- CONFIRMATION email (default) -----
-    const rows = [
-      ['Reference', b.id], ['Event date', b.date], ['Package', b.package],
-      ['Event type', b.eventType], ['Location', b.location],
+    // ----- CONFIRMATION email (default): booking details + receipt + signed agreement attached -----
+    const tr = function(l){ return '<tr><td style="padding:4px 14px 4px 0;color:#888;">' + esc(l[0]) + '</td><td style="padding:4px 0;color:#111;font-weight:600;text-align:right;">' + esc(l[1]) + '</td></tr>'; };
+    const keep = function(l){ return l && l[1] !== undefined && l[1] !== null && l[1] !== ''; };
+    const details = [
+      ['Reference', b.id], ['Event date', b.date], ['Event type', b.eventType], ['Venue / location', b.location],
+      ['Guests', b.guests], ['Package', b.packageLabel || b.package]
+    ].filter(keep).map(tr).join('');
+    const paidWith = b.cardLast4 ? ((b.cardBrand || 'Card') + ' ending ' + b.cardLast4) : '';
+    const receipt = [
+      ['Base price', money(b.basePrice)],
+      (Number(b.extraCost) > 0 ? ['Extra hours', money(b.extraCost)] : null),
+      ['Sales tax (7.45%)', money(b.tax)],
+      (Number(b.deliveryFee || b.delivery) > 0 ? ['Delivery', money(b.deliveryFee || b.delivery)] : null),
+      (Number(b.ccFee) > 0 ? ['Card fee (3%)', money(b.ccFee)] : null),
       (Number(b.discount) > 0 ? ['Discount', '-' + money(b.discount)] : null),
       (Number(b.promoDiscount) > 0 ? ['Promo' + (b.promoCode ? ' ' + b.promoCode : ''), '-' + money(b.promoDiscount)] : null),
-      ['Total', money(b.price)], ['Paid', money(b.deposit)], ['Balance due', money(b.balance)]
-    ].filter(Boolean).filter(function(l){ return l[1] !== undefined && l[1] !== null && l[1] !== ''; })
-      .map(function(l){ return '<tr><td style="padding:4px 12px 4px 0;color:#888;">' + esc(l[0]) + '</td><td style="padding:4px 0;color:#111;font-weight:600;">' + esc(l[1]) + '</td></tr>'; }).join('');
+      ['Total', money(b.price)], ['Amount paid', money(b.deposit)],
+      (paidWith ? ['Paid with', paidWith] : null),
+      ['Balance due', money(b.balance)]
+    ].filter(keep).map(tr).join('');
+    const signed = !!(b.paperwork && (b.paperwork.signature || b.paperwork.agreedAt));
     const html = '<div style="font-family:Arial,sans-serif;max-width:560px;">'
       + '<h2 style="color:#A51C24;">Your Lucky Booths Booking is Confirmed</h2>'
-      + '<p style="color:#444;">Hi ' + esc((b.name||'there').split(' ')[0]) + ', thank you for booking with Lucky Booths! Here are your details:</p>'
-      + '<table style="border-collapse:collapse;font-size:14px;">' + rows + '</table>'
-      + (Number(b.balance)>0 ? ('<p style="margin-top:16px;font-size:13px;color:#555;">Your remaining balance of ' + money(b.balance) + ' will be collected before your event.</p>') : '')
-      + '<p style="margin-top:16px;font-size:13px;color:#555;">Questions? Just reply to this email or contact us at photos@cnkbooths.com.</p>'
+      + '<p style="color:#444;">Hi ' + esc((b.name||'there').split(' ')[0]) + ', thank you for booking with Lucky Booths! We are so excited to be part of your event.</p>'
+      + '<h3 style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#888;margin:18px 0 6px;">Event details</h3>'
+      + '<table style="border-collapse:collapse;font-size:14px;width:100%;">' + details + '</table>'
+      + '<h3 style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#888;margin:18px 0 6px;">Receipt</h3>'
+      + '<table style="border-collapse:collapse;font-size:14px;width:100%;">' + receipt + '</table>'
+      + (signed ? '<p style="margin-top:16px;font-size:13px;color:#555;">Your signed rental agreement is attached to this email for your records.</p>' : '')
+      + (Number(b.balance)>0.005 ? ('<p style="margin-top:12px;font-size:13px;color:#555;">Your remaining balance of ' + money(b.balance) + ' will be collected before your event.</p>') : '')
+      + '<p style="margin-top:16px;font-size:13px;color:#555;">Questions or changes? Reply to this email or call or text us at 385-222-7200.</p>'
       + '<p style="margin-top:20px;font-size:12px;color:#aaa;">Lucky Booths — Photo Booth Rentals, Utah</p></div>';
     const subject = 'Your Lucky Booths booking is confirmed (' + (b.id||'') + ')';
+    const payload = { from: FROM, to: [to], reply_to: REPLY_TO, subject: subject, html: html };
+    if (signed) {
+      try {
+        const doc = require('./_lib/agreement-doc')(b);
+        payload.attachments = [{ filename: 'Lucky-Booths-Rental-Agreement-' + (b.id||'') + '.html', content: Buffer.from(doc, 'utf8').toString('base64') }];
+      } catch (e) { console.error('agreement attachment failed', b.id, e && e.message); }
+    }
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject: subject, html: html })
+      body: JSON.stringify(payload)
     });
     const out = await r.json();
-    if (!r.ok) { res.status(200).json({ ok: false, error: (out && out.message) || ('HTTP ' + r.status) }); return; }
+    if (!r.ok) { console.error('confirmation email failed', b.id, r.status, JSON.stringify(out)); res.status(200).json({ ok: false, error: (out && out.message) || ('HTTP ' + r.status) }); return; }
+    if (req.__markConfirmId) { try { await sql`UPDATE bookings SET data = data || ${JSON.stringify({ confirmEmailSent: Date.now() })}::jsonb WHERE id = ${req.__markConfirmId}`; } catch (e) {} }
     res.status(200).json({ ok: true, id: out.id });
   } catch (e) {
     res.status(200).json({ ok: false, error: String(e && e.message || e) });
