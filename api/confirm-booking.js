@@ -18,7 +18,8 @@ async function findRecord(kind, id) {
   return null;
 }
 const FROM = require('./_lib/from')();
-const REPLY_TO = 'photos@cnkbooths.com';
+const { prettyDate, timeRange } = require('./_lib/fmt');
+const REPLY_TO = 'photos@luckybooths.com';
 
 function money(n){ n = Number(n)||0; return '$' + n.toFixed(2); }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -66,10 +67,10 @@ module.exports = async function handler(req, res) {
         ? p.agreementHtml
         : ('<p style="color:#444;">Venue: ' + esc(p.venueName||'') + ' &middot; Signer: ' + esc(p.signerName||'') + ' &middot; Email: ' + esc(p.email||'') + ' &middot; Phone: ' + esc(p.phone||'') + ' &middot; Date: ' + esc(p.signDate||'') + '</p>');
       const footer = '<hr style="border:none;border-top:1px solid #ddd;margin:18px 0;">'
-        + '<p style="font-size:12px;color:#888;">This copy was generated automatically when the agreement was signed at cnkbooths.com. Questions? Contact photos@cnkbooths.com.</p>'
+        + '<p style="font-size:12px;color:#888;">This copy was generated automatically when the agreement was signed at cnkbooths.com. Questions? Contact photos@luckybooths.com.</p>'
         + '<p style="margin-top:8px;font-size:12px;color:#aaa;">CNK Booths LLC dba Lucky Booths \u2014 Photo Booth Partnerships, Utah</p></div>';
       const html = intro + body + footer;
-      const recipients = ['photos@cnkbooths.com'];
+      const recipients = ['photos@luckybooths.com'];
       if (partnerEmail && partnerEmail.indexOf('@') !== -1) recipients.push(partnerEmail);
       const pr = await fetch('https://api.resend.com/emails', {
         method: 'POST',
@@ -88,14 +89,14 @@ module.exports = async function handler(req, res) {
     // ----- CANCELLATION email -----
     if (type === 'cancel') {
       const crows = [
-        ['Reference', b.id], ['Event date', b.date], ['Package', b.package], ['Location', b.location]
+        ['Reference', b.id], ['Event date', prettyDate(b.date)], ['Package', b.packageLabel || b.package], ['Location', b.location]
       ].filter(function(l){ return l[1] !== undefined && l[1] !== null && l[1] !== ''; })
         .map(function(l){ return '<tr><td style="padding:4px 12px 4px 0;color:#888;">' + esc(l[0]) + '</td><td style="padding:4px 0;color:#111;font-weight:600;">' + esc(l[1]) + '</td></tr>'; }).join('');
       const chtml = '<div style="font-family:Arial,sans-serif;max-width:560px;">'
         + '<h2 style="color:#A51C24;">Your Lucky Booths reservation has been cancelled</h2>'
         + '<p style="color:#444;">Hi ' + esc((b.name||'there').split(' ')[0]) + ', this confirms your Lucky Booths photo booth reservation has been cancelled. Here are the details:</p>'
         + '<table style="border-collapse:collapse;font-size:14px;">' + crows + '</table>'
-        + '<p style="margin-top:16px;font-size:13px;color:#555;">If any deposit you paid is eligible for a refund, it will be returned to your original payment method. If this was a mistake or you\'d like to rebook a different date, just reply to this email or contact us at photos@cnkbooths.com.</p>'
+        + '<p style="margin-top:16px;font-size:13px;color:#555;">If any deposit you paid is eligible for a refund, it will be returned to your original payment method. If this was a mistake or you\'d like to rebook a different date, just reply to this email or contact us at photos@luckybooths.com.</p>'
         + '<p style="margin-top:16px;font-size:13px;color:#555;">We\'d still love to be part of your next event!</p>'
         + '<p style="margin-top:20px;font-size:12px;color:#aaa;">Lucky Booths — Photo Booth Rentals, Utah</p></div>';
       const cr = await fetch('https://api.resend.com/emails', {
@@ -113,7 +114,7 @@ module.exports = async function handler(req, res) {
     const tr = function(l){ return '<tr><td style="padding:4px 14px 4px 0;color:#888;">' + esc(l[0]) + '</td><td style="padding:4px 0;color:#111;font-weight:600;text-align:right;">' + esc(l[1]) + '</td></tr>'; };
     const keep = function(l){ return l && l[1] !== undefined && l[1] !== null && l[1] !== ''; };
     const details = [
-      ['Reference', b.id], ['Event date', b.date], ['Event type', b.eventType], ['Venue / location', b.location],
+      ['Reference', b.id], ['Event date', prettyDate(b.date)], ['Event time', timeRange(b)], ['Event type', b.eventType], ['Venue / location', b.location],
       ['Guests', b.guests], ['Package', b.packageLabel || b.package]
     ].filter(keep).map(tr).join('');
     const paidWith = b.cardLast4 ? ((b.cardBrand || 'Card') + ' ending ' + b.cardLast4) : '';
@@ -145,8 +146,8 @@ module.exports = async function handler(req, res) {
     const payload = { from: FROM, to: [to], reply_to: REPLY_TO, subject: subject, html: html };
     if (signed) {
       try {
-        const doc = require('./_lib/agreement-doc')(b);
-        payload.attachments = [{ filename: 'Lucky-Booths-Rental-Agreement-' + (b.id||'') + '.html', content: Buffer.from(doc, 'utf8').toString('base64') }];
+        const pdf = await require('./_lib/agreement-pdf')(b);
+        payload.attachments = [{ filename: 'Lucky-Booths-Rental-Agreement-' + (b.id||'') + '.pdf', content: pdf.toString('base64') }];
       } catch (e) { console.error('agreement attachment failed', b.id, e && e.message); }
     }
     const r = await fetch('https://api.resend.com/emails', {
@@ -155,7 +156,19 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify(payload)
     });
     const out = await r.json();
-    if (!r.ok) { console.error('confirmation email failed', b.id, r.status, JSON.stringify(out)); res.status(200).json({ ok: false, error: (out && out.message) || ('HTTP ' + r.status) }); return; }
+    if (!r.ok) {
+      console.error('confirmation email failed', b.id, r.status, JSON.stringify(out));
+      // Let the team know a customer did not get their confirmation.
+      try {
+        await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: FROM, to: [REPLY_TO], subject: 'Email FAILED: confirmation for ' + (b.name || b.id || ''),
+            html: '<p>The booking confirmation email to <strong>' + esc(to) + '</strong> did not send.</p><p>Booking ' + esc(b.id) + ' (' + esc(prettyDate(b.date)) + ')<br>Error: ' + esc((out && out.message) || ('HTTP ' + r.status)) + '</p><p>Please reach out to the customer directly.</p>' })
+        });
+      } catch (e2) {}
+      res.status(200).json({ ok: false, error: (out && out.message) || ('HTTP ' + r.status) }); return;
+    }
     if (req.__markConfirmId) { try { await sql`UPDATE bookings SET data = data || ${JSON.stringify({ confirmEmailSent: Date.now() })}::jsonb WHERE id = ${req.__markConfirmId}`; } catch (e) {} }
     res.status(200).json({ ok: true, id: out.id });
   } catch (e) {
