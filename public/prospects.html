@@ -126,6 +126,7 @@ h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif}
     <input id="a-name" placeholder="Venue name *" autocomplete="off">
     <input id="a-phone" placeholder="Phone" autocomplete="off">
     <input id="a-city" placeholder="City" autocomplete="off">
+    <select id="a-state"><option value="">State</option><option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>FL</option><option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option></select>
     <input id="a-type" placeholder="Venue type (e.g. Sports bar)" autocomplete="off">
     <input id="a-web" placeholder="Website (optional)" autocomplete="off">
     <input id="a-contact" placeholder="Contact name / role (optional)" autocomplete="off">
@@ -146,7 +147,7 @@ h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif}
     <div class="controls">
       <input type="search" id="q" placeholder="Search venue, city, contact…" oninput="render()">
       <select id="f-status" onchange="render()"><option value="">All statuses</option></select>
-      <select id="f-city" onchange="render()"><option value="">All cities</option></select>
+      <select id="f-state" onchange="render()"><option value="">All states</option></select>
       <select id="f-caller" onchange="render()">
         <option value="">All callers</option>
         <option value="Kobe">Kobe</option>
@@ -248,13 +249,16 @@ function cls(s){s=(s||'').toLowerCase();
 }
 function telHref(p){var d=(p||'').replace(/[^0-9]/g,'');if(d.length===10)d='1'+d;return d?('tel:+'+d):'';}
 function esc(s){return(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+// State for a prospect: saved value, or a best guess from the phone's area code.
+var AREA_STATE={'480':'AZ','602':'AZ','623':'AZ','520':'AZ','928':'AZ','801':'UT','385':'UT','435':'UT','208':'ID','986':'ID','702':'NV','725':'NV','775':'NV','615':'TN','629':'TN','303':'CO','720':'CO','719':'CO','970':'CO'};
+function stateOf(p){ if(p&&p.state) return String(p.state).toUpperCase(); var d=String((p&&p.phone)||'').replace(/\D/g,''); if(d.length===11&&d[0]==='1') d=d.slice(1); return AREA_STATE[d.slice(0,3)]||''; }
 
 function paint(){
   document.getElementById('offline').style.display=state.offline?'block':'none';
   updateStats();
-  var cityf=document.getElementById('f-city'),cur=cityf.value;
-  var cities=Array.from(new Set(state.list.map(function(p){return p.city}).filter(Boolean))).sort();
-  cityf.innerHTML='<option value="">All cities</option>'+cities.map(function(c){return'<option '+(c===cur?'selected':'')+'>'+esc(c)+'</option>'}).join('');
+  var stf=document.getElementById('f-state'),cur=stf.value;
+  var states=Array.from(new Set(state.list.map(stateOf).filter(Boolean))).sort();
+  stf.innerHTML='<option value="">All states</option>'+states.map(function(c){return'<option '+(c===cur?'selected':'')+'>'+esc(c)+'</option>'}).join('');
   render();
 }
 // Clickable stat tile — clicking filters the list to that segment (toggle off to show all).
@@ -278,18 +282,18 @@ function updateStats(){
 
 function render(){
   var q=(document.getElementById('q').value||'').toLowerCase();
-  var fs=document.getElementById('f-status').value, fc=document.getElementById('f-city').value;
+  var fs=document.getElementById('f-status').value, fc=document.getElementById('f-state').value;
   var fcaller=(document.getElementById('f-caller')||{}).value||'';
   var view=state.view||'';
   var rows=state.list.filter(function(p){
     if(fs&&(p.status||'Not called')!==fs)return false;
-    if(fc&&p.city!==fc)return false;
+    if(fc&&stateOf(p)!==fc)return false;
     if(fcaller){ if(fcaller==='__none__'){ if(p.caller)return false; } else if((p.caller||'')!==fcaller)return false; }
     if(view==='today'&&!isToday(lcTs(p)))return false;
     if(view==='contacted'&&!(p.status&&p.status!=='Not called'))return false;
     if(view==='interested'&&!(cls(p.status)==='s-interested'||cls(p.status)==='s-booked'))return false;
     if(view==='remaining'&&!(!p.status||p.status==='Not called'))return false;
-    if(q){var hay=((p.name||'')+' '+(p.city||'')+' '+(p.area||'')+' '+(p.contact||'')+' '+(p.venueType||'')).toLowerCase();if(hay.indexOf(q)<0)return false;}
+    if(q){var hay=((p.name||'')+' '+(p.city||'')+' '+stateOf(p)+' '+(p.area||'')+' '+(p.contact||'')+' '+(p.venueType||'')).toLowerCase();if(hay.indexOf(q)<0)return false;}
     return true;
   });
   var sort=(document.getElementById('f-sort')||{}).value||'foot';
@@ -324,6 +328,7 @@ function card(p){
       '<div class="v-name"><span class="pill"></span><input class="nameinp" value="'+esc(p.name)+'" placeholder="Venue name" onchange="edit(this,\''+id+'\',\'name\')"></div>'+
       '<div class="metarow">'+
         '<input class="inp metainp" value="'+esc(p.city)+'" placeholder="City" onchange="edit(this,\''+id+'\',\'city\')">'+
+        '<input class="inp metainp" value="'+esc(stateOf(p))+'" placeholder="State" maxlength="2" style="max-width:64px;text-transform:uppercase" onchange="this.value=this.value.toUpperCase().trim();edit(this,\''+id+'\',\'state\');paint()">'+
         '<input class="inp metainp" value="'+esc(p.venueType)+'" placeholder="Type" onchange="edit(this,\''+id+'\',\'venueType\')">'+
       '</div>'+
       '<div class="webrow"><input class="inp webinp" value="'+esc(web)+'" placeholder="website" onchange="edit(this,\''+id+'\',\'website\')">'+webOpen+'</div>'+
@@ -407,7 +412,7 @@ window.editDate=function(el,id){
 };
 
 window.addVenue=function(){
-  ['a-name','a-phone','a-city','a-type','a-web','a-contact','a-notes'].forEach(function(i){var e=document.getElementById(i);if(e)e.value='';});
+  ['a-name','a-phone','a-city','a-state','a-type','a-web','a-contact','a-notes'].forEach(function(i){var e=document.getElementById(i);if(e)e.value='';});
   document.getElementById('a-err').textContent='';
   document.getElementById('addgate').classList.add('show');
   var n=document.getElementById('a-name'); if(n)n.focus();
@@ -418,7 +423,7 @@ window.submitVenue=function(){
   var name=v('a-name');
   if(!name){document.getElementById('a-err').textContent='Venue name is required.';return;}
   var web=v('a-web'); if(web && !/^https?:\/\//i.test(web)) web='https://'+web;
-  var p={ id:'v-'+Date.now(), name:name, phone:v('a-phone'), city:v('a-city'),
+  var p={ id:'v-'+Date.now(), name:name, phone:v('a-phone'), city:v('a-city'), state:(v('a-state')||'').toUpperCase(),
           venueType:v('a-type'), website:web, contact:v('a-contact'), notes:v('a-notes'),
           status:'Not called', created:Date.now() };
   state.list.unshift(p); cacheSave(); closeAdd(); paint();
