@@ -84,6 +84,26 @@ textarea.inp{resize:vertical;min-height:38px;line-height:1.4}
   .lcdate{width:160px}
 }
 
+/* Signed-in bar + users panel */
+.userbar{position:absolute;top:18px;right:0;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--dim2)}
+.top{position:relative}
+.userbar .ubtn{background:var(--panel);border:1px solid var(--line);color:var(--cream);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+.userbar .ubtn.gold{border-color:var(--gold);color:var(--gold)}
+.ulist{max-height:190px;overflow:auto;margin:0 0 14px;border:1px solid var(--line);border-radius:9px}
+.urow{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.urow:last-child{border-bottom:0}
+.urow small{color:var(--dim2)}
+.urow button{background:none;border:0;color:#e0a0a0;cursor:pointer;font-size:12px}
+@media(max-width:640px){.userbar{position:static;justify-content:flex-end;margin-bottom:6px}}
+/* Multi-select status filter */
+.msel{position:relative}
+.msel-btn{background:var(--panel2);border:1px solid var(--line);color:var(--cream);border-radius:9px;padding:9px 11px;font-size:13px;font-family:inherit;cursor:pointer;min-width:150px;text-align:left}
+.msel-btn:after{content:" \25BE";color:var(--dim2)}
+.msel-panel{display:none;position:absolute;z-index:40;top:calc(100% + 4px);left:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.msel.open .msel-panel{display:block}
+.msel-panel label{display:flex;gap:8px;align-items:center;padding:6px 6px;font-size:13px;cursor:pointer;border-radius:6px}
+.msel-panel label:hover{background:var(--panel2)}
+.msel-clear{width:100%;margin-top:6px;background:none;border:1px solid var(--line);color:var(--dim2);border-radius:7px;padding:6px;font-size:12px;cursor:pointer}
 /* Login gate */
 .gate{position:fixed;inset:0;background:var(--bg);z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
 .gate.show{display:flex}
@@ -111,11 +131,27 @@ h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif}
 <div class="gate" id="gate">
   <div class="gatebox">
     <h2>CNK <span>Prospecting</span></h2>
-    <p>Sign in with your CNK admin login.</p>
-    <input type="email" id="g-email" placeholder="Email" autocomplete="username">
+    <p>Sign in with your username and password.</p>
+    <input type="text" id="g-email" placeholder="Username" autocomplete="username" autocapitalize="off">
     <input type="password" id="g-pass" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')gateLogin()">
     <button class="btn" onclick="gateLogin()">Sign In</button>
     <div class="gate-err" id="g-err"></div>
+  </div>
+</div>
+
+<div class="gate" id="usersgate">
+  <div class="gatebox addbox">
+    <h2>Prospecting <span>users</span></h2>
+    <p>People here can sign in to the prospecting page only. They can't see bookings, pricing or the admin side.</p>
+    <div class="ulist" id="u-list"></div>
+    <input id="u-name" placeholder="Name (shows as the caller, e.g. Todd)" autocomplete="off">
+    <input id="u-user" placeholder="Username (e.g. todd)" autocomplete="off" autocapitalize="off">
+    <input id="u-pass" type="password" placeholder="Password (6+ characters)" autocomplete="new-password">
+    <div style="display:flex;gap:8px;margin-top:2px">
+      <button class="btn ghost" style="flex:0 0 92px" onclick="closeUsers()">Close</button>
+      <button class="btn" style="flex:1;white-space:nowrap" onclick="addUser()">Add user</button>
+    </div>
+    <div class="gate-err" id="u-err"></div>
   </div>
 </div>
 
@@ -141,12 +177,13 @@ h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif}
 
 <div class="wrap" id="app" style="display:none">
   <div class="top">
+    <div class="userbar" id="userbar"></div>
     <h1 class="title">CNK <span>Prospecting</span></h1>
-    <div class="sub">Phoenix metro cold-call list — shared across the team, live. &nbsp;<a href="/cnk-admin-x7k2m9" style="color:var(--gold-dim);text-decoration:none">← Back to admin</a></div>
+    <div class="sub">Cold-call list — shared across the team, live. &nbsp;<a id="backadmin" href="/cnk-admin-x7k2m9" style="color:var(--gold-dim);text-decoration:none">← Back to admin</a></div>
     <div class="stats" id="stats"></div>
     <div class="controls">
       <input type="search" id="q" placeholder="Search venue, city, contact…" oninput="render()">
-      <select id="f-status" onchange="render()"><option value="">All statuses</option></select>
+      <div class="msel" id="f-status"><button type="button" class="msel-btn" onclick="toggleMsel(event)">All statuses</button><div class="msel-panel" id="f-status-panel"></div></div>
       <select id="f-state" onchange="render()"><option value="">All states</option></select>
       <select id="f-caller" onchange="render()">
         <option value="">All callers</option>
@@ -183,12 +220,12 @@ h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif}
     var em=(document.getElementById('g-email').value||'').trim().toLowerCase();
     var pw=document.getElementById('g-pass').value||'';
     var err=document.getElementById('g-err'); err.textContent='Checking\u2026';
-    fetch('/api/admin-login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email:em,password:pw})}).then(function(r){return r.json();})
-      .then(function(j){ if(j&&j.ok){ try{sessionStorage.setItem(KEY,'1')}catch(e){} document.getElementById('g-pass').value=''; err.textContent=''; start(); } else { err.textContent=(j&&j.error==='not_configured')?'Admin login is not set up yet.':'Incorrect email or password.'; } })
+    fetch('/api/prospect-auth',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({action:'login',username:em,password:pw})}).then(function(r){return r.json();})
+      .then(function(j){ if(j&&j.ok){ window.ME={admin:!!j.admin,name:j.name||''}; document.getElementById('g-pass').value=''; err.textContent=''; start(); } else { err.textContent='Incorrect username or password.'; } })
       .catch(function(){ err.textContent='Could not reach the server. Try again.'; });
   };
   function boot(){
-    fetch('/api/admin-login',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){ if(j&&j.authed){ try{sessionStorage.setItem(KEY,'1')}catch(e){} start(); } else { try{sessionStorage.removeItem(KEY)}catch(e){} document.getElementById('gate').classList.add('show'); var e=document.getElementById('g-email'); if(e)e.focus(); } }).catch(function(){ document.getElementById('gate').classList.add('show'); });
+    fetch('/api/prospect-auth',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){ if(j&&j.authed){ window.ME={admin:!!j.admin,name:j.name||''}; start(); } else { try{sessionStorage.removeItem(KEY)}catch(e){} document.getElementById('gate').classList.add('show'); var e=document.getElementById('g-email'); if(e)e.focus(); } }).catch(function(){ document.getElementById('gate').classList.add('show'); });
     return;
     if(authed())start();
     else{document.getElementById('gate').classList.add('show');var e=document.getElementById('g-email');if(e)e.focus();}
@@ -202,11 +239,49 @@ var CALLERS=["","Kobe","Cole","Noah","Caleb","Todd"];
 var LS='cnk_prospects_cache';
 var state={list:[],offline:false,view:''};
 
+function paintUserbar(){
+  var me=window.ME||{admin:true,name:''};
+  var ub=document.getElementById('userbar'); if(!ub) return;
+  ub.innerHTML='<span>Signed in as <strong>'+esc(me.admin?'Admin':me.name)+'</strong></span>'+
+    (me.admin?'<button class="ubtn gold" onclick="openUsers()">+ Add user</button>':'')+
+    '<button class="ubtn" onclick="signOut()">Log out</button>';
+  var back=document.getElementById('backadmin'); if(back) back.style.display=me.admin?'':'none';
+}
+window.signOut=function(){ fetch('/api/prospect-auth',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({action:'logout'})}).finally(function(){ location.reload(); }); };
+function uapi(body){ return fetch('/api/prospect-auth',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)}).then(function(r){return r.json();}); }
+function loadUsers(){
+  var box=document.getElementById('u-list'); box.innerHTML='<div class="urow"><small>Loading…</small></div>';
+  uapi({action:'users'}).then(function(j){
+    var u=(j&&j.users)||[];
+    box.innerHTML=u.length?u.map(function(x){return '<div class="urow"><span>'+esc(x.name)+' <small>@'+esc(x.username)+'</small></span><span><button onclick="resetUser(\''+esc(x.username)+'\')" style="color:var(--gold)">new password</button> <button onclick="removeUser(\''+esc(x.username)+'\',\''+esc(x.name)+'\')">remove</button></span></div>';}).join(''):'<div class="urow"><small>No users yet.</small></div>';
+  }).catch(function(){ box.innerHTML='<div class="urow"><small>Could not load users.</small></div>'; });
+}
+window.openUsers=function(){ ['u-name','u-user','u-pass'].forEach(function(i){document.getElementById(i).value='';}); document.getElementById('u-err').textContent=''; document.getElementById('usersgate').classList.add('show'); loadUsers(); };
+window.closeUsers=function(){ document.getElementById('usersgate').classList.remove('show'); };
+window.addUser=function(){
+  var err=document.getElementById('u-err');
+  var name=document.getElementById('u-name').value.trim(), user=document.getElementById('u-user').value.trim(), pass=document.getElementById('u-pass').value;
+  err.textContent='Saving…';
+  uapi({action:'add',name:name,username:user,password:pass}).then(function(j){
+    if(j&&j.ok){ err.textContent='Added '+j.name+'. Username: '+j.username; ['u-name','u-user','u-pass'].forEach(function(i){document.getElementById(i).value='';}); if(CALLERS.indexOf(j.name)<0) CALLERS.push(j.name); loadUsers(); }
+    else err.textContent=(j&&j.error)||'Could not add user.';
+  }).catch(function(){ err.textContent='Could not reach the server.'; });
+};
+window.removeUser=function(u,n){ if(!confirm('Remove '+n+'? They will lose access right away.'))return; uapi({action:'remove',username:u}).then(loadUsers); };
+window.resetUser=function(u){ var pw=prompt('New password for @'+u+' (6+ characters):'); if(!pw)return; uapi({action:'reset',username:u,password:pw}).then(function(j){ alert(j&&j.ok?'Password updated.':((j&&j.error)||'Could not update.')); }); };
+
+function pickedStatuses(){ return [].map.call(document.querySelectorAll('#f-status-panel input:checked'),function(i){return i.value;}); }
+window.toggleMsel=function(e){ e.stopPropagation(); document.getElementById('f-status').classList.toggle('open'); };
+window.statusPicked=function(){ var v=pickedStatuses(); var b=document.querySelector('#f-status .msel-btn'); b.textContent=!v.length?'All statuses':(v.length===1?v[0]:v.length+' statuses'); render(); };
+window.clearStatuses=function(){ [].forEach.call(document.querySelectorAll('#f-status-panel input'),function(i){i.checked=false;}); statusPicked(); };
+document.addEventListener('click',function(e){ var m=document.getElementById('f-status'); if(m&&!m.contains(e.target)) m.classList.remove('open'); });
+
 function start(){
+  paintUserbar();
   document.getElementById('gate').classList.remove('show');
   document.getElementById('app').style.display='block';
-  var sel=document.getElementById('f-status');
-  STATUSES.forEach(function(s){var o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o);});
+  var panel=document.getElementById('f-status-panel');
+  panel.innerHTML=STATUSES.map(function(s){return '<label><input type="checkbox" value="'+esc(s)+'" onchange="statusPicked()"> '+esc(s)+'</label>';}).join('')+'<button type="button" class="msel-clear" onclick="clearStatuses()">Clear</button>';
   reload();
 }
 
@@ -282,11 +357,11 @@ function updateStats(){
 
 function render(){
   var q=(document.getElementById('q').value||'').toLowerCase();
-  var fs=document.getElementById('f-status').value, fc=document.getElementById('f-state').value;
+  var fs=pickedStatuses(), fc=document.getElementById('f-state').value;
   var fcaller=(document.getElementById('f-caller')||{}).value||'';
   var view=state.view||'';
   var rows=state.list.filter(function(p){
-    if(fs&&(p.status||'Not called')!==fs)return false;
+    if(fs.length&&fs.indexOf(p.status||'Not called')<0)return false;
     if(fc&&stateOf(p)!==fc)return false;
     if(fcaller){ if(fcaller==='__none__'){ if(p.caller)return false; } else if((p.caller||'')!==fcaller)return false; }
     if(view==='today'&&!isToday(lcTs(p)))return false;
@@ -321,7 +396,7 @@ function card(p){
   var webOpen=web?'<a class="v-web" href="'+esc(/^https?:\/\//i.test(web)?web:'https://'+web)+'" target="_blank" rel="noopener" title="open">↗</a>':'';
   var sl=STATUSES.slice(); if(p.status&&sl.indexOf(p.status)<0)sl.unshift(p.status);
   var opts=sl.map(function(s){return'<option '+((p.status||'Not called')===s?'selected':'')+'>'+esc(s)+'</option>'}).join('');
-  var copts=CALLERS.map(function(s){return'<option value="'+esc(s)+'" '+((p.caller||'')===s?'selected':'')+'>'+(s?esc(s):'—')+'</option>'}).join('');
+  var me_=window.ME||{admin:true}; var CL=CALLERS.slice(); if(!me_.admin&&CL.indexOf(me_.name)<0)CL.push(me_.name); if(p.caller&&CL.indexOf(p.caller)<0)CL.push(p.caller); var copts=CL.map(function(s){return'<option value="'+esc(s)+'" '+((p.caller||'')===s?'selected':'')+'>'+(s?esc(s):'—')+'</option>'}).join('');
   var id=esc(p.id);
   return'<div class="card '+cls(p.status)+'" data-id="'+id+'">'+
     '<div class="c-main">'+
@@ -339,11 +414,11 @@ function card(p){
     '<div class="c-notes"><label class="fld">Notes</label><textarea class="inp" placeholder="call notes…" onchange="edit(this,\''+id+'\',\'notes\')">'+esc(p.notes)+'</textarea></div>'+
     '<div class="rowact">'+
       '<label class="fld">Who called</label>'+
-      '<select class="inp lcdate caller" onchange="edit(this,\''+id+'\',\'caller\')">'+copts+'</select>'+
+      '<select class="inp lcdate caller" '+(me_.admin?'':'disabled title="Fills in automatically with your name" ')+'onchange="edit(this,\''+id+'\',\'caller\')">'+copts+'</select>'+
       '<label class="fld" style="margin-top:4px">Last contacted</label>'+
       '<input type="date" class="inp lcdate" value="'+tsISO(lcTs(p))+'" onchange="editDate(this,\''+id+'\')">'+
       '<div class="savestate" id="ss-'+id+'"></div>'+
-      '<button class="del" onclick="delRow(\''+id+'\')">remove</button>'+
+      ((window.ME&&!window.ME.admin)?'':'<button class="del" onclick="delRow(\''+id+'\')">remove</button>')+
     '</div>'+
   '</div>';
 }
@@ -357,7 +432,7 @@ function dispDate(ts){ if(!ts)return''; var d=new Date(ts); return (d.getMonth()
 function lcTs(p){ if(p.lastContactedTs)return p.lastContactedTs; if(p.lastContacted){var t=Date.parse(p.lastContacted);return isNaN(t)?0:t;} return 0; }
 var _saveTimers={};
 function setSaveState(id,txt,ok){var e=document.getElementById('ss-'+id);if(!e)return;e.textContent=txt;e.className='savestate'+(ok?' ok':'');}
-function autosave(id){ cacheSave(); setSaveState(id,'Saving…',false); clearTimeout(_saveTimers[id]); _saveTimers[id]=setTimeout(function(){persist(id);},500); }
+function autosave(id){ var me=window.ME||{admin:true}; if(!me.admin){ var pp=find(id); if(pp){ pp.caller=me.name; var cs=document.querySelector('.card[data-id="'+id+'"] select.caller'); if(cs){ if(![].some.call(cs.options,function(o){return o.value===me.name;})){var o=document.createElement('option');o.value=me.name;o.textContent=me.name;cs.appendChild(o);} cs.value=me.name; } } } cacheSave(); setSaveState(id,'Saving…',false); clearTimeout(_saveTimers[id]); _saveTimers[id]=setTimeout(function(){persist(id);},500); }
 async function persist(id){
   var p=find(id); if(!p)return;
   try{
@@ -426,6 +501,7 @@ window.submitVenue=function(){
   var p={ id:'v-'+Date.now(), name:name, phone:v('a-phone'), city:v('a-city'), state:(v('a-state')||'').toUpperCase(),
           venueType:v('a-type'), website:web, contact:v('a-contact'), notes:v('a-notes'),
           status:'Not called', created:Date.now() };
+  if(window.ME&&!window.ME.admin){ p.caller=window.ME.name; }
   state.list.unshift(p); cacheSave(); closeAdd(); paint();
   // scroll the new venue into view and flash it, wherever the current sort places it
   setTimeout(function(){
