@@ -11,7 +11,7 @@ async function ensureUsers() {
   )`;
 }
 
-function cleanUsername(u) { return String(u || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, ''); }
+function cleanUsername(u) { return String(u || '').trim().toLowerCase().replace(/[^a-z0-9._@+-]/g, ''); }
 
 async function getUser(username) {
   await ensureUsers();
