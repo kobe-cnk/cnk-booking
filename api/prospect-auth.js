@@ -28,12 +28,9 @@ module.exports = async function handler(req, res) {
     if (action === 'login') {
       const login = String(body.username || '').trim();
       const pw = String(body.password || '');
-      if (login.indexOf('@') !== -1) {
-        if (auth.checkLogin(login, pw)) { auth.setSession(res); res.status(200).json({ ok: true, admin: true, name: '' }); return; }
-      } else {
-        const u = await users.getUser(login);
-        if (u && auth.checkPass(pw, u.pass_hash)) { auth.setRepSession(res, u.username); res.status(200).json({ ok: true, admin: false, name: u.name || u.username }); return; }
-      }
+      if (login.indexOf('@') !== -1 && auth.checkLogin(login, pw)) { auth.setSession(res); res.status(200).json({ ok: true, admin: true, name: '' }); return; }
+      const u = await users.getUser(login);
+      if (u && auth.checkPass(pw, u.pass_hash)) { auth.setRepSession(res, u.username); res.status(200).json({ ok: true, admin: false, name: u.name || u.username }); return; }
       await new Promise(r => setTimeout(r, 900)); // slow down guessing
       res.status(401).json({ ok: false, error: 'bad_login' });
       return;
