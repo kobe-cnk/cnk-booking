@@ -68,4 +68,25 @@ function requireStaff(req, res) {
 function internalKey() { return sign('lb-internal-save:v1'); }
 function isInternal(req) { const k = String((req.headers && req.headers['x-internal-key']) || ''); return k.length > 0 && same(k, internalKey()); }
 
-module.exports = { internalKey, isInternal, staffOk, requireStaff, isAdmin, checkLogin, setSession, clearSession, requireAdmin, configured: () => !!adminPassword() };
+// ---- Prospecting rep logins (separate from admin; only open the prospects page) ----
+const REP_COOKIE = 'lb_rep';
+function hashPass(pw) { const salt = crypto.randomBytes(16).toString('hex'); return salt + ':' + crypto.scryptSync(String(pw), salt, 32).toString('hex'); }
+function checkPass(pw, stored) { const i = String(stored || '').indexOf(':'); if (i < 1) return false; const salt = stored.slice(0, i), h = stored.slice(i + 1); return same(crypto.scryptSync(String(pw), salt, 32).toString('hex'), h); }
+function setRepSession(res, username) {
+  const payload = 'r1:' + (Date.now() + TTL_MS) + ':' + Buffer.from(String(username)).toString('base64url');
+  res.setHeader('Set-Cookie', REP_COOKIE + '=' + encodeURIComponent(payload + '.' + sign(payload)) + '; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=' + Math.floor(TTL_MS / 1000));
+}
+function clearAllSessions(res) {
+  res.setHeader('Set-Cookie', [COOKIE + '=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0', REP_COOKIE + '=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0']);
+}
+function repUsername(req) {
+  const v = readCookie(req, REP_COOKIE); const dot = v.lastIndexOf('.');
+  if (dot < 1) return '';
+  const payload = v.slice(0, dot), sig = v.slice(dot + 1);
+  if (!same(sig, sign(payload))) return '';
+  const parts = payload.split(':');
+  if (!(Number(parts[1] || 0) > Date.now())) return '';
+  try { return Buffer.from(parts[2] || '', 'base64url').toString('utf8'); } catch (e) { return ''; }
+}
+
+module.exports = { hashPass, checkPass, setRepSession, clearAllSessions, repUsername, internalKey, isInternal, staffOk, requireStaff, isAdmin, checkLogin, setSession, clearSession, requireAdmin, configured: () => !!adminPassword() };
