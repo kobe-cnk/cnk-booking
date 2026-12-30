@@ -41,11 +41,16 @@ async function upsert(p) {
 }
 
 module.exports = async function handler(req, res) {
-  if (!require('./_lib/auth').requireAdmin(req, res)) return;
+  const who = await require('./_lib/prospect-users').who(req);
+  if (!who) { res.status(401).json({ ok: false, error: 'login_required' }); return; }
   if (req.method !== 'POST') { res.status(405).json({ error: 'Method not allowed' }); return; }
   try {
     await ensureTable();
     const body = req.body || {};
+    // Reps can edit and add venues, but not delete or bulk-load the list.
+    if (!who.admin && (body.delete || Array.isArray(body.bulk))) { res.status(403).json({ ok: false, error: 'admin_only' }); return; }
+    // A rep's edit always records them as the caller.
+    if (!who.admin && !body.delete && !Array.isArray(body.bulk)) { body.caller = who.name; body.lastEditedBy = who.name; }
 
     // Delete one
     if (body.delete) {
