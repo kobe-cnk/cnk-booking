@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Booth Overlays · Lucky Booths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3EAD8; --panel:#FBF6EC; --panel2:#EFE3CC; --line:rgba(165,28,36,.18);
+  --ink:#3B1414; --dim:#6B3A34; --dim2:#7d5a52; --red:#A51C24; --red-dim:#c98a8e;
+  --green:#3f8f62; --amber:#b9822a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 'Inter',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif;font-weight:400}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 18px 80px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:28px} h1 span{color:var(--red)}
+.sub{color:var(--dim2);font-size:13px;margin-top:2px}
+.sub a{color:var(--red);text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:17px;margin-bottom:10px}
+.btn{background:var(--red);color:#FBF6EC;border:none;border-radius:9px;padding:9px 14px;font:600 13px 'Inter',sans-serif;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:12px}
+.btn.danger{background:transparent;color:#a33;border:1px solid rgba(170,50,50,.35)}
+.now{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.now .thumb{width:84px;height:126px}
+.now b{font-family:'Libre Caslon Text',serif;font-size:20px;font-weight:400}
+.pill{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-radius:99px;padding:3px 9px;background:var(--panel2);color:var(--dim)}
+.pill.auto{background:rgba(63,143,98,.14);color:var(--green)}
+.pill.manual{background:rgba(185,130,42,.16);color:var(--amber)}
+.mode{display:flex;gap:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;width:max-content}
+.mode button{border:0;background:transparent;padding:10px 16px;font:600 13px 'Inter',sans-serif;color:var(--dim);cursor:pointer}
+.mode button.on{background:var(--red);color:#FBF6EC}
+.modehelp{color:var(--dim2);font-size:13px;margin-top:8px;max-width:640px}
+.manualrow{display:none;margin-top:12px;gap:8px;align-items:center;flex-wrap:wrap}
+.manualrow.show{display:flex}
+select,input[type=text]{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:8px 10px;font:13px 'Inter',sans-serif}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.ov{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;gap:10px}
+.ov.off{opacity:.55}
+.ov.live{box-shadow:0 0 0 2px var(--green) inset}
+.thumb{width:64px;height:96px;flex:none;border-radius:4px;background:#222 center/cover;position:relative;overflow:hidden}
+.thumb img{position:absolute;inset:0;width:100%;height:100%}
+.ov .meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ov .nm{font-weight:600}
+.ov .dt{font-size:12px;color:var(--dim2)}
+.ov .acts{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap}
+.tog{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);cursor:pointer;user-select:none}
+.tog input{accent-color:var(--green);width:16px;height:16px}
+.empty{color:var(--dim2);font-size:13px;padding:6px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--dim);font-size:12px}
+.ok{color:var(--green);font-weight:600} .stale{color:var(--amber);font-weight:600}
+/* editor */
+.modal{position:fixed;inset:0;background:rgba(40,10,10,.45);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:50}
+.modal.show{display:flex}
+.box{background:var(--panel);border-radius:16px;max-width:900px;width:100%;padding:18px;display:grid;grid-template-columns:1fr 300px;gap:18px}
+@media(max-width:760px){.box{grid-template-columns:1fr}}
+.box h2{font-size:20px;margin-bottom:10px;grid-column:1/-1}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:12px;font-weight:600;color:var(--dim);margin-bottom:5px}
+.dates{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}
+.art{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px;cursor:pointer;text-align:center;font-size:10px;color:var(--dim)}
+.art img{width:44px;height:44px;display:block;margin:0 auto 3px}
+.art.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+.upl{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:68px}
+input[type=range]{width:100%;accent-color:var(--red)}
+.rowx{display:flex;gap:10px}
+.rowx>div{flex:1}
+.prev{background:#2b2b2b;border-radius:10px;padding:8px;display:flex;justify-content:center}
+.prev canvas{width:100%;max-width:280px;height:auto;display:block}
+.prevnote{font-size:11px;color:var(--dim2);margin-top:6px;text-align:center}
+.foot{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.err{color:#a33;font-size:12px;margin-right:auto}
+/* login */
+.gate{max-width:360px;margin:12vh auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+.gate h1{font-size:24px;margin-bottom:6px}
+.gate input{width:100%;margin-top:10px;padding:10px}
+.gate .btn{width:100%;margin-top:14px;padding:11px}
+.gate .err{display:block;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#FBF6EC;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate" style="display:none">
+  <h1>Booth <span style="color:var(--red)">Overlays</span></h1>
+  <p class="sub">Sign in with your Lucky Booths admin login.</p>
+  <input type="email" id="g-email" placeholder="Email" autocomplete="username">
+  <input type="password" id="g-pass" placeholder="Password" autocomplete="current-password">
+  <button class="btn" id="g-btn">Sign in</button>
+  <span class="err" id="g-err"></span>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <div class="top">
+    <div>
+      <h1>Booth <span>Overlays</span></h1>
+      <div class="sub">Seasonal art in the top-left corner of every print, on every booth. &nbsp;<a href="/cnk-admin-x7k2m9">&larr; Back to admin</a></div>
+    </div>
+    <button class="btn" onclick="openEditor()">+ New overlay</button>
+  </div>
+
+  <div class="card">
+    <div class="now">
+      <div class="thumb" id="now-thumb"></div>
+      <div>
+        <div class="sub" style="margin:0 0 2px">Showing on the booths today (<span id="today"></span>)</div>
+        <b id="now-name">&mdash;</b> &nbsp;<span class="pill" id="now-mode"></span>
+        <div class="sub" id="now-help" style="margin-top:4px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>How overlays get picked</h2>
+    <div class="mode">
+      <button id="m-auto" onclick="setMode('auto')">Auto &middot; follow the calendar</button>
+      <button id="m-manual" onclick="setMode('manual')">Manual &middot; I'll choose</button>
+    </div>
+    <div class="modehelp" id="modehelp"></div>
+    <div class="manualrow" id="manualrow">
+      <span style="font-size:13px;color:var(--dim)">Show on all booths:</span>
+      <select id="manual-sel" onchange="setManual(this.value)"></select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <h2 style="margin:0">Overlays</h2>
+      <button class="btn ghost small" id="starter-btn" onclick="addStarters()">Add starter holidays</button>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+
+  <div class="card">
+    <h2>Booths</h2>
+    <div class="sub" style="margin:-4px 0 10px">Each booth checks in when it starts up. This shows what it last picked up.</div>
+    <div id="booths"></div>
+  </div>
+</div>
+
+<div class="modal" id="editor">
+  <div class="box">
+    <h2 id="ed-title">New overlay</h2>
+    <div>
+      <div class="fld"><label>Name</label><input type="text" id="ed-name" placeholder="e.g. St. Patrick's Day" style="width:100%"></div>
+      <div class="fld"><label>Show from &rarr; through (every year)</label>
+        <div class="dates">
+          <select id="ed-sm"></select><select id="ed-sd"></select>
+          <span style="color:var(--dim2)">&rarr;</span>
+          <select id="ed-em"></select><select id="ed-ed"></select>
+        </div>
+      </div>
+      <div class="fld"><label>Art</label>
+        <div class="arts" id="ed-arts"></div>
+      </div>
+      <div class="fld rowx">
+        <div><label>Size <span id="ed-sizev"></span></label><input type="range" id="ed-size" min="60" max="320" step="2"></div>
+      </div>
+      <div class="fld rowx">
+        <div><label>Left / right</label><input type="range" id="ed-x" min="-40" max="200" step="1"></div>
+        <div><label>Up / down</label><input type="range" id="ed-y" min="-40" max="200" step="1"></div>
+      </div>
+      <div class="fld rowx">
+        <div><label>Tilt</label><input type="range" id="ed-rot" min="-35" max="35" step="1"></div>
+        <div style="display:flex;align-items:flex-end"><label class="tog"><input type="checkbox" id="ed-shadow" checked> White outline glow</label></div>
+      </div>
+      <label class="tog"><input type="checkbox" id="ed-enabled" checked> Turned on (used by Auto)</label>
+    </div>
+    <div>
+      <div class="prev"><canvas id="ed-canvas" width="600" height="900"></canvas></div>
+      <div class="prevnote">Preview on a sample print. The colored boxes stand in for guests' photos; your venue logo along the bottom stays as it is.</div>
+    </div>
+    <div class="foot">
+      <span class="err" id="ed-err"></span>
+      <button class="btn danger" id="ed-del" onclick="delCurrent()">Delete</button>
+      <button class="btn ghost" onclick="closeEditor()">Cancel</button>
+      <button class="btn" id="ed-save" onclick="saveEditor()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none">
+
+<script>
+(function(){
+'use strict';
+// ---- Print geometry: the booths' "Long Term File" layout (1200 x 1800, two strips) ----
+var W=1200, H=1800;
+var FIRST=[{x:47,y:42},{x:647,y:42}];          // top-left corner of photo 1 on each strip
+var FRAMES=[42,414,786,1158];                   // photo tops; each photo is 546 x 364
+var STRIPX=[47,647];
+
+// ---- Starter art (drawn here, no outside images) ----
+var ART={
+  bow:{label:'Bow',svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path d="M100 96 C70 40 20 40 26 82 C30 112 70 112 100 104Z" fill="#c8102e"/><path d="M100 96 C130 40 180 40 174 82 C170 112 130 112 100 104Z" fill="#c8102e"/><path d="M92 104 L60 182 L82 170 L94 190 L104 110Z" fill="#a50d25"/><path d="M108 104 L140 182 L118 170 L106 190 L96 110Z" fill="#a50d25"/><path d="M44 74 C56 58 78 66 94 92" stroke="#ff5a6e" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M156 74 C144 58 122 66 106 92" stroke="#ff5a6e" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="100" cy="100" r="17" fill="#e01b3c"/></svg>'},
+  fireworks:{label:'Fireworks',svg:(function(){var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">';function burst(cx,cy,r,c,n){for(var i=0;i<n;i++){var a=i*2*Math.PI/n,x1=cx+Math.cos(a)*r*.25,y1=cy+Math.sin(a)*r*.25,x2=cx+Math.cos(a)*r,y2=cy+Math.sin(a)*r;s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+c+'" stroke-width="5" stroke-linecap="round"/><circle cx="'+x2.toFixed(1)+'" cy="'+y2.toFixed(1)+'" r="4.5" fill="'+c+'"/>';}}burst(78,80,62,'#f2b705',14);burst(148,62,40,'#e0315a',12);burst(146,148,38,'#3fa9f5',12);s+='</svg>';return s;})()},
+  heart:{label:'Heart',svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path d="M100 176 C40 132 14 98 22 66 C30 34 72 26 100 58 C128 26 170 34 178 66 C186 98 160 132 100 176Z" fill="#d81b45"/><path d="M52 62 C60 50 74 48 84 56" stroke="#ff8aa5" stroke-width="9" fill="none" stroke-linecap="round"/></svg>'},
+  clover:{label:'Clover',svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><g fill="#2e9e4f"><path d="M100 96 C70 96 50 76 58 54 C66 34 92 40 100 58 C108 40 134 34 142 54 C150 76 130 96 100 96Z"/><path d="M100 96 C70 96 50 76 58 54 C66 34 92 40 100 58 C108 40 134 34 142 54 C150 76 130 96 100 96Z" transform="rotate(90 100 100)"/><path d="M100 96 C70 96 50 76 58 54 C66 34 92 40 100 58 C108 40 134 34 142 54 C150 76 130 96 100 96Z" transform="rotate(180 100 100)"/><path d="M100 96 C70 96 50 76 58 54 C66 34 92 40 100 58 C108 40 134 34 142 54 C150 76 130 96 100 96Z" transform="rotate(270 100 100)"/></g><path d="M112 110 C130 140 140 160 160 186" stroke="#1f7a3a" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="100" cy="100" r="9" fill="#5cc47a"/></svg>'},
+  star:{label:'USA star',svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path d="M100 14 L124 74 L188 78 L138 118 L154 182 L100 146 L46 182 L62 118 L12 78 L76 74Z" fill="#1d3f91"/><clipPath id="c"><path d="M100 14 L124 74 L188 78 L138 118 L154 182 L100 146 L46 182 L62 118 L12 78 L76 74Z"/></clipPath><g clip-path="url(#c)"><rect x="0" y="104" width="200" height="14" fill="#fff"/><rect x="0" y="118" width="200" height="14" fill="#c8102e"/><rect x="0" y="132" width="200" height="14" fill="#fff"/><rect x="0" y="146" width="200" height="14" fill="#c8102e"/><rect x="0" y="160" width="200" height="14" fill="#fff"/><rect x="0" y="174" width="200" height="14" fill="#c8102e"/></g><path d="M100 46 L107 64 L126 65 L111 77 L116 95 L100 85 L84 95 L89 77 L74 65 L93 64Z" fill="#fff"/></svg>'},
+  pumpkin:{label:'Pumpkin',svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path d="M96 52 C94 36 104 24 118 22" stroke="#4d7a2a" stroke-width="10" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="118" rx="80" ry="64" fill="#f07c13"/><ellipse cx="100" cy="118" rx="44" ry="64" fill="#f68f2a"/><ellipse cx="100" cy="118" rx="16" ry="64" fill="#e56f0c"/><path d="M64 108 L80 96 L88 112Z M136 108 L120 96 L112 112Z" fill="#5a2a05"/><path d="M66 140 Q100 166 134 140 L124 146 L116 138 L108 148 L100 140 L92 148 L84 138 L76 146Z" fill="#5a2a05"/></svg>'},
+  leaf:{label:'Fall leaf',svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path d="M100 18 L114 58 L150 40 L140 82 L182 86 L150 112 L170 140 L128 134 L122 170 L100 146 L78 170 L72 134 L30 140 L50 112 L18 86 L60 82 L50 40 L86 58Z" fill="#d9531e"/><path d="M100 40 L100 190" stroke="#8a2f0c" stroke-width="7" stroke-linecap="round"/><path d="M100 100 L140 70 M100 100 L60 70 M100 126 L136 118 M100 126 L64 118" stroke="#8a2f0c" stroke-width="4" stroke-linecap="round"/></svg>'},
+  egg:{label:'Easter egg',svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><clipPath id="e"><path d="M100 16 C150 16 172 96 166 126 C160 164 132 184 100 184 C68 184 40 164 34 126 C28 96 50 16 100 16Z"/></clipPath><g clip-path="url(#e)"><rect width="200" height="200" fill="#a8d8f0"/><rect y="70" width="200" height="22" fill="#f5a3c7"/><path d="M0 120 L20 104 L40 120 L60 104 L80 120 L100 104 L120 120 L140 104 L160 120 L180 104 L200 120 L200 136 L0 136Z" fill="#ffd95a"/><circle cx="70" cy="44" r="8" fill="#fff"/><circle cx="118" cy="40" r="8" fill="#fff"/><circle cx="96" cy="160" r="9" fill="#b98be6"/><circle cx="134" cy="158" r="7" fill="#b98be6"/><circle cx="62" cy="158" r="7" fill="#b98be6"/></g></svg>'},
+  snowflake:{label:'Snowflake',svg:(function(){var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><g stroke="#5fb4e8" stroke-width="10" stroke-linecap="round" fill="none">';for(var i=0;i<6;i++){s+='<g transform="rotate('+(i*60)+' 100 100)"><line x1="100" y1="100" x2="100" y2="20"/><path d="M80 44 L100 62 L120 44"/><path d="M86 28 L100 40 L114 28"/></g>';}s+='</g><circle cx="100" cy="100" r="10" fill="#5fb4e8"/></svg>';return s;})()},
+  shamrockhat:{label:'Party hat',svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path d="M100 18 L160 176 L40 176Z" fill="#f2b705"/><path d="M100 18 L118 66 L82 66Z" fill="#e0315a"/><path d="M73 90 L127 90 L136 114 L64 114Z" fill="#3fa9f5"/><path d="M55 138 L145 138 L154 162 L46 162Z" fill="#e0315a"/><circle cx="100" cy="16" r="14" fill="#fff"/><rect x="30" y="170" width="140" height="14" rx="7" fill="#c98f00"/></svg>'}
+};
+var STARTERS=[
+  {name:"New Year's",start:'12-29',end:'01-02',art:'fireworks'},
+  {name:"Valentine's Day",start:'02-07',end:'02-14',art:'heart'},
+  {name:"St. Patrick's Day",start:'03-10',end:'03-17',art:'clover'},
+  {name:'4th of July',start:'06-28',end:'07-04',art:'star'},
+  {name:'Halloween',start:'10-20',end:'10-31',art:'pumpkin'},
+  {name:'Thanksgiving',start:'11-20',end:'11-28',art:'leaf'},
+  {name:'Christmas',start:'12-01',end:'12-25',art:'bow'}
+];
+var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+var state={overlays:[],settings:{mode:'auto',manual_id:''},current:null,checkins:[],today:''};
+var imgCache={};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show');},2200);}
+function fmtMD(md){if(!md)return'';var a=md.split('-');return MONTHS[Number(a[0])-1]+' '+Number(a[1]);}
+function svgUrl(svg){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
+function loadImg(src){if(imgCache[src])return imgCache[src];imgCache[src]=new Promise(function(ok,bad){var i=new Image();i.onload=function(){ok(i);};i.onerror=bad;i.src=src;});return imgCache[src];}
+function api(method,body){return fetch('/api/overlays',{method:method,credentials:'same-origin',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){j._status=r.status;return j;});});}
+
+// ---- Build the 1200x1800 overlay PNG from a design ----
+// design: {art:'bow'|'custom', custom:dataURL, size, x, y, rot, glow}
+function artSrc(d){return d.art==='custom'?d.custom:svgUrl(ART[d.art].svg);}
+function drawArt(ctx,img,d,scale){
+  var sz=d.size*scale, ar=img.width&&img.height?img.width/img.height:1;
+  var w=ar>=1?sz:sz*ar, h=ar>=1?sz/ar:sz;
+  FIRST.forEach(function(p){
+    var cx=(p.x+d.x)*scale+w/2, cy=(p.y+d.y)*scale+h/2;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate((d.rot||0)*Math.PI/180);
+    if(d.glow){ctx.shadowColor='rgba(255,255,255,.95)';ctx.shadowBlur=14*scale;}
+    ctx.drawImage(img,-w/2,-h/2,w,h);
+    if(d.glow){ctx.shadowBlur=5*scale;ctx.drawImage(img,-w/2,-h/2,w,h);}
+    ctx.restore();
+  });
+}
+function buildPng(d){
+  return loadImg(artSrc(d)).then(function(img){
+    var c=document.createElement('canvas');c.width=W;c.height=H;
+    drawArt(c.getContext('2d'),img,d,1);
+    return c.toDataURL('image/png');
+  });
+}
+function drawSample(ctx,scale){
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W*scale,H*scale);
+  var cols=['#9be59b','#9aa6f2','#f3f39a','#f49af0'];
+  STRIPX.forEach(function(x){FRAMES.forEach(function(y,i){ctx.fillStyle=cols[i];ctx.fillRect(x*scale,y*scale,546*scale,364*scale);});});
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font=(54*scale)+'px Georgia';
+  STRIPX.forEach(function(x){ctx.fillText('VENUE LOGO',(x+273)*scale,1660*scale);});
+}
+
+// ---- Load + render ----
+function load(){
+  return api('GET').then(function(j){
+    if(j._status===401){showGate();return;}
+    if(!j.ok){toast(j.error||'Could not load.');return;}
+    state=j;render();
+  });
+}
+function render(){
+  $('gate').style.display='none';$('app').style.display='block';
+  $('today').textContent=fmtMD(state.today);
+  var cur=state.current||{none:true};
+  $('now-name').textContent=cur.none?'Nothing (blank overlay)':cur.name;
+  var m=state.settings.mode==='manual'?'manual':'auto';
+  $('now-mode').textContent=m==='manual'?'Manual':'Auto';$('now-mode').className='pill '+m;
+  $('now-help').textContent=m==='manual'
+    ?'Manual is on, so the calendar is paused. Booths pick this up the next time they start.'
+    :(cur.none?'No holiday window is active today, so prints go out with no seasonal art.':'Running '+fmtMD(cur.start_md)+' through '+fmtMD(cur.end_md)+'. Booths pick this up the next time they start.');
+  setThumb($('now-thumb'),cur.none?null:cur.id,cur.updated);
+  $('m-auto').classList.toggle('on',m==='auto');$('m-manual').classList.toggle('on',m==='manual');
+  $('modehelp').textContent=m==='auto'
+    ?'Auto: each day the booths show whichever overlay\u2019s dates include today. If two overlap, the shorter one wins. Outside every window, nothing is added.'
+    :'Manual: the calendar is paused. Every booth shows what you pick below until you switch back to Auto.';
+  $('manualrow').classList.toggle('show',m==='manual');
+  var sel=$('manual-sel');
+  sel.innerHTML='<option value="">Nothing (clear the overlay)</option>'+state.overlays.map(function(o){return '<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>';}).join('');
+  sel.value=state.settings.manual_id||'';
+  var list=$('list');
+  if(!state.overlays.length){list.innerHTML='<div class="empty">No overlays yet. Click \u201cAdd starter holidays\u201d to load seven ready-made ones, or make your own with \u201c+ New overlay\u201d.</div>';}
+  else list.innerHTML=state.overlays.map(function(o){
+    var live=!cur.none&&cur.id===o.id;
+    return '<div class="ov'+(o.enabled?'':' off')+(live?' live':'')+'"><div class="thumb" data-id="'+esc(o.id)+'" data-v="'+esc(o.updated)+'"></div><div class="meta">'
+      +'<div class="nm">'+esc(o.name)+(live?' <span class="pill auto" style="font-size:10px">Live</span>':'')+'</div>'
+      +'<div class="dt">'+fmtMD(o.start_md)+' &rarr; '+fmtMD(o.end_md)+'</div>'
+      +'<label class="tog"><input type="checkbox" '+(o.enabled?'checked':'')+' onchange="toggleOv(\''+esc(o.id)+'\',this.checked)"> On for Auto</label>'
+      +'<div class="acts"><button class="btn ghost small" onclick="openEditor(\''+esc(o.id)+'\')">Edit</button></div></div></div>';
+  }).join('');
+  [].forEach.call(list.querySelectorAll('.thumb'),function(t){setThumb(t,t.getAttribute('data-id'),t.getAttribute('data-v'));});
+  $('starter-btn').style.display=state.overlays.length>=STARTERS.length?'none':'';
+  var b=state.checkins||[];
+  $('booths').innerHTML=b.length?'<table><tr><th>Booth</th><th>Last check-in</th><th>Overlay it picked up</th></tr>'+b.map(function(c){
+    var age=Date.now()-Number(c.at), fresh=age<36*3600*1000;
+    return '<tr><td>'+esc(c.booth)+'</td><td class="'+(fresh?'ok':'stale')+'">'+new Date(Number(c.at)).toLocaleString()+'</td><td>'+esc(c.overlay_name||'None')+'</td></tr>';
+  }).join('')+'</table>':'<div class="empty">No booths have checked in yet. They\u2019ll show up here after the updater is installed and the booth restarts.</div>';
+}
+function setThumb(el,id,v){
+  el.innerHTML='';var c=document.createElement('canvas');c.width=120;c.height=180;c.style.cssText='width:100%;height:100%;display:block';
+  var ctx=c.getContext('2d');drawSample(ctx,0.1);el.appendChild(c);
+  if(!id)return;
+  loadImg('/api/overlays?png='+encodeURIComponent(id)+'&v='+encodeURIComponent(v||'')).then(function(img){ctx.drawImage(img,0,0,120,180);}).catch(function(){});
+}
+
+// ---- Mode ----
+window.setMode=function(m){api('POST',{action:'settings',mode:m}).then(function(j){if(j.ok){toast(m==='auto'?'Auto is on: following the calendar.':'Manual is on: the calendar is paused.');load();}else toast(j.error||'Could not save.');});};
+window.setManual=function(id){api('POST',{action:'settings',mode:'manual',manual_id:id}).then(function(j){if(j.ok){toast('Saved. Booths pick it up on their next start.');load();}});};
+window.toggleOv=function(id,on){var o=state.overlays.find(function(x){return x.id===id;});if(!o)return;
+  api('POST',{action:'save',id:id,name:o.name,start_md:o.start_md,end_md:o.end_md,enabled:on}).then(function(j){if(j.ok){toast(on?'Turned on.':'Turned off. Auto will skip it.');load();}else toast(j.error||'Could not save.');});};
+
+// ---- Starters ----
+window.addStarters=function(){
+  var have={};state.overlays.forEach(function(o){have[o.name]=1;});
+  var todo=STARTERS.filter(function(s){return !have[s.name];});
+  if(!todo.length){toast('Starter holidays are already added.');return;}
+  $('starter-btn').disabled=true;$('starter-btn').textContent='Adding\u2026';
+  var p=Promise.resolve();
+  todo.forEach(function(s){
+    var d={art:s.art,size:150,x:14,y:14,rot:s.art==='bow'?-8:0,glow:true};
+    p=p.then(function(){return buildPng(d).then(function(png){return api('POST',{action:'save',name:s.name,start_md:s.start,end_md:s.end,enabled:true,png:png,design:d});});});
+  });
+  p.then(function(){toast('Added '+todo.length+' holidays.');}).catch(function(){toast('Some could not be added.');}).then(function(){$('starter-btn').disabled=false;$('starter-btn').textContent='Add starter holidays';load();});
+};
+
+// ---- Editor ----
+var ed=null;
+function fillDays(sel,m){var n=[31,29,31,30,31,30,31,31,30,31,30,31][m-1];var v=sel.value;sel.innerHTML='';for(var i=1;i<=n;i++){var o=document.createElement('option');o.value=('0'+i).slice(-2);o.textContent=i;sel.appendChild(o);}if(v&&Number(v)<=n)sel.value=v;}
+function fillMonths(sel){sel.innerHTML=MONTHS.map(function(m,i){return '<option value="'+('0'+(i+1)).slice(-2)+'">'+m+'</option>';}).join('');}
+['ed-sm','ed-em'].forEach(function(id){fillMonths($(id));});
+$('ed-sm').onchange=function(){fillDays($('ed-sd'),Number(this.value));};
+$('ed-em').onchange=function(){fillDays($('ed-ed'),Number(this.value));};
+function setMD(mSel,dSel,md){var a=(md||'01-01').split('-');mSel.value=a[0];fillDays(dSel,Number(a[0]));dSel.value=a[1];}
+function renderArts(){
+  var html=Object.keys(ART).map(function(k){return '<div class="art'+(ed.d.art===k?' on':'')+'" onclick="pickArt(\''+k+'\')"><img src="'+svgUrl(ART[k].svg)+'" alt="">'+ART[k].label+'</div>';}).join('');
+  html+='<div class="art upl'+(ed.d.art==='custom'?' on':'')+'" onclick="'+(ed.d.art==='custom'?'pickArt(\'custom\')':'uploadArt()')+'">'+(ed.d.custom?'<img src="'+ed.d.custom+'" alt="">Your art':'<b style="font-size:20px;line-height:1">+</b>Upload your own')+'</div>';
+  if(ed.d.custom)html+='<div class="art upl" onclick="uploadArt()"><b style="font-size:18px;line-height:1">&#8635;</b>Replace upload</div>';
+  $('ed-arts').innerHTML=html;
+}
+window.pickArt=function(k){ed.d.art=k;renderArts();preview();};
+window.uploadArt=function(){$('file').value='';$('file').click();};
+$('file').onchange=function(){var f=this.files[0];if(!f)return;
+  if(f.size>8*1024*1024){toast('That file is over 8 MB. Try a smaller one.');return;}
+  var r=new FileReader();r.onload=function(){
+    // Shrink big uploads to 800px max so the saved overlay stays small.
+    loadImg(r.result).then(function(img){var m=Math.max(img.width,img.height),s=m>800?800/m:1;var c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);ed.d.custom=c.toDataURL('image/png');ed.d.art='custom';renderArts();preview();}).catch(function(){toast('Could not read that image.');});
+  };r.readAsDataURL(f);};
+function readSliders(){ed.d.size=Number($('ed-size').value);ed.d.x=Number($('ed-x').value);ed.d.y=Number($('ed-y').value);ed.d.rot=Number($('ed-rot').value);ed.d.glow=$('ed-shadow').checked;$('ed-sizev').textContent='('+ed.d.size+' px)';}
+['ed-size','ed-x','ed-y','ed-rot'].forEach(function(id){$(id).oninput=function(){readSliders();preview();};});
+$('ed-shadow').onchange=function(){readSliders();preview();};
+function preview(){
+  var c=$('ed-canvas'),ctx=c.getContext('2d'),s=c.width/W;drawSample(ctx,s);
+  if(ed.d.art==='custom'&&!ed.d.custom)return;
+  loadImg(artSrc(ed.d)).then(function(img){drawArt(ctx,img,ed.d,s);});
+}
+window.openEditor=function(id){
+  var o=id?state.overlays.find(function(x){return x.id===id;}):null;
+  var d=o&&o.design?(typeof o.design==='string'?JSON.parse(o.design):o.design):null;
+  ed={id:o?o.id:'',d:Object.assign({art:'bow',size:150,x:14,y:14,rot:0,glow:true},d||{}),artChanged:false};
+  $('ed-title').textContent=o?'Edit overlay':'New overlay';
+  $('ed-name').value=o?o.name:'';
+  setMD($('ed-sm'),$('ed-sd'),o?o.start_md:state.today||'01-01');
+  setMD($('ed-em'),$('ed-ed'),o?o.end_md:state.today||'01-01');
+  $('ed-size').value=ed.d.size;$('ed-x').value=ed.d.x;$('ed-y').value=ed.d.y;$('ed-rot').value=ed.d.rot;$('ed-shadow').checked=ed.d.glow!==false;
+  $('ed-enabled').checked=o?!!o.enabled:true;
+  $('ed-del').style.display=o?'':'none';$('ed-err').textContent='';
+  readSliders();renderArts();preview();$('editor').classList.add('show');
+};
+window.closeEditor=function(){$('editor').classList.remove('show');};
+window.saveEditor=function(){
+  var name=$('ed-name').value.trim();if(!name){$('ed-err').textContent='Give it a name.';return;}
+  if(ed.d.art==='custom'&&!ed.d.custom){$('ed-err').textContent='Upload your art or pick one.';return;}
+  $('ed-save').disabled=true;$('ed-err').textContent='Saving\u2026';
+  buildPng(ed.d).then(function(png){
+    var design=Object.assign({},ed.d);
+    return api('POST',{action:'save',id:ed.id,name:name,start_md:$('ed-sm').value+'-'+$('ed-sd').value,end_md:$('ed-em').value+'-'+$('ed-ed').value,enabled:$('ed-enabled').checked,png:png,design:design});
+  }).then(function(j){
+    if(j.ok){closeEditor();toast('Saved.');load();}else $('ed-err').textContent=j.error||'Could not save.';
+  }).catch(function(){$('ed-err').textContent='Could not save.';}).then(function(){$('ed-save').disabled=false;});
+};
+window.delCurrent=function(){if(!ed.id)return;if(!confirm('Delete \u201c'+$('ed-name').value+'\u201d? This can\u2019t be undone.'))return;
+  api('POST',{action:'delete',id:ed.id}).then(function(j){if(j.ok){closeEditor();toast('Deleted.');load();}});};
+$('editor').addEventListener('click',function(e){if(e.target===this)closeEditor();});
+
+// ---- Login ----
+function showGate(){$('app').style.display='none';$('gate').style.display='block';$('g-email').focus();}
+$('g-btn').onclick=function(){
+  var em=$('g-email').value.trim(),pw=$('g-pass').value;$('g-err').textContent='';
+  fetch('/api/admin-login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})}).then(function(r){return r.json();}).then(function(j){
+    if(j&&j.ok){$('g-pass').value='';load();}else $('g-err').textContent='Incorrect email or password.';
+  });
+};
+$('g-pass').addEventListener('keydown',function(e){if(e.key==='Enter')$('g-btn').click();});
+load();
+})();
+</script>
+</body>
+</html>
