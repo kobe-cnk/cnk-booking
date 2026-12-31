@@ -1,0 +1,106 @@
+// Seasonal print overlays for the booths.
+// An overlay is a full-size (1200x1800) transparent PNG that DSLR Remote Pro
+// lays over the whole print ("overlay.png" in the layout folder).
+const { sql } = require('@vercel/postgres');
+
+async function ensureOverlays() {
+  await sql`CREATE TABLE IF NOT EXISTS booth_overlays (
+    id TEXT PRIMARY KEY,
+    name TEXT,
+    start_md TEXT,      -- 'MM-DD' first day shown (Mountain time)
+    end_md TEXT,        -- 'MM-DD' last day shown; may wrap past Dec 31
+    enabled BOOLEAN DEFAULT TRUE,
+    png TEXT,           -- base64 PNG, 1200x1800, transparent
+    design JSONB,       -- how it was built (art key, size, offsets) so it can be re-edited
+    created BIGINT,
+    updated BIGINT
+  )`;
+  await sql`CREATE TABLE IF NOT EXISTS booth_overlay_settings (
+    k TEXT PRIMARY KEY,
+    v TEXT
+  )`;
+  await sql`CREATE TABLE IF NOT EXISTS booth_overlay_checkins (
+    booth TEXT PRIMARY KEY,
+    overlay_id TEXT,
+    overlay_name TEXT,
+    at BIGINT
+  )`;
+}
+
+async function getSettings() {
+  const { rows } = await sql`SELECT k, v FROM booth_overlay_settings`;
+  const s = { mode: 'auto', manual_id: '' };
+  rows.forEach(function (r) { s[r.k] = r.v; });
+  return s;
+}
+
+async function setSetting(k, v) {
+  await sql`INSERT INTO booth_overlay_settings (k, v) VALUES (${k}, ${v})
+            ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v`;
+}
+
+// Today's date in Mountain time as 'MM-DD'.
+function todayMD(now) {
+  const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', month: '2-digit', day: '2-digit' })
+    .formatToParts(now || new Date());
+  const get = function (t) { return (p.find(function (x) { return x.type === t; }) || {}).value; };
+  return get('month') + '-' + get('day');
+}
+
+function inRange(md, start, end) {
+  if (!start || !end) return false;
+  if (start <= end) return md >= start && md <= end;
+  return md >= start || md <= end; // wraps the new year, e.g. 12-26 .. 01-02
+}
+
+// Length of a range in days (approx, for picking the most specific match).
+function spanDays(start, end) {
+  const d = function (md) { const a = md.split('-'); return (Number(a[0]) - 1) * 31 + Number(a[1]); };
+  let n = d(end) - d(start);
+  if (n < 0) n += 372;
+  return n;
+}
+
+// Which overlay should the booths show right now? Returns a row (without png) or null.
+async function currentOverlay(now) {
+  const s = await getSettings();
+  if (s.mode === 'manual') {
+    if (!s.manual_id) return { none: true, mode: 'manual' };
+    const { rows } = await sql`SELECT id, name, start_md, end_md, updated FROM booth_overlays WHERE id=${s.manual_id}`;
+    return rows[0] ? Object.assign({ mode: 'manual' }, rows[0]) : { none: true, mode: 'manual' };
+  }
+  const md = todayMD(now);
+  const { rows } = await sql`SELECT id, name, start_md, end_md, updated FROM booth_overlays WHERE enabled = TRUE`;
+  const hits = rows.filter(function (r) { return inRange(md, r.start_md, r.end_md); });
+  if (!hits.length) return { none: true, mode: 'auto' };
+  // If two holidays overlap, the shorter (more specific) window wins.
+  hits.sort(function (a, b) { return spanDays(a.start_md, a.end_md) - spanDays(b.start_md, b.end_md); });
+  return Object.assign({ mode: 'auto' }, hits[0]);
+}
+
+// A fully transparent 1200x1800 PNG, built once, used when no overlay is active.
+let BLANK = null;
+function blankPng() {
+  if (BLANK) return BLANK;
+  const zlib = require('zlib');
+  const W = 1200, H = 1800;
+  const row = Buffer.alloc(1 + W * 4); // filter byte 0 + RGBA zeros
+  const raw = Buffer.alloc(row.length * H);
+  const idat = zlib.deflateSync(raw, { level: 9 });
+  const crcTable = [];
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crcTable[n] = c >>> 0; }
+  const crc = function (buf) { let c = 0xffffffff; for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const chunk = function (type, data) {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type), data]);
+    const c = Buffer.alloc(4); c.writeUInt32BE(crc(td));
+    return Buffer.concat([len, td, c]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4);
+  ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+  BLANK = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', idat), chunk('IEND', Buffer.alloc(0))]);
+  return BLANK;
+}
+
+module.exports = { ensureOverlays, getSettings, setSetting, todayMD, inRange, currentOverlay, blankPng };
