@@ -16,6 +16,11 @@ async function ensureOverlays() {
     updated BIGINT
   )`;
   await sql`ALTER TABLE booth_overlays ADD COLUMN IF NOT EXISTS rule TEXT`;
+  await sql`CREATE TABLE IF NOT EXISTS booth_welcome (
+    id TEXT PRIMARY KEY,
+    png TEXT,
+    updated BIGINT
+  )`;
   await sql`CREATE TABLE IF NOT EXISTS booth_overlay_settings (
     k TEXT PRIMARY KEY,
     v TEXT
@@ -26,6 +31,7 @@ async function ensureOverlays() {
     overlay_name TEXT,
     at BIGINT
   )`;
+  await sql`ALTER TABLE booth_overlay_checkins ADD COLUMN IF NOT EXISTS welcome_at BIGINT`;
 }
 
 async function getSettings() {
