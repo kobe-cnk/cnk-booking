@@ -1,51 +1,69 @@
-# Lucky Booths - seasonal overlay updater
-# Downloads today's overlay from the Lucky Booths admin and saves it as overlay.png
-# in the booth's print layout folder ("The Long Term File"). Runs at sign-in and every hour.
+# Lucky Booths - seasonal overlay + welcome screen updater
+# LUCKY-BOOTHS-UPDATER v2
+# Runs at sign-in and every hour. Downloads from the Lucky Booths admin:
+#   1. today's seasonal overlay  -> overlay.png  in the layout folder ("The Long Term File")
+#   2. the welcome screen, if one is set -> Welcome.png in the layout folder
+# It also keeps itself up to date for the next run.
 # Settings live in C:\LuckyBooths\overlay-config.json (written by the installer).
 
 $ErrorActionPreference = 'Stop'
 $Dir = 'C:\LuckyBooths'
 $Log = Join-Path $Dir 'overlay-update.log'
 function Write-Log($m) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $m" | Out-File -FilePath $Log -Append -Encoding utf8 }
+function Test-Png($path) {
+  if (-not (Test-Path $path)) { return $false }
+  $b = [IO.File]::ReadAllBytes($path)
+  return ($b.Length -ge 100 -and $b[0] -eq 0x89 -and $b[1] -eq 0x50 -and $b[2] -eq 0x4E -and $b[3] -eq 0x47)
+}
+function Same-File($a, $b) { (Test-Path $a) -and (Test-Path $b) -and ((Get-FileHash $a).Hash -eq (Get-FileHash $b).Hash) }
 
 try {
   $cfg = Get-Content (Join-Path $Dir 'overlay-config.json') -Raw | ConvertFrom-Json
   $layout = $cfg.layoutFolder
   if (-not (Test-Path $layout)) { throw "Layout folder not found: $layout" }
-
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-  $url = $cfg.server.TrimEnd('/') + '/api/booth-overlay?booth=' + [uri]::EscapeDataString($cfg.booth)
+  $base = $cfg.server.TrimEnd('/')
+  $boothQ = [uri]::EscapeDataString($cfg.booth)
+
+  # --- 1. Seasonal overlay (retry while the venue wifi comes up) ---
   $tmp = Join-Path $Dir 'overlay.download.png'
-
-  # Try a few times in case the venue wifi is still connecting after power-on.
-  $ok = $false
-  for ($i = 1; $i -le 6 -and -not $ok; $i++) {
-    try {
-      $resp = Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing -TimeoutSec 30 -PassThru
-      $ok = $true
-    } catch {
-      Write-Log "Attempt $i failed: $($_.Exception.Message)"
-      Start-Sleep -Seconds 20
-    }
+  $resp = $null
+  for ($i = 1; $i -le 6 -and -not $resp; $i++) {
+    try { $resp = Invoke-WebRequest -Uri "$base/api/booth-overlay?booth=$boothQ" -OutFile $tmp -UseBasicParsing -TimeoutSec 30 -PassThru }
+    catch { Write-Log "Attempt $i failed: $($_.Exception.Message)"; Start-Sleep -Seconds 20 }
   }
-  if (-not $ok) { throw 'Could not reach the server.' }
-
-  # Make sure it's really a PNG before touching the booth's layout.
-  $bytes = [IO.File]::ReadAllBytes($tmp)
-  if ($bytes.Length -lt 100 -or $bytes[0] -ne 0x89 -or $bytes[1] -ne 0x50 -or $bytes[2] -ne 0x4E -or $bytes[3] -ne 0x47) {
-    throw 'Download was not a PNG; leaving the current overlay alone.'
-  }
-
+  if (-not $resp) { throw 'Could not reach the server.' }
+  if (-not (Test-Png $tmp)) { throw 'Overlay download was not a PNG; leaving the current overlay alone.' }
   $name = $resp.Headers['X-Overlay-Name']; if (-not $name) { $name = '?' }
   $target = Join-Path $layout 'overlay.png'
-  $same = (Test-Path $target) -and ((Get-FileHash $target).Hash -eq (Get-FileHash $tmp).Hash)
-  if ($same) {
-    Remove-Item $tmp -Force
-    Write-Log "Up to date: $name"
-  } else {
-    Move-Item -Path $tmp -Destination $target -Force
-    Write-Log "Updated overlay: $name"
-  }
+  if (Same-File $target $tmp) { Remove-Item $tmp -Force; Write-Log "Overlay up to date: $name" }
+  else { Move-Item -Path $tmp -Destination $target -Force; Write-Log "Updated overlay: $name" }
+
+  # --- 2. Welcome screen (only if one has been uploaded in the admin) ---
+  try {
+    $wtmp = Join-Path $Dir 'welcome.download.png'
+    if (Test-Path $wtmp) { Remove-Item $wtmp -Force }
+    $w = Invoke-WebRequest -Uri "$base/api/booth-overlay?asset=welcome&booth=$boothQ" -OutFile $wtmp -UseBasicParsing -TimeoutSec 60 -PassThru
+    if ($w.StatusCode -eq 200 -and (Test-Png $wtmp)) {
+      $wTarget = Join-Path $layout 'Welcome.png'
+      $backup = Join-Path $Dir 'Welcome.original.png'
+      if ((Test-Path $wTarget) -and -not (Test-Path $backup)) { Copy-Item $wTarget $backup }
+      if (Same-File $wTarget $wtmp) { Remove-Item $wtmp -Force; Write-Log 'Welcome screen up to date' }
+      else { Move-Item -Path $wtmp -Destination $wTarget -Force; Write-Log 'Updated welcome screen' }
+    } else {
+      if (Test-Path $wtmp) { Remove-Item $wtmp -Force }
+    }
+  } catch { Write-Log "Welcome screen check skipped: $($_.Exception.Message)" }
+
+  # --- 3. Keep this updater current (takes effect next run) ---
+  try {
+    $stmp = Join-Path $Dir 'overlay-update.new.ps1'
+    Invoke-WebRequest -Uri "$base/booth/overlay-update.ps1" -OutFile $stmp -UseBasicParsing -TimeoutSec 30
+    $self = Join-Path $Dir 'overlay-update.ps1'
+    if ((Get-Content $stmp -Raw) -match 'LUCKY-BOOTHS-UPDATER' -and -not (Same-File $self $stmp)) {
+      Move-Item -Path $stmp -Destination $self -Force; Write-Log 'Updater refreshed'
+    } elseif (Test-Path $stmp) { Remove-Item $stmp -Force }
+  } catch { Write-Log "Self-update skipped: $($_.Exception.Message)" }
 } catch {
   Write-Log "ERROR: $($_.Exception.Message)"
   exit 1
