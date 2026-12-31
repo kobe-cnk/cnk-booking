@@ -25,9 +25,10 @@ module.exports = async function handler(req, res) {
         res.status(200).send(Buffer.from(rows[0].png, 'base64'));
         return;
       }
-      const { rows } = await sql`SELECT id, name, start_md, end_md, enabled, design, created, updated FROM booth_overlays ORDER BY start_md ASC`;
+      const q2 = await sql`SELECT id, name, start_md, end_md, rule, enabled, design, created, updated FROM booth_overlays`;
+      const rows = q2.rows.map(function (r) { return ov.withDates(r); }).sort(function (a, b) { return a.start_md < b.start_md ? -1 : a.start_md > b.start_md ? 1 : 0; });
       const ci = await sql`SELECT booth, overlay_id, overlay_name, at FROM booth_overlay_checkins ORDER BY booth ASC`;
-      res.status(200).json({ ok: true, overlays: rows, settings: await ov.getSettings(), current: await ov.currentOverlay(), checkins: ci.rows, today: ov.todayMD() });
+      res.status(200).json({ ok: true, moving: ov.MOVING, overlays: rows, settings: await ov.getSettings(), current: await ov.currentOverlay(), checkins: ci.rows, today: ov.todayMD() });
       return;
     }
 
@@ -36,7 +37,10 @@ module.exports = async function handler(req, res) {
 
     if (body.action === 'save') {
       const name = String(body.name || '').trim().slice(0, 60);
-      const start = String(body.start_md || ''), end = String(body.end_md || '');
+      const rule = body.rule ? (ov.parseRule(body.rule) ? String(body.rule) : null) : null;
+      if (body.rule && !rule) { res.status(400).json({ ok: false, error: 'Unknown holiday.' }); return; }
+      let start = String(body.start_md || ''), end = String(body.end_md || '');
+      if (rule) { const w = ov.ruleWindow(rule); start = w.start_md; end = w.end_md; }
       if (!name) { res.status(400).json({ ok: false, error: 'Give it a name.' }); return; }
       if (!MD.test(start) || !MD.test(end)) { res.status(400).json({ ok: false, error: 'Pick a start and end date.' }); return; }
       let png = body.png ? String(body.png).replace(/^data:image\/png;base64,/, '') : null;
@@ -46,12 +50,12 @@ module.exports = async function handler(req, res) {
       const now = Date.now();
       let id = String(body.id || '');
       if (id) {
-        if (png) await sql`UPDATE booth_overlays SET name=${name}, start_md=${start}, end_md=${end}, enabled=${enabled}, png=${png}, design=${design}, updated=${now} WHERE id=${id}`;
-        else await sql`UPDATE booth_overlays SET name=${name}, start_md=${start}, end_md=${end}, enabled=${enabled}, design=COALESCE(${design}::jsonb, design), updated=${now} WHERE id=${id}`;
+        if (png) await sql`UPDATE booth_overlays SET name=${name}, start_md=${start}, end_md=${end}, rule=${rule}, enabled=${enabled}, png=${png}, design=${design}, updated=${now} WHERE id=${id}`;
+        else await sql`UPDATE booth_overlays SET name=${name}, start_md=${start}, end_md=${end}, rule=${rule}, enabled=${enabled}, design=COALESCE(${design}::jsonb, design), updated=${now} WHERE id=${id}`;
       } else {
         if (!png) { res.status(400).json({ ok: false, error: 'Add some art first.' }); return; }
         id = 'ov_' + now.toString(36) + Math.random().toString(36).slice(2, 6);
-        await sql`INSERT INTO booth_overlays (id, name, start_md, end_md, enabled, png, design, created, updated) VALUES (${id}, ${name}, ${start}, ${end}, ${enabled}, ${png}, ${design}, ${now}, ${now})`;
+        await sql`INSERT INTO booth_overlays (id, name, start_md, end_md, rule, enabled, png, design, created, updated) VALUES (${id}, ${name}, ${start}, ${end}, ${rule}, ${enabled}, ${png}, ${design}, ${now}, ${now})`;
       }
       res.status(200).json({ ok: true, id });
       return;
