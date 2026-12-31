@@ -122,6 +122,20 @@ input[type=range]{width:100%;accent-color:var(--red)}
   </div>
 
   <div class="card">
+    <h2>Welcome screen</h2>
+    <div class="sub" style="margin:-4px 0 12px">The &ldquo;Pay to Start&rdquo; screen guests see on every booth. One screen for all booths &mdash; it doesn&rsquo;t change with the holidays. Booths pick up a new one within the hour.</div>
+    <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+      <div id="wel-prev" style="width:320px;max-width:100%;aspect-ratio:16/9;background:#1c1c1c;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:12px">No welcome screen uploaded yet</div>
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:220px">
+        <button class="btn" onclick="pickWelcome()">Upload welcome screen</button>
+        <button class="btn ghost small" id="wel-clear" onclick="clearWelcome()" style="display:none">Stop pushing (booths keep what they have)</button>
+        <div class="sub" id="wel-info" style="margin:0"></div>
+      </div>
+    </div>
+    <input type="file" id="wel-file" accept="image/png,image/jpeg,image/webp" style="display:none">
+  </div>
+
+  <div class="card">
     <h2>How overlays get picked</h2>
     <div class="mode">
       <button id="m-auto" onclick="setMode('auto')">Auto &middot; follow the calendar</button>
@@ -308,7 +322,7 @@ function render(){
   sel.innerHTML='<option value="">Nothing (clear the overlay)</option>'+state.overlays.map(function(o){return '<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>';}).join('');
   sel.value=state.settings.manual_id||'';
   var list=$('list');
-  if(!state.overlays.length){list.innerHTML='<div class="empty">No overlays yet. Click \u201cAdd starter holidays\u201d to load seven ready-made ones, or make your own with \u201c+ New overlay\u201d.</div>';}
+  if(!state.overlays.length){list.innerHTML='<div class="empty">No overlays yet. Click \u201cAdd starter holidays\u201d to load the ready-made holidays, or make your own with \u201c+ New overlay\u201d.</div>';}
   else list.innerHTML=state.overlays.map(function(o){
     var live=!cur.none&&cur.id===o.id;
     return '<div class="ov'+(o.enabled?'':' off')+(live?' live':'')+'"><div class="thumb" data-id="'+esc(o.id)+'" data-v="'+esc(o.updated)+'"></div><div class="meta">'
@@ -319,10 +333,14 @@ function render(){
   }).join('');
   [].forEach.call(list.querySelectorAll('.thumb'),function(t){setThumb(t,t.getAttribute('data-id'),t.getAttribute('data-v'));});
   var haveN={};state.overlays.forEach(function(o){haveN[o.name]=1;});var missing=STARTERS.filter(function(x){return !haveN[x.name];}).length;$('starter-btn').style.display=missing?'':'none';$('starter-btn').textContent=state.overlays.length?'Add missing holidays ('+missing+')':'Add starter holidays';
+  var w=state.welcome||{set:false};
+  var wp=$('wel-prev');
+  if(w.set){wp.innerHTML='<img src="/api/overlays?welcome=1&v='+w.updated+'" style="width:100%;height:100%;object-fit:contain">';$('wel-info').textContent='Uploaded '+new Date(w.updated).toLocaleString()+'. Every booth with the updater uses this screen.';$('wel-clear').style.display='';}
+  else{wp.textContent='No welcome screen uploaded yet';$('wel-info').textContent='Until you upload one, each booth keeps the welcome screen it already has.';$('wel-clear').style.display='none';}
   var b=state.checkins||[];
-  $('booths').innerHTML=b.length?'<table><tr><th>Booth</th><th>Last check-in</th><th>Overlay it picked up</th></tr>'+b.map(function(c){
+  $('booths').innerHTML=b.length?'<table><tr><th>Booth</th><th>Last check-in</th><th>Overlay it picked up</th><th>Welcome screen</th></tr>'+b.map(function(c){
     var age=Date.now()-Number(c.at), fresh=age<36*3600*1000;
-    return '<tr><td>'+esc(c.booth)+'</td><td class="'+(fresh?'ok':'stale')+'">'+new Date(Number(c.at)).toLocaleString()+'</td><td>'+esc(c.overlay_name||'None')+'</td></tr>';
+    return '<tr><td>'+esc(c.booth)+'</td><td class="'+(fresh?'ok':'stale')+'">'+new Date(Number(c.at)).toLocaleString()+'</td><td>'+esc(c.overlay_name||'None')+'</td><td>'+(c.welcome_at?new Date(Number(c.welcome_at)).toLocaleString():'&mdash;')+'</td></tr>';
   }).join('')+'</table>':'<div class="empty">No booths have checked in yet. They\u2019ll show up here after the updater is installed and the booth restarts.</div>';
 }
 function setThumb(el,id,v){
@@ -337,6 +355,23 @@ window.setMode=function(m){api('POST',{action:'settings',mode:m}).then(function(
 window.setManual=function(id){api('POST',{action:'settings',mode:'manual',manual_id:id}).then(function(j){if(j.ok){toast('Saved. Booths pick it up on their next start.');load();}});};
 window.toggleOv=function(id,on){var o=state.overlays.find(function(x){return x.id===id;});if(!o)return;
   api('POST',{action:'save',id:id,name:o.name,start_md:o.start_md,end_md:o.end_md,rule:o.rule||'',enabled:on}).then(function(j){if(j.ok){toast(on?'Turned on.':'Turned off. Auto will skip it.');load();}else toast(j.error||'Could not save.');});};
+
+// ---- Welcome screen ----
+window.pickWelcome=function(){$('wel-file').value='';$('wel-file').click();};
+$('wel-file').onchange=function(){var f=this.files[0];if(!f)return;
+  if(f.size>12*1024*1024){toast('That file is over 12 MB. Try a smaller one.');return;}
+  var r=new FileReader();r.onload=function(){
+    loadImg(r.result).then(function(img){
+      var s=Math.min(1,3840/img.width,3840/img.height);var c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);var png=c.toDataURL('image/png');
+      if(png.length>4300000){toast('That image is too big once converted. Try a smaller or simpler image.');return;}
+      if(!confirm('Push this welcome screen to every booth? They pick it up within the hour.'))return;
+      toast('Uploading\u2026');
+      api('POST',{action:'welcome',png:png}).then(function(j){if(j.ok){toast('Saved. Booths pick it up within the hour.');load();}else toast(j.error||'Could not save.');});
+    }).catch(function(){toast('Could not read that image.');});
+  };r.readAsDataURL(f);};
+window.clearWelcome=function(){if(!confirm('Stop pushing a welcome screen? Booths keep whatever screen they have now.'))return;
+  api('POST',{action:'welcome_clear'}).then(function(j){if(j.ok){toast('Stopped. Booths keep their current screen.');load();}});};
 
 // ---- Starters ----
 window.addStarters=function(){
