@@ -11,6 +11,18 @@ module.exports = async function handler(req, res) {
     await ov.ensureOverlays();
     const q = req.query || {};
     const booth = String(q.booth || '').replace(/[^\w .,#&'()-]/g, '').trim().slice(0, 80);
+    if (q.asset === 'welcome') {
+      const { rows } = await sql`SELECT png, updated FROM booth_welcome WHERE id='current'`;
+      if (!rows[0] || !rows[0].png) { res.status(204).end(); return; }
+      if (booth) {
+        await sql`INSERT INTO booth_overlay_checkins (booth, welcome_at) VALUES (${booth}, ${Date.now()})
+                  ON CONFLICT (booth) DO UPDATE SET welcome_at = EXCLUDED.welcome_at`;
+      }
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('X-Welcome-Version', String(rows[0].updated));
+      res.status(200).send(Buffer.from(rows[0].png, 'base64'));
+      return;
+    }
     const cur = await ov.currentOverlay();
     let png = null;
     if (!cur.none) {
