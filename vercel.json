@@ -33,6 +33,10 @@
       "destination": "/booth-checklist.html"
     },
     {
+      "source": "/cnk-overlays-x7k2m9",
+      "destination": "/overlays.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
