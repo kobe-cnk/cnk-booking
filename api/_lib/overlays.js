@@ -15,6 +15,7 @@ async function ensureOverlays() {
     created BIGINT,
     updated BIGINT
   )`;
+  await sql`ALTER TABLE booth_overlays ADD COLUMN IF NOT EXISTS rule TEXT`;
   await sql`CREATE TABLE IF NOT EXISTS booth_overlay_settings (
     k TEXT PRIMARY KEY,
     v TEXT
@@ -37,6 +38,63 @@ async function getSettings() {
 async function setSetting(k, v) {
   await sql`INSERT INTO booth_overlay_settings (k, v) VALUES (${k}, ${v})
             ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v`;
+}
+
+// Holidays that land on a different date each year.
+// A rule looks like 'easter:7:0' = from 7 days before Easter through 0 days after.
+const MOVING = {
+  easter: 'Easter Sunday',
+  mlk: 'Martin Luther King Jr. Day (3rd Monday of January)',
+  presidents: "Presidents' Day (3rd Monday of February)",
+  memorial: 'Memorial Day (last Monday of May)',
+  labor: 'Labor Day (1st Monday of September)',
+  columbus: 'Columbus / Indigenous Peoples\' Day (2nd Monday of October)',
+  thanksgiving: 'Thanksgiving (4th Thursday of November)'
+};
+function nthWeekday(year, month, weekday, n) { // month 1-12, weekday 0=Sun, n>=1 or -1 for last
+  if (n === -1) { const d = new Date(Date.UTC(year, month, 0)); while (d.getUTCDay() !== weekday) d.setUTCDate(d.getUTCDate() - 1); return d; }
+  const d = new Date(Date.UTC(year, month - 1, 1)); while (d.getUTCDay() !== weekday) d.setUTCDate(d.getUTCDate() + 1);
+  d.setUTCDate(d.getUTCDate() + 7 * (n - 1)); return d;
+}
+function easter(year) { // Anonymous Gregorian algorithm
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(Date.UTC(year, month - 1, day));
+}
+function holidayDate(key, year) {
+  switch (key) {
+    case 'easter': return easter(year);
+    case 'mlk': return nthWeekday(year, 1, 1, 3);
+    case 'presidents': return nthWeekday(year, 2, 1, 3);
+    case 'memorial': return nthWeekday(year, 5, 1, -1);
+    case 'labor': return nthWeekday(year, 9, 1, 1);
+    case 'columbus': return nthWeekday(year, 10, 1, 2);
+    case 'thanksgiving': return nthWeekday(year, 11, 4, 4);
+  }
+  return null;
+}
+function md(d) { return String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); }
+function parseRule(rule) {
+  const p = String(rule || '').split(':');
+  if (!MOVING[p[0]]) return null;
+  const before = Math.max(0, Math.min(60, parseInt(p[1], 10) || 0)), after = Math.max(0, Math.min(30, parseInt(p[2], 10) || 0));
+  return { key: p[0], before, after };
+}
+// This year's window for a moving holiday, as MM-DD start/end.
+function ruleWindow(rule, now) {
+  const r = parseRule(rule); if (!r) return null;
+  const year = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', year: 'numeric' }).format(now || new Date()));
+  const h = holidayDate(r.key, year);
+  const s = new Date(h); s.setUTCDate(s.getUTCDate() - r.before);
+  const e = new Date(h); e.setUTCDate(e.getUTCDate() + r.after);
+  return { start_md: md(s), end_md: md(e), holiday_md: md(h) };
+}
+// Resolve the dates an overlay uses this year (fixed dates, or computed for moving holidays).
+function withDates(row, now) {
+  const w = row.rule ? ruleWindow(row.rule, now) : null;
+  return w ? Object.assign({}, row, { start_md: w.start_md, end_md: w.end_md, holiday_md: w.holiday_md }) : row;
 }
 
 // Today's date in Mountain time as 'MM-DD'.
@@ -66,11 +124,12 @@ async function currentOverlay(now) {
   const s = await getSettings();
   if (s.mode === 'manual') {
     if (!s.manual_id) return { none: true, mode: 'manual' };
-    const { rows } = await sql`SELECT id, name, start_md, end_md, updated FROM booth_overlays WHERE id=${s.manual_id}`;
-    return rows[0] ? Object.assign({ mode: 'manual' }, rows[0]) : { none: true, mode: 'manual' };
+    const { rows } = await sql`SELECT id, name, start_md, end_md, rule, updated FROM booth_overlays WHERE id=${s.manual_id}`;
+    return rows[0] ? Object.assign({ mode: 'manual' }, withDates(rows[0], now)) : { none: true, mode: 'manual' };
   }
   const md = todayMD(now);
-  const { rows } = await sql`SELECT id, name, start_md, end_md, updated FROM booth_overlays WHERE enabled = TRUE`;
+  const q2 = await sql`SELECT id, name, start_md, end_md, rule, updated FROM booth_overlays WHERE enabled = TRUE`;
+  const rows = q2.rows.map(function (r) { return withDates(r, now); });
   const hits = rows.filter(function (r) { return inRange(md, r.start_md, r.end_md); });
   if (!hits.length) return { none: true, mode: 'auto' };
   // If two holidays overlap, the shorter (more specific) window wins.
@@ -103,4 +162,4 @@ function blankPng() {
   return BLANK;
 }
 
-module.exports = { ensureOverlays, getSettings, setSetting, todayMD, inRange, currentOverlay, blankPng };
+module.exports = { ensureOverlays, getSettings, setSetting, todayMD, inRange, currentOverlay, blankPng, MOVING, parseRule, ruleWindow, withDates };
