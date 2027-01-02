@@ -25,6 +25,13 @@ module.exports = async function handler(req, res) {
         res.status(200).send(Buffer.from(rows[0].png, 'base64'));
         return;
       }
+      if (q.event) {
+        const { rows } = await sql`SELECT png FROM booth_event_overlays WHERE booth=${String(q.event)}`;
+        if (!rows[0] || !rows[0].png) { res.status(404).json({ ok: false }); return; }
+        res.setHeader('Content-Type', 'image/png');
+        res.status(200).send(Buffer.from(rows[0].png, 'base64'));
+        return;
+      }
       if (q.png) {
         const { rows } = await sql`SELECT png FROM booth_overlays WHERE id=${String(q.png)}`;
         if (!rows[0] || !rows[0].png) { res.status(404).json({ ok: false }); return; }
@@ -37,7 +44,9 @@ module.exports = async function handler(req, res) {
       const ci = await sql`SELECT booth, overlay_id, overlay_name, at, welcome_at FROM booth_overlay_checkins ORDER BY booth ASC`;
       const wq = await sql`SELECT updated, length(png) AS n FROM booth_welcome WHERE id='current'`;
       const welcome = wq.rows[0] && Number(wq.rows[0].n) > 0 ? { set: true, updated: Number(wq.rows[0].updated) } : { set: false };
-      res.status(200).json({ ok: true, moving: ov.MOVING, welcome, overlays: rows, settings: await ov.getSettings(), current: await ov.currentOverlay(), checkins: ci.rows, today: ov.todayMD() });
+      const eq = await sql`SELECT booth, name, updated, fetched_at, fetched_version FROM booth_event_overlays ORDER BY booth ASC`;
+      const events = eq.rows.map(function (r) { return { booth: r.booth, name: r.name, updated: Number(r.updated), fetched_at: r.fetched_at ? Number(r.fetched_at) : null, on_booth: String(r.fetched_version || '') === String(r.updated) }; });
+      res.status(200).json({ ok: true, events, moving: ov.MOVING, welcome, overlays: rows, settings: await ov.getSettings(), current: await ov.currentOverlay(), checkins: ci.rows, today: ov.todayMD() });
       return;
     }
 
@@ -75,6 +84,24 @@ module.exports = async function handler(req, res) {
       if (png.length > 4300000) { res.status(400).json({ ok: false, error: 'That image is too big (over about 3 MB). Try a smaller file.' }); return; }
       await sql`INSERT INTO booth_welcome (id, png, updated) VALUES ('current', ${png}, ${Date.now()})
                 ON CONFLICT (id) DO UPDATE SET png = EXCLUDED.png, updated = EXCLUDED.updated`;
+      res.status(200).json({ ok: true });
+      return;
+    }
+    if (body.action === 'event_save') {
+      const booth = String(body.booth || '').replace(/[^\w .,#&'()-]/g, '').trim().slice(0, 80);
+      const name = String(body.name || '').trim().slice(0, 80);
+      const png = String(body.png || '').replace(/^data:image\/png;base64,/, '');
+      if (!booth) { res.status(400).json({ ok: false, error: 'Pick the booth.' }); return; }
+      if (!name) { res.status(400).json({ ok: false, error: 'Give the event a name (e.g. Smith Wedding).' }); return; }
+      if (!png || png.length < 200) { res.status(400).json({ ok: false, error: 'Pick the event overlay image first.' }); return; }
+      if (png.length > 4300000) { res.status(400).json({ ok: false, error: 'That image is too big (over about 3 MB). Try a smaller file.' }); return; }
+      await sql`INSERT INTO booth_event_overlays (booth, name, png, updated) VALUES (${booth}, ${name}, ${png}, ${Date.now()})
+                ON CONFLICT (booth) DO UPDATE SET name=EXCLUDED.name, png=EXCLUDED.png, updated=EXCLUDED.updated`;
+      res.status(200).json({ ok: true });
+      return;
+    }
+    if (body.action === 'event_clear') {
+      await sql`DELETE FROM booth_event_overlays WHERE booth=${String(body.booth || '')}`;
       res.status(200).json({ ok: true });
       return;
     }
