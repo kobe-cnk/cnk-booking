@@ -121,6 +121,24 @@ input[type=range]{width:100%;accent-color:var(--red)}
     </div>
   </div>
 
+  <div class="card" id="event-card">
+    <h2>Event overlay &mdash; Booth 6 (Rentals)</h2>
+    <div class="sub" style="margin:-4px 0 12px">The full photo strip design for the next wedding, birthday or corporate event. Uploading a new one replaces the last event. Booth 6 downloads it every time it connects to Wi-Fi (and every hour while it&rsquo;s on), so load it before the booth leaves the shop.</div>
+    <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+      <div id="ev-prev" style="width:160px;aspect-ratio:2/3;background:#1c1c1c;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:12px;text-align:center;padding:6px;box-sizing:border-box">No event overlay yet</div>
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:240px;flex:1">
+        <label class="sub" style="margin:0" for="ev-name">Event name</label>
+        <input id="ev-name" type="text" placeholder="e.g. Smith Wedding &middot; Jun 14" style="padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,.15);font-size:14px;max-width:360px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="pickEvent()">Upload event overlay</button>
+          <button class="btn ghost small" id="ev-clear" onclick="clearEvent()" style="display:none">Remove event overlay</button>
+        </div>
+        <div class="sub" id="ev-info" style="margin:0"></div>
+      </div>
+    </div>
+    <input type="file" id="ev-file" accept="image/png" style="display:none">
+  </div>
+
   <div class="card">
     <h2>Welcome screen</h2>
     <div class="sub" style="margin:-4px 0 12px">The &ldquo;Pay to Start&rdquo; screen guests see on every booth. One screen for all booths &mdash; it doesn&rsquo;t change with the holidays. Booths pick up a new one within the hour.</div>
@@ -333,6 +351,13 @@ function render(){
   }).join('');
   [].forEach.call(list.querySelectorAll('.thumb'),function(t){setThumb(t,t.getAttribute('data-id'),t.getAttribute('data-v'));});
   var haveN={};state.overlays.forEach(function(o){haveN[o.name]=1;});var missing=STARTERS.filter(function(x){return !haveN[x.name];}).length;$('starter-btn').style.display=missing?'':'none';$('starter-btn').textContent=state.overlays.length?'Add missing holidays ('+missing+')':'Add starter holidays';
+  var EV=(state.events||[]).filter(function(e){return e.booth===EVENT_BOOTH;})[0];
+  var ep=$('ev-prev');
+  if(EV){ep.innerHTML='<img src="/api/overlays?event='+encodeURIComponent(EVENT_BOOTH)+'&v='+EV.updated+'" style="width:100%;height:100%;object-fit:contain;background:#fff">';
+    if(document.activeElement!==$('ev-name'))$('ev-name').value=EV.name||'';
+    $('ev-info').innerHTML='<b>'+esc(EV.name||'')+'</b> &middot; uploaded '+new Date(EV.updated).toLocaleString()+'<br>'+(EV.on_booth?'<span class="ok">&#10003; Booth 6 has it (downloaded '+new Date(EV.fetched_at).toLocaleString()+')</span>':'<span class="stale">Waiting for Booth 6 to connect and download it</span>');
+    $('ev-clear').style.display='';}
+  else{ep.textContent='No event overlay yet';$('ev-info').textContent='Upload the event\u2019s full strip design (PNG, 1200\u00d71800, like your logo_ files).';$('ev-clear').style.display='none';}
   var w=state.welcome||{set:false};
   var wp=$('wel-prev');
   if(w.set){wp.innerHTML='<img src="/api/overlays?welcome=1&v='+w.updated+'" style="width:100%;height:100%;object-fit:contain">';$('wel-info').textContent='Uploaded '+new Date(w.updated).toLocaleString()+'. Every booth with the updater uses this screen.';$('wel-clear').style.display='';}
@@ -355,6 +380,23 @@ window.setMode=function(m){api('POST',{action:'settings',mode:m}).then(function(
 window.setManual=function(id){api('POST',{action:'settings',mode:'manual',manual_id:id}).then(function(j){if(j.ok){toast('Saved. Booths pick it up on their next start.');load();}});};
 window.toggleOv=function(id,on){var o=state.overlays.find(function(x){return x.id===id;});if(!o)return;
   api('POST',{action:'save',id:id,name:o.name,start_md:o.start_md,end_md:o.end_md,rule:o.rule||'',enabled:on}).then(function(j){if(j.ok){toast(on?'Turned on.':'Turned off. Auto will skip it.');load();}else toast(j.error||'Could not save.');});};
+
+// ---- Event overlay (Booth 6) ----
+var EVENT_BOOTH='Booth 6 - Rentals';
+window.pickEvent=function(){if(!$('ev-name').value.trim()){toast('Type the event name first.');$('ev-name').focus();return;}$('ev-file').value='';$('ev-file').click();};
+$('ev-file').onchange=function(){var f=this.files[0];if(!f)return;
+  if(f.size>4*1024*1024){toast('That file is over 4 MB. Try a smaller PNG.');return;}
+  var r=new FileReader();r.onload=function(){
+    loadImg(r.result).then(function(img){
+      if(Math.abs(img.width/img.height-1200/1800)>0.02)toast('Heads up: that image isn\u2019t 2\u00d73 like a photo strip ('+img.width+'\u00d7'+img.height+').');
+      var png=String(r.result);
+      if(png.length>4300000){toast('That image is too big. Try a smaller PNG.');return;}
+      toast('Uploading\u2026');
+      api('POST',{action:'event_save',booth:EVENT_BOOTH,name:$('ev-name').value.trim(),png:png}).then(function(j){if(j.ok){toast('Saved. Booth 6 grabs it next time it connects to Wi-Fi.');load();}else toast(j.error||'Could not save.');});
+    }).catch(function(){toast('Could not read that image.');});
+  };r.readAsDataURL(f);};
+window.clearEvent=function(){if(!confirm('Remove the event overlay? Booth 6 keeps the last one it downloaded until you upload a new one.'))return;
+  api('POST',{action:'event_clear',booth:EVENT_BOOTH}).then(function(j){if(j.ok){toast('Removed.');load();}});};
 
 // ---- Welcome screen ----
 window.pickWelcome=function(){$('wel-file').value='';$('wel-file').click();};
