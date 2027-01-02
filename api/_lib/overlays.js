@@ -21,6 +21,14 @@ async function ensureOverlays() {
     png TEXT,
     updated BIGINT
   )`;
+  await sql`CREATE TABLE IF NOT EXISTS booth_event_overlays (
+    booth TEXT PRIMARY KEY,   -- booth name, e.g. 'Booth 6 - Rentals'
+    name TEXT,                -- event label, e.g. 'Smith Wedding'
+    png TEXT,                 -- base64 full-strip PNG (1200x1800)
+    updated BIGINT,
+    fetched_at BIGINT,        -- last time the booth downloaded it
+    fetched_version TEXT
+  )`;
   await sql`CREATE TABLE IF NOT EXISTS booth_overlay_settings (
     k TEXT PRIMARY KEY,
     v TEXT
