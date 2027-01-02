@@ -1,8 +1,9 @@
 # Lucky Booths - seasonal overlay + welcome screen updater
-# LUCKY-BOOTHS-UPDATER v2
+# LUCKY-BOOTHS-UPDATER v3
 # Runs at sign-in and every hour. Downloads from the Lucky Booths admin:
 #   1. today's seasonal overlay  -> overlay.png  in the layout folder ("The Long Term File")
-#   2. the welcome screen, if one is set -> Welcome.png in the layout folder
+#      Checked once a day (first run of each day) and on every restart, not every hour.
+#   2. the welcome screen, if one is set -> Welcome.png in the layout folder (every run)
 # It also keeps itself up to date for the next run.
 # Settings live in C:\LuckyBooths\overlay-config.json (written by the installer).
 
@@ -25,19 +26,28 @@ try {
   $base = $cfg.server.TrimEnd('/')
   $boothQ = [uri]::EscapeDataString($cfg.booth)
 
-  # --- 1. Seasonal overlay (retry while the venue wifi comes up) ---
-  $tmp = Join-Path $Dir 'overlay.download.png'
-  $resp = $null
-  for ($i = 1; $i -le 6 -and -not $resp; $i++) {
-    try { $resp = Invoke-WebRequest -Uri "$base/api/booth-overlay?booth=$boothQ" -OutFile $tmp -UseBasicParsing -TimeoutSec 30 -PassThru }
-    catch { Write-Log "Attempt $i failed: $($_.Exception.Message)"; Start-Sleep -Seconds 20 }
-  }
-  if (-not $resp) { throw 'Could not reach the server.' }
-  if (-not (Test-Png $tmp)) { throw 'Overlay download was not a PNG; leaving the current overlay alone.' }
-  $name = $resp.Headers['X-Overlay-Name']; if (-not $name) { $name = '?' }
+  # --- 1. Seasonal overlay: once a day, or right after a restart ---
+  $stamp = Join-Path $Dir 'overlay-last-check.txt'
+  $today = Get-Date -Format 'yyyy-MM-dd'
+  $last = if (Test-Path $stamp) { (Get-Content $stamp -Raw).Trim() } else { '' }
+  $uptimeMin = ((Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime).TotalMinutes
   $target = Join-Path $layout 'overlay.png'
-  if (Same-File $target $tmp) { Remove-Item $tmp -Force; Write-Log "Overlay up to date: $name" }
-  else { Move-Item -Path $tmp -Destination $target -Force; Write-Log "Updated overlay: $name" }
+  if ($last -ne $today -or $uptimeMin -lt 20 -or -not (Test-Path $target)) {
+    try {
+      $tmp = Join-Path $Dir 'overlay.download.png'
+      $resp = $null
+      for ($i = 1; $i -le 6 -and -not $resp; $i++) {
+        try { $resp = Invoke-WebRequest -Uri "$base/api/booth-overlay?booth=$boothQ" -OutFile $tmp -UseBasicParsing -TimeoutSec 30 -PassThru }
+        catch { Write-Log "Attempt $i failed: $($_.Exception.Message)"; Start-Sleep -Seconds 20 }
+      }
+      if (-not $resp) { throw 'Could not reach the server.' }
+      if (-not (Test-Png $tmp)) { throw 'Overlay download was not a PNG; leaving the current overlay alone.' }
+      $name = $resp.Headers['X-Overlay-Name']; if (-not $name) { $name = '?' }
+      if (Same-File $target $tmp) { Remove-Item $tmp -Force; Write-Log "Overlay up to date: $name" }
+      else { Move-Item -Path $tmp -Destination $target -Force; Write-Log "Updated overlay: $name" }
+      Set-Content -Path $stamp -Value $today
+    } catch { Write-Log "Overlay check failed (will retry next hour): $($_.Exception.Message)" }
+  }
 
   # --- 2. Welcome screen (only if one has been uploaded in the admin) ---
   try {
